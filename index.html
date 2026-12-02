@@ -3734,9 +3734,13 @@ function applyTraffic(ac,built){
   if(typeof built==="number"){ var gap=nowMs-built; CLOCKGAP=CLOCKGAP==null?gap:Math.min(CLOCKGAP,gap); wait=Math.max(0,Math.min(12,(gap-CLOCKGAP)/1000)); }
   ac.filter(inBox).forEach(function(a){
     var age=wait+(typeof a.sp==="number"?a.sp:0);
-    // a position over 45 seconds old, or one with no accuracy rating, isn't shown as live: the plane fades until a good one arrives
-    if(age>45||(a.q===0&&a.src==="adsb_icao")) return;
-    a=project(a,age); var tr=nowMs/1000-age;
+    // a position with no accuracy rating isn't shown as live: the plane fades until a good one arrives
+    // a position up to 150 s old (the relay holds the last good answer when the sources refuse it) still shows the
+    // plane instead of an empty map, but it is moved forward along its track for 45 s at most, never guessed further;
+    // and an older fix never pulls back a plane that already has a newer one
+    if(age>150||(a.q===0&&a.src==="adsb_icao")) return;
+    if(age>45&&by[a.h]&&by[a.h]._ta&&nowMs/1000-age<=by[a.h]._ta){ seen[a.h]=1; return; }
+    a=project(a,Math.min(age,45)); var tr=nowMs/1000-age;
     seen[a.h]=1; var p=by[a.h];
     // GPS altitude, when reported: height above the WGS84 ellipsoid, about 110 ft below sea level here, kept as an
     // offset from the pressure altitude so it follows the same smoothing

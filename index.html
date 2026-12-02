@@ -898,6 +898,689 @@ body.v3d .wmrow .btag,body:has(.mcard.on .sky) .wmrow .btag,body.v3d-lobby .lb-m
 /* What's Overhead on phones: a bottom sheet that leaves the map and your pin in view (it scrolls inside) */
 @media (max-width:760px){ .mcard{max-height:40svh} }
 </style>
+<style>
+/* ===== New layout: toolbar, windows, Layers, light map ===== */
+:root{--ab-pad:32px;--ui-bottom:110px;--glass:rgba(16,16,14,.84);--line:rgba(236,231,222,.12);--line2:rgba(236,231,222,.24);--vfr:#7fbf8a;--mvfr:#79a7e6;--ifr:#e0645a;--lifr:#c975d9}
+.ab-glass{background:var(--glass);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line)}
+
+/* Old controls the toolbar replaces */
+.foot,.topright .open-panel,.home-pill,#v3 .v3-foot,.v3-tilt{display:none!important}
+.topright{top:auto!important;right:auto!important;left:-9999px!important}
+
+/* Headline: as before; collapsed = just the plus, a little below the logo */
+body.ab-nohl .hud h1,body.ab-nohl .hud .sum{display:none}
+body.ab-nohl .hud .stats{margin-top:22px}
+body.ab-nocount .hud .stats{display:none}
+
+/* Bottom row: Worth Knowing | toolbar + note | (3D compass) */
+#ab-bottom{position:fixed;left:var(--ab-pad);right:var(--ab-pad);bottom:calc(22px + env(safe-area-inset-bottom));z-index:8;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:24px;pointer-events:none}
+#ab-bottom > *{pointer-events:auto}
+#ab-left{min-width:0}
+#ab-left .ticker{position:static!important;max-width:460px;left:auto;bottom:auto}
+.ticker .ab-x{width:20px;height:20px;border-radius:50%;border:0;background:none;color:var(--dim);font-size:.95rem;line-height:1;cursor:pointer;opacity:0;transition:opacity .2s;padding:0}
+.ticker:hover .ab-x,.ticker .ab-x:focus-visible{opacity:1}
+.ticker .ab-x:hover{color:var(--bone);background:rgba(255,255,255,.08)}
+@media (hover:none){.ticker .ab-x{opacity:1}}
+#ab-center{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+#ab-dock{display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;white-space:nowrap}
+.ab-b{display:inline-flex;align-items:center;gap:0;height:40px;padding:0 11px;transition:gap .25s ease,padding .25s ease,background .2s;border-radius:999px;font:500 .9rem var(--sans);border:0;background:none;color:var(--bone);cursor:pointer}
+.ab-b svg{width:18px;height:18px;flex:none}
+/* Minimal until you reach for it: icons only, names slide out on hover or keyboard focus */
+.ab-b .lbl{display:inline-block;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .44s cubic-bezier(.22,.61,.36,1),opacity .28s ease}
+#ab-dock{transition:background .25s,border-color .25s,box-shadow .25s}
+#ab-dock:not(.open){background:rgba(16,16,14,.55);border-color:rgba(236,231,222,.08)}
+#ab-dock.open .ab-b{gap:8px;padding:0 15px}
+#ab-dock.open .lbl{max-width:150px;opacity:1;transition:max-width .44s cubic-bezier(.22,.61,.36,1),opacity .3s ease .08s}
+/* Overhead is a mode, not a panel: it lights up instead of taking the highlight */
+#ab-look.lit{color:var(--s2)}
+#ab-look.lit svg{filter:drop-shadow(0 0 6px rgba(242,163,58,.45))}
+.ab-home{gap:7px!important}
+.ab-b:hover{background:rgba(255,255,255,.06)}
+.ab-b.on{background:var(--bone);color:var(--ink)}
+.ab-sep{width:1px;height:24px;background:var(--line2);margin:0 4px}
+.ab-home b{font:600 .86rem var(--sans);letter-spacing:.02em}
+.ab-home small{color:var(--muted);font-size:.84rem}
+.ab-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+#ab-fine{font-size:.72rem;color:var(--dim);display:flex;gap:14px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.9)}
+#ab-fine a,#ab-fine button{color:var(--dim);text-underline-offset:3px;background:none;border:0;font:inherit;padding:0;cursor:pointer;text-decoration:underline}
+#ab-fine a:hover,#ab-fine button:hover{color:var(--bone)}
+
+/* Sheets above the toolbar */
+.ab-sheet{position:fixed;left:auto;right:var(--ab-pad);transform:none;transform-origin:bottom right;bottom:var(--ui-bottom);z-index:12;width:340px;max-width:calc(100vw - 24px);max-height:calc(100svh - var(--ui-bottom) - 24px);border-radius:18px;padding:18px;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5);color:var(--bone);font-size:.9rem}
+.ab-sheet[hidden]{display:none}
+.ab-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.ab-h h3{font:700 1.15rem var(--sans);letter-spacing:-.02em;margin:0}
+.ab-close{width:30px;height:30px;border-radius:50%;border:0;background:none;color:var(--muted);font-size:1.2rem;cursor:pointer}
+.ab-close:hover{background:rgba(255,255,255,.06);color:var(--bone)}
+.ab-k{font-size:.72rem;color:var(--muted);display:block;margin-bottom:8px}
+.ab-presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ab-preset{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;display:flex;flex-direction:column;gap:3px;min-height:84px;background:none;color:var(--bone);cursor:pointer;font:inherit}
+.ab-preset b{font-weight:600;font-size:.88rem}
+.ab-preset span{font-size:.72rem;color:var(--muted);line-height:1.3}
+.ab-preset[aria-pressed="true"]{border-color:var(--s2);background:rgba(242,163,58,.08)}
+.ab-preset.empty{border-style:dashed}
+.ab-save{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:.78rem;color:var(--muted)}
+.ab-save:empty{display:none}
+.ab-save button{color:var(--s2);font:500 .78rem var(--sans);background:none;border:0;cursor:pointer;padding:0}
+.ab-grp{margin-top:16px}
+.ab-seg{display:flex;background:rgba(255,255,255,.05);border-radius:10px;padding:3px}
+.ab-seg button{flex:1;padding:7px 0;border-radius:8px;font:500 .84rem var(--sans);color:var(--muted);background:none;border:0;cursor:pointer}
+.ab-seg button[aria-pressed="true"]{background:var(--bone);color:var(--ink)}
+.ab-tg{display:flex;flex-wrap:wrap;gap:6px}
+.ab-tg button,.ab-row2 button{font:500 .8rem var(--sans);padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:none;cursor:pointer}
+.ab-tg button[aria-pressed="true"]{border-color:var(--bone);color:var(--bone)}
+.ab-row2{display:flex;gap:6px;margin-top:8px}
+.ab-row2 button:hover{border-color:var(--line2);color:var(--bone)}
+details.ab-more{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+details.ab-more summary{cursor:pointer;font-size:.84rem;color:var(--muted);list-style:none}
+details.ab-more summary::-webkit-details-marker{display:none}
+details.ab-more summary::after{content:" +"}
+details.ab-more[open] summary::after{content:" −"}
+.ab-rows button{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:13px 0;border:0;border-bottom:1px solid var(--line);text-align:left;width:100%;background:none;color:var(--bone);cursor:pointer;font:inherit}
+.ab-rows button:last-child{border-bottom:0}
+.ab-rows b{font-weight:600}
+.ab-rows span{grid-column:1;font-size:.82rem;color:var(--muted)}
+.ab-rows i{grid-row:1/3;grid-column:2;font-style:normal;color:var(--muted)}
+.ab-rows button:hover b{color:var(--s2)}
+.ab-sbox{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid var(--line)}
+.ab-sbox svg{width:18px;height:18px;color:var(--muted);flex:none}
+.ab-sbox input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--bone);font:400 1rem var(--sans)}
+.ab-sbox input::placeholder{color:var(--muted)}
+#ab-res{margin-top:8px;display:flex;flex-direction:column}
+#ab-res button{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:center;text-align:left;padding:10px 8px;border-radius:10px;border:0;background:none;color:var(--bone);cursor:pointer;font:inherit}
+#ab-res button:hover,#ab-res button.sel{background:rgba(255,255,255,.06)}
+#ab-res .id{font:600 .82rem var(--sans);letter-spacing:.02em}
+#ab-res .nm{font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ab-res .nm small{color:var(--muted);margin-left:6px}
+#ab-res .ct{font-size:.74rem;color:var(--muted)}
+.ab-hint{font-size:.74rem;color:var(--dim);margin:10px 0 0}
+#ab-s-home .home-form{display:flex!important;position:static!important;width:auto!important;background:none!important;border:0!important;padding:0!important;backdrop-filter:none!important}
+
+/* Key dropdown */
+#ab-keyb{position:fixed;right:var(--ab-pad);top:28px;z-index:9;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 14px;border-radius:999px;font:500 .82rem var(--sans);color:var(--bone);cursor:pointer}
+#ab-keyb .sw{display:flex;gap:3px}
+#ab-keyb .sw i{width:10px;height:3px;border-radius:2px}
+#ab-keyb svg{width:12px;height:12px;color:var(--muted);transition:transform .25s}
+#ab-keyb[aria-expanded="true"] svg{transform:rotate(180deg)}
+#ab-key{position:fixed;right:var(--ab-pad);top:70px;z-index:9;width:236px;border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:14px;font-size:.78rem;color:#cfc9be;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+#ab-key[hidden],.ab-kg[hidden]{display:none}
+.ab-kg{display:flex;flex-direction:column;gap:7px}
+.ab-kt{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.ab-kg span{display:flex;align-items:center;gap:9px;white-space:nowrap}
+.ab-kg i{width:16px;height:3px;border-radius:2px;display:block;flex:none}
+.ab-kg.two{display:grid;grid-template-columns:1fr 1fr;gap:7px 12px}
+.ab-kg.two .ab-kt{grid-column:1/-1}
+.ab-kg.cats i{width:8px;height:8px;border-radius:50%}
+.ab-kg.asp i{width:10px;height:10px;border-radius:3px;border:1.5px solid}
+.ab-note{font-size:.66rem;color:var(--dim)}
+
+/* Things that used to sit at the bottom now clear the toolbar */
+.toast{bottom:auto!important;top:76px!important}  /* tips sit up top so they never cover a panel */
+.a2hs{bottom:var(--ui-bottom)!important}
+/* Explore and What's Overhead open above the toolbar, like the other panels (try-out; the right-side version is saved) */
+.panel{left:auto!important;right:var(--ab-pad)!important;width:360px!important;top:auto!important;bottom:var(--ui-bottom)!important;height:auto!important;max-height:calc(100svh - var(--ui-bottom) - 84px)!important;border-radius:18px!important}
+.panel .pbody{min-height:0}
+.mcard{left:auto!important;right:var(--ab-pad)!important;width:340px!important;top:auto!important;bottom:var(--ui-bottom)!important;max-height:min(520px,calc(100svh - var(--ui-bottom) - 96px))!important;border-radius:18px!important}
+body.ab-sheet-open .mcard,body.panel-open .mcard{opacity:0!important;pointer-events:none!important}
+#aptW{top:72px!important;bottom:var(--ui-bottom)!important}
+body.ab-sheet-open #ab-left .ticker{opacity:0;pointer-events:none;transition:opacity .2s}
+body.replay #ab-bottom,body.replay .ab-sheet{opacity:0!important;pointer-events:none!important}
+body.lobby #ab-bottom,body.lobby #ab-keyb,body.lobby #ab-key{display:none!important}
+
+/* 3D compass and zoom: one pill that matches the toolbar */
+#v3 .v3-nav{position:fixed!important;top:auto!important;left:auto!important;right:var(--nav-right,32px)!important;bottom:var(--nav-bottom,22px)!important;transform:none!important;flex-direction:row!important;align-items:center!important;gap:2px!important;padding:5px!important;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line)}
+#v3 .v3-dial{width:40px!important;height:40px!important;background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#v3 .v3-dial:hover{background:rgba(255,255,255,.06)!important}
+#v3 .v3-zm{flex-direction:row!important;margin:0!important;background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important;overflow:visible!important}
+#v3 .v3-zm button{width:40px!important;height:40px!important;border-radius:50%!important;color:var(--bone)!important;border:0!important}
+#v3 .v3-zm button:hover{background:rgba(255,255,255,.06)!important}
+
+@media (max-width:1100px){
+  #ab-bottom{grid-template-columns:1fr;justify-items:center;gap:14px}
+  #ab-left{justify-self:stretch}
+}
+@media (max-width:760px){
+  :root{--ab-pad:12px}
+  #ab-bottom{bottom:calc(10px + env(safe-area-inset-bottom));gap:10px}
+  #ab-dock{padding:4px;gap:4px}
+  .ab-b{height:44px;padding:0 12px}
+  .ab-b svg{width:20px;height:20px}
+  .ab-sep{display:none}
+  #ab-fine{justify-content:center;font-size:.66rem}
+  #ab-fine a,#ab-fine button{display:none}
+  #ab-keyb{top:18px}
+  #ab-key{top:60px}
+  .hud{max-width:calc(100vw - 150px)!important}
+  #aptW{left:10px!important;right:10px!important;top:28svh!important;border-radius:20px!important;border-bottom:1px solid rgba(236,231,222,.14)!important}
+  .ab-presets{grid-template-columns:1fr 1fr}
+  .ab-preset{min-height:0}
+  .ab-sheet{left:12px;right:12px;width:auto;transform:none;max-width:none}
+  .panel{left:10px!important;right:10px!important;width:auto!important;height:auto!important;max-height:calc(100svh - var(--ui-bottom) - 70px)!important}
+  .mcard{left:10px!important;right:10px!important;width:auto!important}
+  .mcard{bottom:var(--ui-bottom)!important}
+}
+
+/* Sliding highlight: one pill that glides to whichever button is active or under the pointer */
+#ab-dock,.ab-seg{position:relative}
+.ab-ind{position:absolute;left:0;top:0;height:0;width:0;border-radius:999px;pointer-events:none;opacity:0;z-index:0;
+  transition:transform .42s cubic-bezier(.22,.61,.36,1),width .42s cubic-bezier(.22,.61,.36,1),height .42s cubic-bezier(.22,.61,.36,1),opacity .25s ease}
+.ab-ind.hov{background:rgba(255,255,255,.08)}
+.ab-ind.act{background:var(--bone)}
+.ab-ind.show{opacity:1}
+#ab-dock .ab-b,.ab-seg button{position:relative;z-index:1;transition:color .3s ease,gap .44s cubic-bezier(.22,.61,.36,1),padding .44s cubic-bezier(.22,.61,.36,1)}
+#ab-dock .ab-b:hover,#ab-dock .ab-b.on,.ab-seg button[aria-pressed="true"]{background:none!important}
+#ab-dock .ab-b.on{color:var(--ink)}
+.ab-seg .ab-ind{border-radius:8px}
+.ab-seg button[aria-pressed="true"]{color:var(--ink)}
+@media (prefers-reduced-motion:reduce){.ab-ind{transition:opacity .2s}}
+
+/* Layers: 2D and 3D choices swap with a short fade while the panel resizes */
+@keyframes abIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ab-in{animation:abIn .38s cubic-bezier(.22,.61,.36,1) both}
+#ab-s-layers.sizing{overflow:hidden;transition:height .38s cubic-bezier(.22,.61,.36,1)}
+#ab-res .ct{display:flex;align-items:center;gap:6px;white-space:nowrap}
+#ab-res .ct i{width:7px;height:7px;border-radius:50%;display:inline-block}
+@media (max-width:760px){#ab-res button{grid-template-columns:54px 1fr}#ab-res .ct{grid-column:2;font-size:.72rem}}
+body.ab-sheet-open .toast{opacity:0!important}
+
+/* "About these numbers" folds away until asked for */
+.panel .pbody > .limits > :not(:first-child){display:none}
+.panel .pbody > .limits.open > :not(:first-child){display:block}
+.panel .pbody > .limits > :first-child{cursor:pointer;margin:0!important}
+.panel .pbody > .limits > :first-child::after{content:" +";color:var(--muted)}
+.panel .pbody > .limits.open > :first-child::after{content:" −"}
+
+/* ===== This Week as charts ===== */
+.wk{display:grid;grid-template-columns:210px 260px minmax(0,1fr);gap:0 30px;align-items:start;position:relative}
+.wk h2{font-size:1.6rem!important;margin:0!important}
+.wk .when{margin-top:4px!important}
+.wk-facts{display:flex;flex-direction:column;gap:6px;margin-top:14px;font-size:.8rem;color:var(--muted);line-height:1.35}
+.wk-facts b{color:var(--bone);font-weight:600}
+.wk-ab{margin-top:14px;background:none;border:0;padding:0;font:600 .66rem var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);cursor:pointer}
+.wk-ab:hover{color:var(--bone)}
+.wk-b{display:flex;flex-direction:column;gap:16px;padding-top:4px}
+.cmp-h{display:flex;align-items:baseline;gap:8px;margin-bottom:7px}
+.cmp-h b{font-size:1.3rem;font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cmp-h span{font-size:.8rem;color:var(--muted)}
+.cmp-h em{font-style:normal;font-size:.76rem;margin-left:auto;font-variant-numeric:tabular-nums}
+.cmp-h em.up{color:#7fbf8a}.cmp-h em.dn{color:#e0645a}
+.cmp-row{height:8px;margin-top:3px}
+.cmp-row i{display:block;height:8px;border-radius:0 4px 4px 0}
+.cmp-row i.now{background:var(--s1)}
+.cmp-row i.prev{background:rgba(236,231,222,.22)}
+.cmp-l{font-size:.7rem;color:var(--dim);margin-top:5px;font-variant-numeric:tabular-nums}
+.wk-ch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;padding-top:4px}
+.wk-lg{display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:.72rem;color:var(--muted)}
+.wk-lg .sw{display:inline-block;width:12px;height:6px;border-radius:0 3px 3px 0}
+.wk-lg .sw.now{background:var(--s1)}
+.wk-lg .sw.prev{width:2px;height:12px;border-radius:1px;background:var(--bone);margin-left:8px}
+.hb{display:grid;grid-template-columns:150px minmax(0,1fr) 40px;align-items:center;gap:12px;width:100%;padding:4px 6px;margin:0 -6px;border:0;border-radius:8px;background:none;color:var(--bone);cursor:pointer;font:inherit;text-align:left}
+.hb:hover{background:rgba(255,255,255,.05)}
+.hb:hover .hl{color:var(--s2)}
+.hl{font-size:.8rem;color:#cfc9be;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl b{font-weight:600;color:var(--bone);margin-right:4px}
+.tr{position:relative;height:16px;display:block}
+.tr .v{position:absolute;left:0;top:4px;height:8px;border-radius:0 4px 4px 0;background:var(--s1)}
+.tr .p{position:absolute;top:0;width:2px;height:16px;margin-left:-1px;border-radius:1px;background:var(--bone);box-shadow:0 0 0 2px rgba(13,13,12,.85)}
+.hv{font-size:.82rem;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.wk-limits{grid-column:1 / -1;margin-top:12px;padding-top:10px;border-top:1px solid rgba(236,231,222,.1);display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:.76rem;color:var(--muted);line-height:1.5}
+.wk-limits[hidden]{display:none}
+.wk-limits p{margin:0}
+.wk-empty{grid-template-columns:210px minmax(0,1fr)}
+.wk-empty .intro2{margin:0!important;max-width:62ch}
+/* the panel itself: no extra stacking from the earlier strip rules on this tab */
+.panel .pbody:has(> .wk){display:block}
+
+/* ===== Right-aligned layout: toolbar bottom right, every window grows upward above it ===== */
+#ab-bottom{grid-template-columns:minmax(0,1fr) auto!important;justify-items:stretch}
+#ab-bottom > div:last-child:empty{display:none}
+#ab-center{grid-column:2;justify-self:end}
+#ab-fine{justify-content:flex-end}
+#aptW{right:var(--ab-pad)!important;width:min(540px,calc(100vw - 2*var(--ab-pad)))!important}
+@media (max-width:860px) and (min-width:761px){
+  #ab-bottom{grid-template-columns:1fr!important}
+  #ab-left{justify-self:stretch}
+  #ab-center{grid-column:1;justify-self:end}
+  /* Worth Knowing stays clear of the right-hand column of windows */
+  #ab-left .ticker{max-width:calc(100vw - 2*var(--ab-pad) - 380px)!important}
+}
+@media (max-width:760px){
+  #ab-bottom{grid-template-columns:1fr!important}
+  #ab-center{grid-column:1;justify-self:center;align-items:center}
+  #ab-fine{justify-content:center}
+}
+body.panel-open #ab-left .ticker,body.ab-sheet-open #ab-left .ticker{opacity:1;pointer-events:auto}
+@media (max-width:760px){ body.panel-open #ab-left .ticker,body.ab-sheet-open #ab-left .ticker{opacity:0;pointer-events:none} }
+
+
+@media (max-width:760px){ .panel{max-height:min(64svh,calc(100svh - var(--ui-bottom) - 70px))!important} }
+/* narrower windows: presets two by two, search results on two lines */
+.ab-presets{grid-template-columns:1fr 1fr!important}
+.ab-preset{min-height:0!important}
+#ab-res button{grid-template-columns:54px 1fr!important}
+#ab-res .ct{grid-column:2;font-size:.72rem}
+/* the awareness line sits in the bottom-left corner, so the toolbar can sit lower */
+@media (min-width:761px){
+  #ab-bottom{bottom:calc(16px + env(safe-area-inset-bottom))}
+}
+/* The status line lives in the same row as the toolbar (left column), so the two share the width and never overlap:
+   when the toolbar widens on hover, the line simply wraps */
+#ab-left{display:flex;flex-direction:column;gap:10px;align-self:end}
+#ab-left #ab-fine{justify-content:flex-start;flex-wrap:wrap;white-space:normal;gap:2px 14px;line-height:1.5}
+#ab-left #ab-fine a,#ab-left #ab-fine button{white-space:nowrap}
+/* tips: top right, under the Key, clear of the headline */
+.toast{left:auto!important;right:var(--ab-pad)!important;transform:none!important;max-width:340px}
+/* narrower Explore: keep its three tabs on one line */
+.panel .tabs{flex-wrap:nowrap!important;gap:2px!important}
+.panel .tabs button{padding:6px 9px!important;font-size:.84rem!important;white-space:nowrap}
+@media (max-width:760px){ .toast{top:auto!important;bottom:var(--ui-bottom)!important;left:12px!important;right:12px!important;max-width:none} }
+
+/* 3D hint: small, just above the compass, gone after the first touch of the map */
+#v3 .v3-hint{position:fixed!important;top:auto!important;left:auto!important;right:var(--nav-right,32px)!important;bottom:calc(var(--nav-bottom,22px) + 62px)!important;transform:none!important;max-width:300px;text-align:right;font-size:.76rem!important}
+/* narrow views: 3D compass and its hint centered */
+
+/* narrow views: the status line goes under the toolbar and wraps */
+#ab-center #ab-fine{width:100%;max-width:calc(100vw - 2*var(--ab-pad));flex-wrap:wrap;white-space:normal;justify-content:flex-end;text-align:right;gap:2px 14px;line-height:1.5}
+#ab-center #ab-fine a,#ab-center #ab-fine button{white-space:nowrap}
+@media (max-width:760px){ #ab-center #ab-fine{justify-content:center;text-align:center} }
+
+/* 3D compass and zoom, in the toolbar column (moved there by script) */
+#ab-center .v3-nav{display:none!important;position:static!important;transform:none!important;flex-direction:row!important;align-items:center!important;gap:2px!important;padding:5px!important;border-radius:999px;background:var(--glass);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px) saturate(1.2);border:1px solid var(--line);pointer-events:auto}
+body.v3d #ab-center .v3-nav{display:flex!important}
+body.lobby #ab-center .v3-nav{display:none!important}
+#ab-center .v3-dial{width:40px!important;height:40px!important;background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#ab-center .v3-dial:hover{background:rgba(255,255,255,.06)!important}
+#ab-center .v3-zm{display:flex;flex-direction:row!important;margin:0!important;background:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;border-radius:0!important;overflow:visible!important}
+#ab-center .v3-zm button{width:40px!important;height:40px!important;border-radius:50%!important;color:var(--bone)!important;border:0!important}
+#ab-center .v3-zm button:hover{background:rgba(255,255,255,.06)!important}
+@media (pointer:coarse){ #ab-center .v3-zm{display:none!important} }
+/* the 3D hint sits just above the column, aligned like the toolbar */
+#v3 .v3-hint{right:var(--nav-right,32px)!important;bottom:calc(var(--nav-bottom,80px) + 6px)!important}
+body.ab-narrow #v3 .v3-hint{left:auto!important;right:var(--nav-right)!important;transform:none!important;text-align:right}
+@media (max-width:760px){ body.ab-narrow #v3 .v3-hint{left:50%!important;right:auto!important;transform:translateX(-50%)!important;text-align:center} }
+
+/* ===== Bottom row as a grid: Worth Knowing and the status line on the left, the toolbar column on the right ===== */
+#ab-bottom{grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"tick center" "fine center";row-gap:10px!important;align-items:end}
+#ab-left{grid-area:tick}
+#ab-center{grid-area:center;align-self:end}
+#ab-bottom > #ab-fine{grid-area:fine;align-self:end;justify-content:flex-start!important;text-align:left!important;flex-wrap:wrap;white-space:normal;gap:2px 14px;line-height:1.5;width:auto;max-width:none;padding-bottom:4px}
+#ab-bottom > #ab-fine a,#ab-bottom > #ab-fine button{white-space:nowrap}
+
+@media (max-width:760px){
+  #ab-bottom{grid-template-columns:1fr!important;grid-template-areas:"tick" "center" "fine"}
+  #ab-bottom > #ab-fine{justify-content:center!important;text-align:center!important}
+  #ab-center{justify-self:center}
+}
+
+/* FAA chart picker: shown under Base map while a chart is on */
+.ab-chartpick{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s cubic-bezier(.22,.61,.36,1),opacity .25s}
+.ab-chartpick > *{min-height:0;overflow:hidden}
+.ab-chartpick.on{grid-template-rows:1fr;opacity:1}
+.ab-chartpick .ab-seg{margin-top:8px}
+.ab-seg-sm button{font-size:.78rem!important;padding:6px 0!important}
+.ab-chartnote{font-size:.72rem;color:var(--muted);margin:6px 2px 0;line-height:1.4}
+.ab-chartpick:not(.on) .ab-chartnote{display:none}
+/* light FAA charts: a soft fade along the bottom so Worth Knowing and the status line stay readable */
+body.chart::after{content:"";position:fixed;left:0;right:0;bottom:0;height:190px;z-index:4;pointer-events:none;background:linear-gradient(to top,rgba(13,13,12,.82),rgba(13,13,12,.5) 45%,rgba(13,13,12,0))}
+body.chart #ab-fine,body.chart #ab-fine a,body.chart #ab-fine button{color:#b5afa4}
+
+/* ===== List view ===== */
+.ab-list{display:flex;flex-direction:column;padding-bottom:12px}
+.ab-list[hidden]{display:none}
+.ab-list .ab-h{margin-bottom:10px}
+.ab-lsub{display:block;font-size:.74rem;color:var(--muted);margin-top:2px}
+.ab-lhead,.ab-lrow{display:grid;grid-template-columns:minmax(0,1fr) 64px 52px 50px;gap:8px;align-items:center}
+.ab-lhead{font-size:.64rem;letter-spacing:.07em;text-transform:uppercase;color:var(--dim);padding:12px 8px 6px;border-bottom:1px solid var(--line)}
+.ab-lhead span:not(:first-child),.ab-lrow .num{text-align:right}
+.ab-lrows{overflow-y:auto;min-height:60px;margin:0 -4px;padding:0 4px;overscroll-behavior:contain}
+.ab-lrow{width:100%;padding:8px 8px;border:0;border-radius:10px;background:none;color:var(--bone);font:inherit;text-align:left;cursor:pointer;transition:background .15s}
+.ab-lrow:hover,.ab-lrow:focus-visible{background:rgba(255,255,255,.06)}
+.ab-lrow .who{min-width:0}
+.ab-lrow .who b{display:flex;align-items:center;gap:7px;font-weight:600;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-lrow .who b i{width:8px;height:3px;border-radius:2px;flex:none}
+.ab-lrow .who span{display:block;font-size:.74rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ab-lrow .num{font-size:.82rem;font-variant-numeric:tabular-nums;line-height:1.25}
+.ab-lrow .num small{display:block;font-size:.68rem;color:var(--muted)}
+.ab-lrow.priv .who b{color:#cfc9be}
+.ab-lempty{padding:18px 8px;font-size:.84rem;color:var(--muted)}
+#ab-s-list .ab-hint{margin-top:8px}
+
+/* windows never reach the Key button; on phones they leave the top of the map visible */
+.ab-sheet{max-height:calc(100svh - var(--ui-bottom) - 84px)!important}
+@media (max-width:760px){ .ab-sheet{max-height:min(62svh,calc(100svh - var(--ui-bottom) - 80px))!important} }
+
+/* Collapsed headline: as on the live site, the chosen numbers stay on the wordmark's line (Plane Counts off hides them) */
+body.ab-nocount.hud-min .hud .stats{display:none!important}
+/* Headline numbers picker (the live site's own control, moved into Layers) */
+#ab-s-layers #stat-pick{display:flex;flex-wrap:wrap;gap:6px}
+#ab-s-layers #stat-pick button{font:500 .8rem var(--sans)!important;padding:6px 11px!important;height:auto!important;border-radius:999px;border:1px solid var(--line)!important;color:var(--muted)!important;background:none!important}
+#ab-s-layers #stat-pick button[aria-pressed="true"]{border-color:var(--bone)!important;color:var(--bone)!important}
+#ab-statgrp[hidden]{display:none}
+
+/* Bottom row, decided by width only (never on hover): if the status line and the fully opened toolbar can't share a
+   line, the toolbar sits on the row above it. The status line never wraps on computers. */
+@media (min-width:761px){
+  #ab-bottom > #ab-fine{white-space:nowrap!important;flex-wrap:nowrap!important;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  #ab-bottom{grid-template-areas:"tick center" "fine center"!important}
+  body.ab-tbup #ab-bottom{grid-template-areas:"tick center" "fine fine"!important}
+  body.ab-tbup.ab-tickup #ab-bottom{grid-template-areas:"tick tick" "x center" "fine fine"!important}
+  #ab-left .ticker{max-width:460px!important}
+}
+
+body.ab-measure #ab-dock,body.ab-measure #ab-dock *{transition:none!important}
+/* the toolbar's column is always as wide as the opened toolbar, so nothing beside it reflows on hover */
+@media (min-width:761px){ #ab-center{min-width:var(--dockw,0px)} }
+/* light mode over dark imagery (satellite, 2D or 3D): a bone fade behind the headline and the bottom-left text */
+body.ab-light.ab-satbg::before{content:"";position:fixed;inset:0;z-index:4;pointer-events:none;background:linear-gradient(to right,rgba(236,231,222,.92) 0,rgba(236,231,222,.75) 26%,rgba(236,231,222,0) 44%),linear-gradient(to top,rgba(236,231,222,.85),rgba(236,231,222,0) 24%)}
+@media (max-width:760px){ body.ab-light.ab-satbg::before{background:linear-gradient(to bottom,rgba(236,231,222,.92) 0,rgba(236,231,222,.6) 26%,rgba(236,231,222,0) 40%),linear-gradient(to top,rgba(236,231,222,.92) 12%,rgba(236,231,222,0) 34%)} }
+/* in 3D the fade has to sit inside the 3D layer (it covers the page's own map) */
+body.ab-light.ab-satbg #v3::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,rgba(236,231,222,.92) 0,rgba(236,231,222,.75) 26%,rgba(236,231,222,0) 44%),linear-gradient(to top,rgba(236,231,222,.85),rgba(236,231,222,0) 24%)}
+@media (max-width:760px){ body.ab-light.ab-satbg #v3::after{background:linear-gradient(to bottom,rgba(236,231,222,.92) 0,rgba(236,231,222,.6) 26%,rgba(236,231,222,0) 40%),linear-gradient(to top,rgba(236,231,222,.92) 12%,rgba(236,231,222,0) 34%)} }
+
+/* Light mode: one switch at the top of Layers */
+.ab-switchrow{display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;margin:0 0 4px;border:1px solid var(--line);border-radius:12px;background:none;color:var(--bone);font:500 .88rem var(--sans);cursor:pointer}
+.ab-switchrow:hover{border-color:var(--line2)}
+.ab-swtxt{display:flex;align-items:center;gap:9px}
+.ab-swtxt svg{width:17px;height:17px}
+.ab-sw{position:relative;width:38px;height:22px;border-radius:999px;background:rgba(127,127,127,.35);transition:background .25s}
+.ab-sw i{position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .28s cubic-bezier(.22,.61,.36,1)}
+.ab-switchrow[aria-checked="true"] .ab-sw{background:var(--s1)}
+.ab-switchrow[aria-checked="true"] .ab-sw i{transform:translateX(16px)}
+
+/* Headline numbers: same quiet hover as the other chips (no gradient) */
+#ab-s-layers #stat-pick button,#ab-s-layers #stat-pick button:hover,#ab-s-layers #stat-pick button:focus-visible{background:none!important;background-image:none!important;box-shadow:none!important}
+#ab-s-layers #stat-pick button::before,#ab-s-layers #stat-pick button::after{display:none!important}
+#ab-s-layers #stat-pick button:hover{border-color:var(--line2)!important;color:var(--bone)!important}
+.ab-tg button:hover{border-color:var(--line2);color:var(--bone)}
+
+/* List filter: only narrows the list, never the map */
+.ab-lfilt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 10px;padding-bottom:2px}
+.ab-lfilt::-webkit-scrollbar{display:none}
+.ab-lfilt button{flex:none;font:500 .78rem var(--sans);padding:6px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:none;cursor:pointer;transition:border-color .2s,color .2s}
+.ab-lfilt button:hover{border-color:var(--line2);color:var(--bone)}
+.ab-lfilt button[aria-pressed="true"]{border-color:var(--bone);color:var(--bone)}
+.ab-lfilt,#ab-lsort,.ab-lhead,.ab-list .ab-h,#ab-lnote{flex:none}
+/* light mode: the compass's south arm and N in grey (they were bone, made for the dark map) */
+body.ab-light #v3-needle path:nth-child(2){fill:rgba(90,84,76,.55)}
+body.ab-light #v3-n{fill:#4a453f}
+
+/* ===== Toolbar: icons stay put; each name appears as a small tag above its icon ===== */
+#ab-dock .ab-b .lbl{max-width:0!important;opacity:0!important}
+#ab-dock .ab-b{gap:0!important;padding:0 11px!important}
+#ab-dock .ab-home{gap:7px!important;padding:0 14px 0 12px!important}
+#ab-dock .ab-home .lbl{max-width:none!important;opacity:1!important}
+#ab-dock .ab-home small{color:var(--muted);font:500 .84rem var(--sans);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+#ab-dock:not(.open){background:var(--glass)}
+.ab-b[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 12px);transform:translate(-50%,4px);padding:5px 10px;border-radius:8px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);color:var(--bone);font:500 .76rem var(--sans);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;transition-delay:0s}
+.ab-b[data-tip]:hover::after,.ab-b[data-tip]:focus-visible::after{opacity:1;transform:translate(-50%,0);transition-delay:.25s}
+.ab-b.on[data-tip]::after{display:none}
+@media (hover:none){ .ab-b[data-tip]::after{display:none} }
+@media (max-width:760px){ #ab-dock .ab-home small{display:inline!important} #ab-dock .ab-home{padding:0 10px!important} }
+/* What's Overhead works in 3D: its card shows there too while Overhead is on */
+body.v3d.mode-look .mcard{display:block!important}
+
+/* 2D <-> 3D crossfade */
+@keyframes abFade{from{opacity:0}to{opacity:1}}
+body.v3d #c-3d,body.v3d #v3{animation:abFade .45s ease both}
+@keyframes abFadeOut{from{opacity:1}to{opacity:0}}
+body.ab-v3out #c-3d,body.ab-v3out #v3{animation:abFadeOut .36s ease both}
+body.ab-v3out #ab-center .v3-nav{animation:abFadeOut .25s ease both}
+body.v3d #ab-center .v3-nav{animation:abFade .35s ease .2s both}
+
+/* Phone: collapsed headline keeps the numbers and the + on one line, lined up with the wordmark */
+@media (max-width:760px){
+  body.hud-min .hud{flex-wrap:wrap!important;align-items:center!important;gap:10px!important}
+  body.hud-min .hud .wm{flex-basis:100%;order:-1}
+  body.hud-min .hud .stat span{white-space:nowrap}
+  body.hud-min .hud .stats{flex-basis:auto!important;order:0!important;flex-wrap:wrap!important;gap:4px 12px!important}
+  body.hud-min .hud .hud-toggle{order:1;margin:0!important;align-self:center!important;flex:none}
+}
+
+#ab-look.on{color:var(--ink)}
+#ab-look.on svg{filter:none}
+
+/* Phone: plane and airport cards rise from above the toolbar instead of sliding under it */
+@media (max-width:760px){
+  #card.card,#aptW{bottom:var(--ui-bottom,114px)!important;max-height:calc(100dvh - var(--ui-bottom,114px) - 96px)!important;overflow-y:auto}
+  #ab-s-home label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+
+/* Small phones (iPhone SE / mini width): tighter toolbar so it and the status line fit on screen */
+@media (max-width:374px){
+  #ab-dock{gap:1px!important;padding:3px!important;max-width:calc(100vw - 24px)}
+  #ab-dock .ab-b{padding:0 8px!important}
+  #ab-dock .ab-home{padding:0 9px!important;font-size:.8rem}
+  #ab-fine{max-width:calc(100vw - 24px);width:auto!important;right:12px!important;left:12px!important}
+}
+/* Headline numbers stay readable over map labels */
+body.hud-min .hud .stat,body.hud-min .hud .stat b,body.hud-min .hud .stat span{text-shadow:0 0 6px rgba(13,13,12,.95),0 0 2px rgba(13,13,12,.9)!important}
+body.ab-light.hud-min .hud .stat,body.ab-light.hud-min .hud .stat b,body.ab-light.hud-min .hud .stat span{text-shadow:0 0 6px rgba(244,241,235,1),0 0 2px rgba(244,241,235,1)!important}
+
+/* Windows and cards never reach up over the headline */
+.ab-sheet{max-height:calc(100svh - var(--ui-bottom) - var(--ui-top,84px))!important}
+.panel{max-height:calc(100svh - var(--ui-bottom) - var(--ui-top,84px))!important}
+@media (max-width:760px){ #card.card,#aptW{max-height:calc(100dvh - var(--ui-bottom,114px) - var(--ui-top,96px))!important} }
+/* While a window is open the tip toast moves to the top, under the headline, so it never covers the window */
+/* A tip shown while a window is open goes where the window isn't:
+   computers: bottom left above the status line (windows open on the right); phones: the top, with the headline and Key stepping aside */
+@media (min-width:761px){
+  body.ab-sheet-open .toast,body:has(.mcard.on) .toast,body:has(.panel.on) .toast{top:auto!important;bottom:calc(var(--ui-bottom,114px) + 8px)!important;left:var(--ab-pad,16px)!important;right:auto!important;transform:none!important;max-width:calc(100vw - 360px - 4*var(--ab-pad,16px))!important;z-index:40!important}
+}
+@media (max-width:760px){
+  body.ab-sheet-open .toast,body:has(.mcard.on) .toast,body:has(.panel.on) .toast{top:calc(10px + env(safe-area-inset-top,0px))!important;bottom:auto!important;z-index:40!important}
+  body.ab-sheet-open:has(.toast.on) :is(.hud,#ab-keyb),body:has(.mcard.on):has(.toast.on) :is(.hud,#ab-keyb),body:has(.panel.on):has(.toast.on) :is(.hud,#ab-keyb){opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+}
+
+/* Light mode: option groups (Base map, View, chart type, list sort) sit in one faint track, the same as dark mode */
+body.ab-light .ab-seg{background:rgba(13,13,12,.06)}
+body.ab-light .ab-seg button{color:#4a463f}
+body.ab-light .ab-seg button[aria-pressed="true"]{color:#f4f1eb!important}
+
+/* Phone: Worth Knowing steps aside while a window or card is open (the window covers that corner anyway) */
+@media (max-width:760px){
+  body.ab-sheet-open #ab-left .ticker,body:has(.panel.on) #ab-left .ticker,body:has(.mcard.on) #ab-left .ticker,body:has(#card.on) #ab-left .ticker{opacity:0!important;pointer-events:none!important;visibility:hidden!important;transition:none!important}
+}
+
+/* Tour: the toolbar stop lights each button in turn (its name tag shows on computers; the caption names it on phones) */
+#ab-dock .ab-b.ab-tlit{color:var(--s2)!important;transition:color .3s}
+#ab-dock .ab-b.ab-tlit[data-tip]::after{opacity:1;transform:translate(-50%,0);transition-delay:0s}
+.tour2 .tdesc{min-height:2.9em}
+.tour2 .tkey.tools span{opacity:.4}
+.tour2 .tkey.tools span.on{opacity:1;color:var(--s2)}
+body.ab-light #ab-dock .ab-b.ab-tlit{color:#8f4f0e!important}
+/* Tour caption stays clear of the right-hand windows (airport, What's Overhead, plane card) on narrower computer screens */
+@media (min-width:761px){ .tour2{width:min(440px,calc(100vw - 32px - 360px - 44px))!important} }
+
+/* The status line wraps instead of running off screen (a chart's credit makes it long) */
+#ab-bottom > #ab-fine,#ab-left #ab-fine,#ab-center #ab-fine{flex-wrap:wrap!important;white-space:normal!important;max-width:calc(100vw - 2*var(--ab-pad,16px));gap:2px 14px;line-height:1.5}
+#ab-bottom > #ab-fine a,#ab-bottom > #ab-fine button{white-space:nowrap}
+/* ...and Worth Knowing steps aside for the few seconds the tip shows */
+body.ab-sheet-open:has(.toast.on) #ab-left .ticker,body:has(.mcard.on):has(.toast.on) #ab-left .ticker,body:has(.panel.on):has(.toast.on) #ab-left .ticker{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+
+/* Airport window: same narrow right-hand column as the other windows (was 540 px), sized to its content up to below the headline */
+@media (min-width:761px){
+  #aptW{width:min(360px,calc(100vw - 2*var(--ab-pad)))!important;top:auto!important;height:auto!important;max-height:calc(100svh - var(--ui-bottom) - var(--ui-top,84px))!important;overflow-y:auto}
+  #aptW h2{font-size:clamp(1.5rem,2.2vw,1.9rem)!important;line-height:1.05!important}
+}
+
+</style>
+<style id="ab-light">
+body.ab-light{--ink:#ece7de;--bone:#0d0d0c;--muted:#57524a;--dim:#66605a;--glass:rgba(244,241,235,.88);--line:rgba(13,13,12,.12);--line2:rgba(13,13,12,.24);color-scheme:light}
+body.ab-light .vig{background:linear-gradient(to right,rgba(244,241,235,.9) 0,rgba(244,241,235,.78) 24%,rgba(244,241,235,.4) 36%,transparent 46%),linear-gradient(to top,rgba(244,241,235,.85),transparent 22%),radial-gradient(ellipse at 60% 45%,transparent 55%,rgba(13,13,12,0.158) 100%)!important}
+@media (max-width:760px){body.ab-light .vig{background:linear-gradient(to bottom,rgba(244,241,235,.94) 0,rgba(244,241,235,.82) 30%,rgba(244,241,235,.4) 40%,transparent 48%),linear-gradient(to top,rgba(244,241,235,.94) 10%,transparent 32%)!important}}
+body.ab-light .hud h1{text-shadow:none!important}
+body.ab-light .hud .sum{color:#2c2b28!important;text-shadow:none!important}
+body.ab-light .hud .stat span{color:#5f5a52!important}
+body.ab-light .hud .stat b,body.ab-light .hud .stat span,body.ab-light .ticker button,body.ab-light .ticker .lbl,body.ab-light .legend{text-shadow:none!important}
+body.ab-light .ticker button{text-shadow:none!important}
+body.ab-light .ticker u{text-decoration-color:rgba(13,13,12,.3)!important}
+body.ab-light .chip{background:rgba(244,241,235,.55)!important;border:1px solid rgba(13,13,12,.16)!important}
+body.ab-light .chip:hover{border-color:rgba(13,13,12,.4)!important}
+body.ab-light .group{background:rgba(244,241,235,.55)!important;border:1px solid rgba(13,13,12,.16)!important}
+body.ab-light .card{background:rgba(244,241,235,.78)!important;border:1px solid rgba(13,13,12,.14)!important}
+body.ab-light #aboutL{background:rgba(244,241,235,.78)!important}
+body.ab-light #aboutL a{text-decoration-color:rgba(13,13,12,.35)!important}
+body.ab-light #aboutL .ahead{background:linear-gradient(rgba(244,241,235,.92) 0,rgba(244,241,235,.8) 45%,rgba(244,241,235,0) 100%)!important}
+body.ab-light #aboutL .pill:hover{color:#8f4f0e!important}
+body.ab-light #aptW{background:rgba(244,241,235,.8)!important;border:1px solid rgba(13,13,12,.18)!important;box-shadow:0 20px 60px rgba(13,13,12,0.158)!important}
+body.ab-light #aptW .aw-x{border:1px solid rgba(13,13,12,.2)!important;background:rgba(244,241,235,.7)!important}
+body.ab-light #aptW .aw-x:hover{border-color:rgba(13,13,12,.45)!important}
+body.ab-light #aptW .kick{color:#8f4f0e!important}
+body.ab-light #aptW .sub{color:#3b3934!important}
+body.ab-light #aptW .fh{color:#8f4f0e!important}
+body.ab-light #aptW .now{color:#3b3934!important}
+body.ab-light #aptW .ahead{color:#3b3934!important}
+body.ab-light #aptW .ahead b{color:#8f4f0e!important}
+body.ab-light #aptW .ab{border:1px solid rgba(13,13,12,.25)!important}
+body.ab-light #aptW .sec{border-top:1px solid rgba(13,13,12,.1)!important}
+body.ab-light #aptW .fq{background:rgba(13,13,12,.05)!important;border:1px solid rgba(13,13,12,.1)!important}
+body.ab-light #aptW td{border-bottom:1px solid rgba(13,13,12,.08)!important;color:#3b3934!important}
+body.ab-light #aptW .note{color:#3b3934!important}
+body.ab-light #aptW .xw{color:#3b3934!important}
+body.ab-light #aptW .list li{border-bottom:1px solid rgba(13,13,12,.08)!important}
+body.ab-light #aptW .list .r{color:#3b3934!important}
+body.ab-light #aptW .trips .r{color:#8f4f0e!important}
+body.ab-light #aptW .list li[data-pi]:hover b,body.ab-light #aptW .list li[data-apt]:hover b{color:#8f4f0e!important}
+body.ab-light #rpBar{background:rgba(244,241,235,.5)!important;border:1px solid rgba(13,13,12,.12)!important}
+body.ab-light #rpBar input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--s1),var(--s2) var(--p),rgba(13,13,12,.16) var(--p))!important}
+body.ab-light #rpBar input[type=range]::-moz-range-track{background:rgba(13,13,12,.16)!important}
+body.ab-light #rpBar .rp-menu{background:rgba(244,241,235,.85)!important;border:1px solid rgba(13,13,12,.14)!important}
+body.ab-light #rpBar .rp-menu button:hover{background:rgba(13,13,12,.06)!important}
+body.ab-light #aboutL .pill{border:1px solid rgba(13,13,12,.22)!important;background:rgba(244,241,235,.6)!important}
+body.ab-light #aboutL .pill:hover{color:#8f4f0e!important}
+body.ab-light #aboutL section{border-top:1px solid rgba(13,13,12,.1)!important}
+body.ab-light #aboutL section p{color:#3b3934!important}
+body.ab-light #aboutL ul.src li{border-bottom:1px solid rgba(13,13,12,.08)!important;color:#3b3934!important}
+body.ab-light #aboutL footer{border-top:1px solid rgba(13,13,12,.1)!important}
+body.ab-light #aboutL .hero p{color:#3b3934!important}
+body.ab-light .a2hs{background:rgba(244,241,235,.94)!important;border:1px solid rgba(13,13,12,.14)!important}
+body.ab-light .a2hs div{color:#3b3934!important}
+body.ab-light .stale{background:rgba(244,241,235,.82)!important;border:1px solid rgba(13,13,12,.16)!important}
+body.ab-light .card.float .rt{color:#8f4f0e!important}
+body.ab-light .card.float .nums{border-top:1px solid rgba(13,13,12,.12)!important}
+body.ab-light .card.float .more{color:#3b3934!important}
+body.ab-light .limits{border-top:1px solid rgba(13,13,12,.1)!important}
+body.ab-light .card.float .lnk{color:#8f4f0e!important}
+body.ab-light .card .line{color:#3b3934!important}
+body.ab-light .card dl{border-top:1px solid rgba(13,13,12,.12)!important}
+body.ab-light .btn.ghost{border-color:rgba(13,13,12,.3)!important}
+body.ab-light .follow{background:rgba(244,241,235,.7)!important;border:1px solid rgba(13,13,12,.16)!important}
+body.ab-light .pop{background:rgba(244,241,235,.85)!important;border:1px solid rgba(13,13,12,.16)!important}
+body.ab-light .ckey{color:#3b3934!important}
+body.ab-light .open-panel .chip{border-color:rgba(13,13,12,.3)!important}
+body.ab-light .open-panel .chip b{color:#8f4f0e!important}
+body.ab-light .panel{background:rgba(244,241,235,.82)!important;border:1px solid rgba(13,13,12,.14)!important}
+body.ab-light .panel .intro2{color:#3b3934!important}
+body.ab-light .rank{border-top:1px solid rgba(13,13,12,.12)!important}
+body.ab-light .rank li{border-bottom:1px solid rgba(13,13,12,.08)!important}
+body.ab-light .rank li:hover .nm{color:#8f4f0e!important}
+body.ab-light .spot-k{color:#8f4f0e!important}
+body.ab-light .rank .up{color:#2d7041!important}
+body.ab-light .rank .dn{color:#ad3324!important}
+body.ab-light .report p{color:#3b3934!important}
+body.ab-light .rstats{border-top:1px solid rgba(13,13,12,.12)!important;border-bottom:1px solid rgba(13,13,12,.12)!important}
+body.ab-light .sample{border:1px solid rgba(13,13,12,.18)!important}
+body.ab-light .toast{background:rgba(244,241,235,.88)!important;border:1px solid rgba(13,13,12,.18)!important}
+body.ab-light.chart .vig{background:linear-gradient(to right,rgba(244,241,235,.92) 0,rgba(244,241,235,.75) 30%,transparent 46%),linear-gradient(to top,rgba(244,241,235,.85),transparent 20%)!important}
+@media (max-width:760px){body.ab-light.chart .vig{background:linear-gradient(to bottom,rgba(244,241,235,.94),rgba(244,241,235,.8) 32%,transparent 46%),linear-gradient(to top,rgba(244,241,235,.94) 10%,transparent 34%)!important}}
+body.ab-light .cls{border:1px solid rgba(13,13,12,.4)!important}
+body.ab-light .freq{color:#3b3934!important}
+body.ab-light .home-pill{background:rgba(244,241,235,.55)!important;border:1px solid rgba(13,13,12,.16)!important}
+body.ab-light .home-pill:hover{border-color:rgba(13,13,12,.4)!important}
+body.ab-light .home-pill b{color:#8f4f0e!important}
+body.ab-light .home-pill .hw{color:#3b3934!important}
+body.ab-light .home-form{background:rgba(244,241,235,.9)!important;border:1px solid rgba(13,13,12,.18)!important}
+body.ab-light .rank .fby{color:#8f4f0e!important}
+body.ab-light .fby2{color:#8f4f0e!important}
+body.ab-light .home-form input{border:1px solid rgba(13,13,12,.25)!important;background:rgba(13,13,12,.06)!important}
+body.ab-light .modes{background:rgba(244,241,235,.6)!important;border:1px solid rgba(13,13,12,.18)!important}
+body.ab-light .mcard{background:rgba(244,241,235,.8)!important;border:1px solid rgba(13,13,12,.14)!important}
+body.ab-light .mcard .k{color:#8f4f0e!important}
+body.ab-light .mcard p{color:#3b3934!important}
+body.ab-light .mcard .rings{border-top:1px solid rgba(13,13,12,.12)!important}
+body.ab-light .mcard .spd button{border:1px solid rgba(13,13,12,.2)!important}
+body.ab-light .mcard dl{border-top:1px solid rgba(13,13,12,.12)!important}
+body.ab-light .mcard li{border-top:1px solid rgba(13,13,12,.1)!important}
+body.ab-light .mcard li:hover b{color:#8f4f0e!important}
+body.ab-light .mcard li .t{color:#8f4f0e!important}
+body.ab-light #cam{background:#ece7de!important}
+body.ab-light .cam-top{background:linear-gradient(rgba(244,241,235,.82),rgba(244,241,235,0))!important}
+body.ab-light .cam-bot{background:linear-gradient(rgba(244,241,235,0),rgba(244,241,235,.82))!important}
+body.ab-light .cam-lock{background:rgba(244,241,235,.8)!important}
+body.ab-light .cam-btns .chip{background:rgba(244,241,235,.6)!important}
+body.ab-light .hud-toggle:hover{color:#8f4f0e!important}
+body.ab-light.hud-min .vig{background:linear-gradient(to right,rgba(244,241,235,.7) 0,transparent 26%),linear-gradient(to top,rgba(244,241,235,.85),transparent 22%)!important}
+@media (max-width:760px){body.ab-light.hud-min .vig{background:linear-gradient(to bottom,rgba(244,241,235,.9) 0,transparent 22%),linear-gradient(to top,rgba(244,241,235,.94) 10%,transparent 32%)!important}}
+body.ab-light .hold-ring{border:1.5px solid rgba(13,13,12,.75)!important}
+body.ab-light .tour2{background:rgba(244,241,235,.74)!important;border:1px solid rgba(13,13,12,.14)!important;box-shadow:0 14px 44px rgba(13,13,12,0.158)!important}
+body.ab-light .tour2 .tp i{background:rgba(13,13,12,.16)!important}
+body.ab-light .tour2 p{color:#2c2b28!important}
+body.ab-light .tour2 .ib{border:1px solid rgba(13,13,12,.2)!important}
+body.ab-light .tour2 .tkey{color:#2c2b28!important}
+body.ab-light .tour2 .hin input{border:1px solid rgba(13,13,12,.25)!important;background:rgba(13,13,12,.06)!important}
+body.ab-light .tour2 .hin button{border:1px solid rgba(13,13,12,.35)!important}
+body.ab-light .card,body.ab-light .panel,body.ab-light .mcard,body.ab-light .pop,body.ab-light .home-form,body.ab-light .credits,body.ab-light .toast{background:rgba(244,241,235,.46)!important;border:1px solid rgba(13,13,12,.2)!important;box-shadow:0 12px 40px rgba(13,13,12,0.122),inset 0 1px 0 rgba(255,255,255,.06)!important}
+body.ab-light .card .line,body.ab-light .panel .intro2,body.ab-light .mcard p{color:#2c2b28!important}
+body.ab-light .credits-btn{text-decoration-color:rgba(13,13,12,.25)!important}
+body.ab-light .credits li{color:#2c2b28!important}
+body.ab-light .credits a{color:#8f4f0e!important}
+body.ab-light.lobby .vig{background:linear-gradient(to top,rgba(244,241,235,.92) 0,rgba(244,241,235,.55) 26%,transparent 46%),linear-gradient(to bottom,rgba(244,241,235,.85) 0,transparent 24%),radial-gradient(ellipse at 55% 45%,transparent 50%,rgba(13,13,12,0.175) 100%)!important}
+body.ab-light #lobby .lb-name{text-shadow:none!important}
+body.ab-light #lobby .lb-qr .qr{border:1px solid rgba(13,13,12,.16)!important;box-shadow:0 6px 24px rgba(13,13,12,0.158)!important}
+body.ab-light #lobby .lb-cat b{color:#ece7de!important}
+body.ab-light #lobby .lb-cat span{color:#3b3934!important}
+body.ab-light #lobby .lb-grid dd small{color:#3b3934!important}
+body.ab-light #lobby .lb-pat{color:#3b3934!important}
+body.ab-light #lobby .lb-sub{color:#3b3934!important}
+body.ab-light #lb-ctl .lb-pan{background:rgba(244,241,235,.88)!important;border:1px solid rgba(13,13,12,.16)!important}
+body.ab-light #lobby .lb-tcat{color:#ece7de!important}
+body.ab-light.lobby.chart .vig{background:linear-gradient(to top,rgba(244,241,235,.94) 0,rgba(244,241,235,.7) 22%,transparent 42%),linear-gradient(to bottom,rgba(244,241,235,.88) 0,rgba(244,241,235,.5) 16%,transparent 28%),radial-gradient(ellipse at 55% 45%,transparent 55%,rgba(13,13,12,0.158) 100%)!important}
+body.ab-light .card .ahead{color:#3b3934!important}
+body.ab-light .card .ahead b{color:#8f4f0e!important}
+body.ab-light .busy{border-top:1px solid rgba(13,13,12,.12)!important}
+body.ab-light .busy .bars i{background:rgba(13,13,12,.22)!important}
+body.ab-light .rstats em.up{color:#2d7041!important}
+body.ab-light .rstats em.dn{color:#ad3324!important}
+body.ab-light .pop .ptabs{background:rgba(13,13,12,.06)!important}
+body.ab-light .about{background:rgba(244,241,235,.9)!important;border:1px solid rgba(13,13,12,.16)!important}
+body.ab-light #look-btn[aria-pressed="true"]{background:rgba(244,241,235,.7)!important}
+body.ab-light #look-btn[aria-pressed="true"] svg{color:#8f4f0e!important}
+body.ab-light .v3-scrim{background:linear-gradient(rgba(244,241,235,.85),rgba(244,241,235,0))!important}
+body.ab-light .v3-scrim.b{background:linear-gradient(rgba(244,241,235,0),rgba(244,241,235,.8))!important}
+body.ab-light .v3-hint{background:rgba(244,241,235,.6)!important}
+body.ab-light .v3-dial{background:rgba(244,241,235,.6)!important;border:1px solid rgba(13,13,12,.16)!important}
+body.ab-light .v3-zm{background:rgba(244,241,235,.6)!important;border:1px solid rgba(13,13,12,.16)!important}
+body.ab-light .v3-zm button+button{border-top:1px solid rgba(13,13,12,.12)!important}
+body.ab-light .v3-card{background:rgba(244,241,235,.82)!important;border:1px solid rgba(13,13,12,.14)!important}
+body.ab-light .tcard{background:rgba(244,241,235,.82)!important;border:1px solid rgba(13,13,12,.14)!important}
+body.ab-light .tcard .k{color:#ad3324!important}
+body.ab-light .tcard .st{color:#ad3324!important}
+body.ab-light .tcard p{color:#3b3934!important}
+body.ab-light .tcard a{color:#8f4f0e!important}
+body.ab-light .card,body.ab-light .mcard,body.ab-light .panel,body.ab-light .pop,body.ab-light .credits,body.ab-light .home-form,body.ab-light .about{border:1px solid rgba(13,13,12,.14)!important;background:rgba(244,241,235,.82)!important}
+body.ab-light #ab-dock:not(.open){background:rgba(244,241,235,.55)!important;border-color:rgba(13,13,12,.08)!important}
+body.ab-light #ab-look.lit{color:#8f4f0e!important}
+body.ab-light #ab-fine{text-shadow:none!important}
+body.ab-light .ab-sheet{box-shadow:0 20px 60px rgba(13,13,12,0.175)!important}
+body.ab-light .ab-save button{color:#8f4f0e!important}
+body.ab-light .ab-rows button:hover b{color:#8f4f0e!important}
+body.ab-light #ab-key{color:#3b3934!important;box-shadow:0 16px 40px rgba(13,13,12,0.158)!important}
+@media (max-width:760px){body.ab-light #aptW{border-bottom:1px solid rgba(13,13,12,.14)!important}}
+body.ab-light .cmp-h em.up{color:#2d7041!important}
+body.ab-light .cmp-h em.dn{color:#ad3324!important}
+body.ab-light .cmp-row i.prev{background:rgba(13,13,12,.22)!important}
+body.ab-light .hb:hover .hl{color:#8f4f0e!important}
+body.ab-light .hl{color:#3b3934!important}
+body.ab-light .tr .p{box-shadow:0 0 0 2px rgba(244,241,235,.85)!important}
+body.ab-light .wk-limits{border-top:1px solid rgba(13,13,12,.1)!important}
+body.ab-light.chart::after{background:linear-gradient(to top,rgba(244,241,235,.82),rgba(244,241,235,.5) 45%,rgba(244,241,235,0))!important}
+body.ab-light.chart #ab-fine,body.ab-light.chart #ab-fine a,body.ab-light.chart #ab-fine button{color:#5f5a52!important}
+body.ab-light .ab-lrow.priv .who b{color:#3b3934!important}
+body.ab-light .ab-sw i{box-shadow:0 1px 3px rgba(13,13,12,0.105)!important}
+body.ab-light.hud-min .hud .stat,body.ab-light.hud-min .hud .stat b,body.ab-light.hud-min .hud .stat span{text-shadow:none!important}
+body.ab-light #ab-dock .ab-b.ab-tlit{color:#8f4f0e!important}
+body.ab-light .tour2 .tkey.tools span.on{color:#8f4f0e!important}
+</style>
 </head>
 <body>
 <canvas id="c-map" aria-hidden="true"></canvas>
@@ -909,7 +1592,7 @@ body.v3d .wmrow .btag,body:has(.mcard.on .sky) .wmrow .btag,body.v3d-lobby .lb-m
 <noscript><div style="position:fixed;inset:0;z-index:999;background:#0d0d0c;color:#ece7de;padding:48px 32px;font-family:system-ui,sans-serif;line-height:1.6"><h1>upwind: Michigan's Sky, Live.</h1><p>A live map of every small plane over Michigan, with current weather, crosswinds and radar at each airport, and where Michigan pilots fly. upwind needs JavaScript to show the live map.</p><p><a style="color:#f2a33a" href="about.html">About upwind</a></p></div></noscript>
 <div id="v3" hidden>
   <div class="v3-scrim"></div><div class="v3-scrim b"></div>
-  <div class="v3-hint" id="v3-hint">Drag to turn and tilt · Scroll with two fingers or shift-drag to move · Pinch or scroll to zoom</div>
+  <div class="v3-hint" id="v3-hint">Drag to move · Right-drag or Ctrl-drag to turn and tilt · Scroll or pinch to zoom</div>
   <div class="v3-nav">
     <div class="v3-dial" id="v3-dial" title="Click to face north. Drag to turn and tilt."><svg viewBox="0 0 64 64" aria-hidden="true"><g id="v3-needle"><path d="M32 9 L37 32 L32 29 L27 32 Z" fill="#e8692c"/><path d="M32 55 L37 32 L32 35 L27 32 Z" fill="rgba(236,231,222,.35)"/></g><text id="v3-n" x="32" y="7.5" text-anchor="middle" font-size="7" fill="#ece7de" font-family="Hanken Grotesk,sans-serif" font-weight="600">N</text></svg><span class="v3-tilt" id="v3-tilt"></span></div>
     <div class="v3-zm"><button id="v3-in" aria-label="Zoom in">+</button><button id="v3-out" aria-label="Zoom out">−</button></div>
@@ -1137,6 +1820,91 @@ body.v3d .wmrow .btag,body:has(.mcard.on .sky) .wmrow .btag,body.v3d-lobby .lb-m
   <svg id="splash-svg" aria-hidden="true"></svg>
 </div>
 
+<!-- ===== New layout: toolbar, windows, Layers, light map ===== -->
+<button id="ab-keyb" class="ab-glass" aria-expanded="false" aria-controls="ab-key"><span class="sw"><i style="background:var(--s1)"></i><i style="background:var(--s2)"></i><i style="background:var(--s3)"></i></span>Key<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5l3 3 3-3"/></svg></button>
+<div id="ab-key" class="ab-glass" hidden aria-label="Map key">
+  <div class="ab-kg"><span class="ab-kt">Altitude</span><span><i style="background:var(--s1)"></i>Under 5,000 ft</span><span><i style="background:var(--s2)"></i>5,000 to 18,000</span><span><i style="background:var(--s3)"></i>Above 18,000</span></div>
+  <div class="ab-kg two cats" id="ab-k-cat"><span class="ab-kt">Conditions</span><span><i style="background:var(--vfr)"></i>VFR</span><span><i style="background:var(--mvfr)"></i>MVFR</span><span><i style="background:var(--ifr)"></i>IFR</span><span><i style="background:var(--lifr)"></i>LIFR</span></div>
+  <div class="ab-kg two asp" id="ab-k-asp"><span class="ab-kt">Airspace</span><span><i style="border-color:#689cf8"></i>Class B</span><span><i style="border-color:#c487b8"></i>Class C</span><span><i style="border-color:#8096b6"></i>Class D</span><span><i style="border-color:#e5534b"></i>TFR</span></div>
+  <span class="ab-note" id="ab-k-ex"></span>
+</div>
+
+<div id="ab-bottom">
+  <div id="ab-left"></div>
+  <div id="ab-center">
+    <div id="ab-dock" class="ab-glass">
+      <button class="ab-b" data-ab="search" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><span class="lbl">Search</span></button>
+      <button class="ab-b" data-ab="list" aria-label="List of planes in view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.5" r="1.1" fill="currentColor" stroke="none"/></svg><span class="lbl">List</span></button>
+      <button class="ab-b" id="ab-look" aria-label="What's Overhead"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg><span class="lbl">Overhead</span></button>
+      <button class="ab-b" data-ab="layers" aria-label="Layers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M12 4l9 5-9 5-9-5z"/><path d="M3 14l9 5 9-5"/></svg><span class="lbl">Layers</span></button>
+      <button class="ab-b" data-ab="explore" aria-label="Explore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z" stroke-linejoin="round"/></svg><span class="lbl">Explore</span></button>
+      <span class="ab-sep"></span>
+      <button class="ab-b ab-home" data-ab="home" title="Your home airport"><span class="ab-dot" id="ab-hdot"></span><b id="ab-hid">Home</b><span class="lbl"><small id="ab-hwx">Set airport</small></span></button>
+    </div>
+    <div id="ab-fine"><span id="ab-status">For awareness only, not for flight planning</span><button type="button" id="ab-credits">Data &amp; Credits</button><a href="about.html">About</a></div>
+  </div>
+  <div></div>
+</div>
+
+<div class="ab-sheet ab-glass" id="ab-s-search" hidden>
+  <label class="ab-sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><input id="ab-q" placeholder="Airport, town or tail number" autocomplete="off" spellcheck="false" aria-label="Search airports, towns and tail numbers"></label>
+  <div id="ab-res" role="listbox"></div>
+</div>
+
+<div class="ab-sheet ab-glass ab-list" id="ab-s-list" hidden>
+  <div class="ab-h"><div><h3>In View</h3><span class="ab-lsub" id="ab-lsub"></span></div><button class="ab-close" aria-label="Close">×</button></div>
+  <div class="ab-lfilt" id="ab-lfilt" role="group" aria-label="Show"><button data-lf="all">All</button><button data-lf="props">Props</button><button data-lf="jets">Jets</button><button data-lf="heli">Helicopters</button><button data-lf="low">Below 5,000 ft</button></div>
+  <div class="ab-seg ab-seg-sm" id="ab-lsort"><button data-sort="alt" aria-pressed="true">Altitude</button><button data-sort="type">Type</button><button data-sort="dist">Distance</button><button data-sort="spd">Speed</button></div>
+  <div class="ab-lhead"><span>Aircraft</span><span>Altitude</span><span>Speed</span><span id="ab-ldh">Dist.</span></div>
+  <div class="ab-lrows" id="ab-lrows" role="list"></div>
+  <p class="ab-hint" id="ab-lnote">For awareness only, not for flight planning.</p>
+</div>
+
+<div class="ab-sheet ab-glass" id="ab-s-layers" hidden>
+  <div class="ab-h"><h3>Layers</h3><button class="ab-close" aria-label="Close">×</button></div>
+  <div class="ab-2d">
+    <div class="ab-presets">
+      <button class="ab-preset" data-preset="simple"><b>Simple</b><span>Planes and airport conditions</span></button>
+      <button class="ab-preset" data-preset="weather"><b>Weather</b><span>Clouds, rain, wind, conditions</span></button>
+      <button class="ab-preset" data-preset="pilot"><b>Pilot</b><span>Airspace, TFRs, beacons, tails</span></button>
+      <button class="ab-preset" data-preset="mine" id="ab-mine"><b>My View</b><span>Save what's on now</span></button>
+    </div>
+    <div class="ab-save" id="ab-save"></div>
+  </div>
+    <div class="ab-grp"><span class="ab-k">Base map</span><div class="ab-seg"><button data-real="base-dark">Dark</button><button data-baselight="1">Light</button><button data-real="sat-btn">Satellite</button><button data-real="chart-btn">FAA Chart</button></div>
+      <div class="ab-chartpick" id="ab-chartpick"><div class="ab-seg ab-seg-sm"><button data-chart="sec">VFR Sectional</button><button data-chart="low">IFR Low</button><button data-chart="high">IFR High</button></div>
+      <p class="ab-chartnote" id="ab-chartnote"></p></div></div>
+  <div class="ab-grp"><span class="ab-k">View</span><div class="ab-seg"><button data-real="view-flat">2D</button><button data-real="view-3d">3D</button></div></div>
+  <div class="ab-3d">
+    <div class="ab-grp"><span class="ab-k">Show</span><div class="ab-tg"><button data-real="v3-asp">Airspace</button><button data-real="v3-jets">Airliners</button></div></div>
+    <div class="ab-grp"><span class="ab-k">Height</span><div class="ab-seg"><button data-ex="3">×3</button><button data-ex="6">×6</button><button data-ex="12">×12</button></div>
+      <div class="ab-row2"><button data-click="v3-flatv" id="ab-top">Top Down</button><button data-click="v3-reset">Reset View</button></div></div>
+  </div>
+  <div class="ab-grp"><span class="ab-k">On screen</span><div class="ab-tg"><button data-show="hl">Headline</button><button data-show="count">Plane Counts</button><button data-layer2="ticker">Worth Knowing</button></div></div>
+  <div class="ab-grp" id="ab-statgrp"><span class="ab-k">Headline numbers · up to 3</span><div id="ab-statslot"></div></div>
+  <details class="ab-more ab-2d"><summary>Every layer</summary>
+    <div class="ab-grp"><span class="ab-k">Weather</span><div class="ab-tg"><button data-layer2="clouds">Clouds</button><button data-layer2="precip">Rain &amp; Snow</button><button data-layer2="wind">Wind</button><button data-layer2="conds">Conditions</button></div></div>
+    <div class="ab-grp"><span class="ab-k">Traffic</span><div class="ab-tg"><button data-layer2="jets">Airliners</button><button data-layer2="tails">Tail Numbers</button><button data-layer2="paths">Today's Paths</button></div></div>
+    <div class="ab-grp"><span class="ab-k">Airports</span><div class="ab-tg"><button data-layer2="airspace">Airspace</button><button data-layer2="beacons">Beacons</button><button data-layer2="tfr">TFRs</button></div></div>
+    <div class="ab-grp" id="ab-mtgrp"><span class="ab-k">Map color</span><div class="ab-tg" id="ab-mtheme"></div></div>
+    <div class="ab-grp"><span class="ab-k">Sound</span><div class="ab-tg"><button data-real="snd">Sound</button></div></div>
+  </details>
+</div>
+
+<div class="ab-sheet ab-glass" id="ab-s-explore" hidden>
+  <div class="ab-h"><h3>Explore</h3><button class="ab-close" aria-label="Close">×</button></div>
+  <div class="ab-rows">
+    <button data-abtab="week"><b>This Week</b><span>Fly-ins and events near your field</span><i>→</i></button>
+    <button data-abtab="places"><b>Places to Go</b><span>Food on the field and places worth a night</span><i>→</i></button>
+    <button data-abtab="heat"><b>Where We Fly</b><span>Where Michigan's small planes went this month</span><i>→</i></button>
+    <button data-click="replay-btn"><b>Replay Today</b><span>Watch the day's flying in 60 seconds</span><i>→</i></button>
+  </div>
+</div>
+
+<div class="ab-sheet ab-glass" id="ab-s-home" hidden>
+  <div class="ab-h"><h3>Home Airport</h3><button class="ab-close" aria-label="Close">×</button></div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>//---------------------------------------------------------------------
 //
@@ -1283,11 +2051,11 @@ function updLight(){
 var lerp=function(a,b,t){return d3.interpolateRgb(a,b)(t);};
 function pal(){
   var d=light.day;
-  var S=THEMES[LOBBY?LBO.theme:mapTheme]||SEASON_PAL[curSeason()];
+  var S=(UPMODE==="light"&&!LOBBY)?THEMES.bone:(THEMES[LOBBY?LBO.theme:mapTheme]||SEASON_PAL[curSeason()]);
   return {
     land:lerp(S.land[0],S.land[1],d), other:lerp(S.other[0],S.other[1],d),
     lake:lerp(S.lake[0],S.lake[1],d), lakeEdge:lerp(S.edge[0],S.edge[1],d),
-    shore:lerp("#2a2925","#45433d",d), border:lerp("#232320","#3a3934",d)
+    shore:S.shore?lerp(S.shore[0],S.shore[1],d):lerp("#2a2925","#45433d",d), border:S.border?lerp(S.border[0],S.border[1],d):lerp("#232320","#3a3934",d)
   };
 }
 
@@ -1330,6 +2098,7 @@ var chart=false, TILE="https://tiles.arcgis.com/tiles/ssFJjBXIUyZDrSYZ/arcgis/re
 function toast(msg,ms){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove("on");},ms||4200); }
 /* Smooth tiles: each new map tile fades in over a moment instead of popping, and while one loads its square is filled
    from the level above or below (stretched, or four smaller tiles), so zooming either way never leaves holes. */
+var CHMAX=12, IFRM=null;
 var tileFadeUntil=0, TFADE=280, tilePend=0;
 function fadeA(t){ if(!t||!t.at) return 1; var a=(performance.now()-t.at)/TFADE; if(a<1){ tileFadeUntil=performance.now()+60; return Math.max(0,a); } return 1; }
 function tileFill(getUp,peek,img,z,x,y,zmin,zmax,dx,dy,dw,dh){
@@ -1371,20 +2140,20 @@ function drawChart(){
   var v=viewBox2(); v.lo0=Math.max(v.lo0,-95.5); v.lo1=Math.min(v.lo1,-76); v.la0=Math.max(v.la0,39); v.la1=Math.min(v.la1,50.5);   // Michigan and well past its edges
   gMap.setTransform(DPR,0,0,DPR,0,0);
   if(v.lo0<v.lo1&&v.la0<v.la1){
-  var R=tileRange(v,Math.max(8,Math.min(12,Math.ceil(zf-0.3))),8,360), z=R.z, n=R.n, x0=R.x0, x1=R.x1, y0=R.y0, y1=R.y1;
+  var R=tileRange(v,Math.max(8,Math.min(CHMAX,Math.ceil(zf-0.3))),8,360), z=R.z, n=R.n, x0=R.x0, x1=R.x1, y0=R.y0, y1=R.y1;
   function lon(x){ return x/n*360-180; } function lat(y){ var q=Math.PI-2*Math.PI*y/n; return 180/Math.PI*Math.atan(0.5*(Math.exp(q)-Math.exp(-q))); }
   for(var x=x0;x<=x1;x++) for(var y=y0;y<=y1;y++){
     var a=proj([lon(x),lat(y)]), b=proj([lon(x+1),lat(y+1)]);
     var dx=a[0]*T.k+T.x, dy=a[1]*T.k+T.y, dw=(b[0]-a[0])*T.k+0.6, dh=(b[1]-a[1])*T.k+0.6;
     var t=getTile(z,x,y), fa=t.ok?fadeA(t):0;
     // while it loads (or if the chart has no tile at this zoom), fill from the level above or below so there are no holes
-    if(fa<1) tileFill(function(a,b,c){ return a>=8?getTile(a,b,c):null; },chartPeek,function(q){ return q.im; },z,x,y,8,12,dx,dy,dw,dh);
+    if(fa<1) tileFill(function(a,b,c){ return a>=8?getTile(a,b,c):null; },chartPeek,function(q){ return q.im; },z,x,y,8,CHMAX,dx,dy,dw,dh);
     if(t.ok){ gMap.globalAlpha=fa; gMap.drawImage(t.im,dx,dy,dw,dh); gMap.globalAlpha=1; }
   }
   // Idle: start on the next level for the middle of the screen, so zooming in lands on a sharp chart
-  if(!tilePend&&z<12){ var mx=Math.floor((x0+x1)/2), my=Math.floor((y0+y1)/2); for(var px=mx;px<=mx+1;px++) for(var py=my;py<=my+1;py++) for(var c2=0;c2<4;c2++) getTile(z+1,2*px+(c2&1),2*py+(c2>>1)); }
+  if(!tilePend&&z<CHMAX){ var mx=Math.floor((x0+x1)/2), my=Math.floor((y0+y1)/2); for(var px=mx;px<=mx+1;px++) for(var py=my;py<=my+1;py++) for(var c2=0;c2<4;c2++) getTile(z+1,2*px+(c2&1),2*py+(c2>>1)); }
   // Terminal chart on top, from level 10 in (its tiles start there)
-  if(z>=10) for(var x2=x0;x2<=x1;x2++) for(var y2=y0;y2<=y1;y2++){
+  if(z>=10&&!IFRM) for(var x2=x0;x2<=x1;x2++) for(var y2=y0;y2<=y1;y2++){
     var tt=getTac(z,x2,y2); if(!tt.ok) continue;
     var a2=proj([lon(x2),lat(y2)]), b2=proj([lon(x2+1),lat(y2+1)]);
     gMap.globalAlpha=fadeA(tt); gMap.drawImage(tt.im,a2[0]*T.k+T.x,a2[1]*T.k+T.y,(b2[0]-a2[0])*T.k+0.6,(b2[1]-a2[1])*T.k+0.6); gMap.globalAlpha=1; }
@@ -1472,13 +2241,13 @@ function drawStreets(P){
     gMap.setTransform(DPR*ux,DPR*uy,DPR*vx,DPR*vy,DPR*o[0],DPR*o[1]);
     gMap.globalAlpha=a*(clip?1:fadeA(t)); gMap.fillStyle=P.lake; gMap.fill(d.water);
     gMap.lineWidth=0.9/sc; gMap.strokeStyle=P.lake; gMap.stroke(d.river);
-    gMap.fillStyle="rgba(236,231,222,.035)"; gMap.fill(d.aero);
+    gMap.fillStyle=UPMODE==="light"?"rgba(78,72,64,.05)":"rgba(236,231,222,.035)"; gMap.fill(d.aero);
     // where a tile is crowded with streets (a town grid), its side streets and main roads fade back so it reads as a soft texture
     ["minor_road","major_road","highway"].forEach(function(k){ if(k==="minor_road"&&zc<12) return; var w=ROADW[k], cnt=(d.n&&d.n[k])||0,
         dens=k==="minor_road"?Math.max(0.3,Math.min(1,25/Math.max(1,cnt))):k==="major_road"?Math.max(0.55,Math.min(1,45/Math.max(1,cnt))):1;
-      gMap.lineWidth=w[0]/sc; gMap.strokeStyle="rgba(236,231,222,"+(w[1]*dens*(k==="minor_road"?0.8:1)).toFixed(3)+")"; gMap.stroke(d.roads[k]); });
-    if(zc>=10.5){ gMap.lineCap="butt"; gMap.lineWidth=Math.max(1,14/mpp)/sc; gMap.strokeStyle="rgba(236,231,222,.16)"; gMap.stroke(d.tw);
-      gMap.lineWidth=Math.max(1.6,40/mpp)/sc; gMap.strokeStyle="rgba(236,231,222,.42)"; gMap.stroke(d.rw); gMap.lineCap="round"; }
+      gMap.lineWidth=w[0]/sc; gMap.strokeStyle=(UPMODE==="light"?"rgba(78,72,64,":"rgba(236,231,222,")+(w[1]*dens*(k==="minor_road"?0.8:1)*(UPMODE==="light"?1.35:1)).toFixed(3)+")"; gMap.stroke(d.roads[k]); });
+    if(zc>=10.5){ gMap.lineCap="butt"; gMap.lineWidth=Math.max(1,14/mpp)/sc; gMap.strokeStyle=UPMODE==="light"?"rgba(78,72,64,.22)":"rgba(236,231,222,.16)"; gMap.stroke(d.tw);
+      gMap.lineWidth=Math.max(1.6,40/mpp)/sc; gMap.strokeStyle=UPMODE==="light"?"rgba(78,72,64,.5)":"rgba(236,231,222,.42)"; gMap.stroke(d.rw); gMap.lineCap="round"; }
     if(!clip) d.towns.forEach(function(w){ if(w.mz>zc+0.5||(!w.big&&zc<12)) return; towns.push([o[0]+ux*w.x+vx*w.y,o[1]+uy*w.x+vy*w.y,w]); });
     gMap.restore();
   }
@@ -1589,13 +2358,13 @@ function setSat(v){ satBase=v; try{ localStorage.setItem("upwind-sat",v?"1":"0")
 document.getElementById("base-dark").addEventListener("click",function(e){ setSat(false); if(chart) document.getElementById("chart-btn").click(); else { baseUI(); mapDirty=true; } });
 document.getElementById("sat-btn").addEventListener("click",function(e){ setSat(true); if(chart) document.getElementById("chart-btn").click(); else { baseUI(); mapDirty=true; } });
 baseUI();
-document.getElementById("chart-btn").addEventListener("click",function(){ chart=!chart; baseUI(); if(typeof zoom!=="undefined"){ zoom.scaleExtent([0.8,chart?ZMAX_CHART:ZMAX]); if(chart&&T.k>ZMAX_CHART) d3.select(cTop).transition().duration(700).call(zoom.scaleTo,ZMAX_CHART); } document.body.classList.toggle("chart",chart); mapDirty=true; clearWind(); if(chart) toast("FAA VFR sectional chart. Not for navigation; use current charts.",3600); saveViewSoon(); });
+document.getElementById("chart-btn").addEventListener("click",function(){ chart=!chart; baseUI(); if(typeof zoom!=="undefined"){ zoom.scaleExtent([0.8,chart?ZMAX_CHART:ZMAX]); if(chart&&T.k>ZMAX_CHART) d3.select(cTop).transition().duration(700).call(zoom.scaleTo,ZMAX_CHART); } document.body.classList.toggle("chart",chart); mapDirty=true; clearWind(); if(chart) toast(IFRM?"FAA IFR Enroute "+(IFRM==="high"?"High":"Low")+" chart. For awareness only, not for navigation.":"FAA VFR sectional chart. Not for navigation; use current charts.",3600); saveViewSoon(); });
 
 /* ---------------- Map ---------------- */
 var mapDirty=true, lastLightKey="";
 /* ---------------- Base map: relief, labels, satellite, radar ---------------- */
 var RELIEF={ok:false,b:[-93.5,39.8,-76.0,49.5],img:new Image()};
-RELIEF.img.onload=function(){ RELIEF.ok=true; mapDirty=true; }; RELIEF.img.src="relief.webp";
+RELIEF.img.onload=function(){ RELIEF.ok=true; mapDirty=true; }; (window.requestIdleCallback||function(f){ setTimeout(f,700); })(function(){ RELIEF.img.src="relief.webp"; },{timeout:1500});
 var LAKE_LABELS=[["LAKE SUPERIOR",-87.9,47.55,-6],["LAKE MICHIGAN",-87.05,43.6,-82],["LAKE HURON",-82.35,44.55,-68],["LAKE ERIE",-81.25,42.12,-22],["GEORGIAN BAY",-80.85,45.35,-50]];
 function drawLakeLabels(){
   if(T.k>6||T.k<1.5) return; var fs=Math.round(Math.min(15,9+2.2*Math.sqrt(T.k))), a=Math.max(0,Math.min(1,(6-T.k)/2))*Math.max(0,Math.min(1,(T.k-1.5)/0.6));
@@ -1686,24 +2455,38 @@ function drawRadarSat(over){ over=over||1;
 // Low cloud from the airport weather reports. Infrared satellite can't tell low stratus from the ground, and low
 // ceilings are what make a field MVFR or IFR, so a soft haze goes around each field reporting a broken or overcast
 // layer under 3,000 ft. Kept light, and drawn under the airports and planes.
-function drawLowCloud(over){
+var LOWSPR={}, LCV=document.createElement("canvas"), LC=LCV.getContext("2d"), LOWN=0;
+function lowSprite(c){ if(LOWSPR[c]) return LOWSPR[c]; var n=128, cv=document.createElement("canvas"); cv.width=cv.height=n; var x=cv.getContext("2d"), g=x.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);
+  g.addColorStop(0,"rgba("+c+",1)"); g.addColorStop(0.55,"rgba("+c+",0.6)"); g.addColorStop(1,"rgba("+c+",0)"); x.fillStyle=g; x.fillRect(0,0,n,n); return LOWSPR[c]=cv; }
+// the haze is soft, so it is drawn at a quarter of the screen size and stretched up (16x fewer pixels to fill)
+function lowBegin(){ var w=Math.max(1,Math.ceil(W/4)), h=Math.max(1,Math.ceil(H/4)); if(LCV.width!==w||LCV.height!==h){ LCV.width=w; LCV.height=h; }
+  LC.setTransform(1,0,0,1,0,0); LC.clearRect(0,0,w,h); LC.setTransform(T.k/4,0,0,T.k/4,T.x/4,T.y/4); }
+function drawLowCloud(over){ LOWN=0;
   if(!layers.clouds||chart) return;
   var nm=nmPx(), k=(SAT.ok&&!SAT.ir?0.35:1)*(over||1)*(LOBBY?0.8:1), night=light.day<=0.4;
   STN.forEach(function(st){
     if(!st.ceil||st.ceil>=3000||!(st.cov==="BKN"||st.cov==="OVC"||st.cov==="VV")) return;
     var a=(st.ceil<1000?0.3:st.ceil<2000?0.24:0.17)*(st.cov==="BKN"?0.7:1)*k; if(a<0.02) return;
-    var p=proj([st.lon,st.lat]), r=(st.ceil<1500?20:16)*nm, g2=gMap.createRadialGradient(p[0],p[1],0,p[0],p[1],r);
-    var c=night?"200,196,188":"236,233,226";
-    g2.addColorStop(0,"rgba("+c+","+a.toFixed(3)+")"); g2.addColorStop(0.55,"rgba("+c+","+(a*0.6).toFixed(3)+")"); g2.addColorStop(1,"rgba("+c+",0)");
-    gMap.fillStyle=g2; gMap.beginPath(); gMap.arc(p[0],p[1],r,0,6.2832); gMap.fill();
+    var p=proj([st.lon,st.lat]), r=(st.ceil<1500?20:16)*nm, spr=lowSprite(night?"200,196,188":"236,233,226");
+    if(!LOWN) lowBegin(); LOWN++; LC.globalAlpha=a; LC.drawImage(spr,p[0]-r,p[1]-r,2*r,2*r);
   });
+  if(LOWN){ LC.globalAlpha=1; gMap.save(); gMap.setTransform(DPR,0,0,DPR,0,0); gMap.drawImage(LCV,0,0,W,H); gMap.restore(); }
 }
 var termC=document.createElement("canvas"); termC.width=48; termC.height=28;
-function sunAltAt(lat,lon,d){ var doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5), dec=23.44*Math.sin((360/365*(doy-81))*Math.PI/180)*Math.PI/180;
-  var utcH=d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600, h=((utcH-12)*15+lon)*Math.PI/180, la=lat*Math.PI/180;
-  return Math.asin(Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(h))*180/Math.PI; }
+var SUNK={t:NaN};
+function sunAltAt(lat,lon,d){ var t=d.getTime(); if(SUNK.t!==t){ var doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5), dec=23.44*Math.sin((360/365*(doy-81))*Math.PI/180)*Math.PI/180;
+    SUNK={t:t,sd:Math.sin(dec),cd:Math.cos(dec),utcH:d.getUTCHours()+d.getUTCMinutes()/60+d.getUTCSeconds()/3600}; }
+  var h=((SUNK.utcH-12)*15+lon)*Math.PI/180, la=lat*Math.PI/180;
+  return Math.asin(Math.sin(la)*SUNK.sd+Math.cos(la)*SUNK.cd*Math.cos(h))*180/Math.PI; }
+var termK="", termAny=false;
 function drawTerminator(){
   if(mood!=="live") return;
+  var tk=[Math.round(T.x),Math.round(T.y),T.k.toFixed(3),W,H,Math.floor(Date.now()/60000),light.night].join();
+  if(tk!==termK){ termK=tk; termAny=termCalc(); }
+  if(!termAny) return;
+  gMap.save(); gMap.imageSmoothingEnabled=true; gMap.imageSmoothingQuality="high"; gMap.drawImage(termC,0,0,W,H); gMap.restore();
+}
+function termCalc(){
   var c=termC.getContext("2d"), im=c.createImageData(48,28), p=im.data, d=new Date(), any=false;
   for(var j=0;j<28;j++) for(var i=0;i<48;i++){
     var ll=proj.invert([((i+0.5)/48*W-T.x)/T.k,((j+0.5)/28*H-T.y)/T.k]); if(!ll) continue;
@@ -1714,8 +2497,7 @@ function drawTerminator(){
     p[o]=Math.round(10+dusk*120); p[o+1]=Math.round(12+dusk*50); p[o+2]=Math.round(18+dusk*10);
     p[o+3]=Math.round(Math.min(0.7,dark*0.6+dusk*0.12)*255); if(p[o+3]>2) any=true;
   }
-  if(!any) return; c.putImageData(im,0,0);
-  gMap.save(); gMap.imageSmoothingEnabled=true; gMap.imageSmoothingQuality="high"; gMap.drawImage(termC,0,0,W,H); gMap.restore();
+  if(any) c.putImageData(im,0,0); return any;
 }
 // The projection only changes on resize, so the coastlines are turned into ready-made shapes once
 // instead of being re-projected point by point on every redraw
@@ -2168,22 +2950,23 @@ var LBLS={
   C:{font:function(r,z){return "500 "+(z-.5)+"px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";},ls:.4,apt:"rgba(236,231,222,.72)",tail:"rgba(236,231,222,.9)",stroke:false,blur:6},
   D:{font:function(r,z){return "700 "+(z-1.5)+"px Hanken Grotesk, sans-serif";},ls:1.8,apt:"rgba(244,226,198,.82)",tail:"rgba(242,163,58,.95)",stroke:false,blur:7}
 };
-function lblSet(c,role,z){ var L=LBLS[LBLV]||LBLS.A; c.font=L.font(role,z); try{ c.letterSpacing=L.ls+"px"; }catch(e){} return L; }
+var LBLL={font:function(r,z){return "700 "+(z-1.5)+"px Hanken Grotesk, sans-serif";},ls:1.8,apt:"rgba(52,48,43,.88)",tail:"rgba(143,79,14,.95)",stroke:false,blur:6,halo:"rgba(244,241,235,.95)"};
+function lblSet(c,role,z){ var L=(UPMODE==="light")?LBLL:(LBLS[LBLV]||LBLS.A); c.font=L.font(role,z); try{ c.letterSpacing=L.ls+"px"; }catch(e){} return L; }
 // Haloed labels are rendered once and reused; a canvas text shadow on every label every frame is slow
 var LBLC={}, LBLN=0;
 function lblDraw(c,L,role,text,x,y){
   if(L.blur&&!(chart&&role==="tail")){
-    var key=role+"|"+text+"|"+c.font+"|"+L.ls+"|"+DPR+"|"+LBLV, sp=LBLC[key];
+    var key=role+"|"+text+"|"+c.font+"|"+L.ls+"|"+DPR+"|"+LBLV+"|"+(L.halo||""), sp=LBLC[key];
     if(!sp){ if(++LBLN>800){ LBLC={}; LBLN=0; }
       var fs=parseFloat((c.font.match(/([\d.]+)px/)||[0,11])[1]), pad=Math.ceil(L.blur*1.6+2), w=Math.ceil(c.measureText(text).width+pad*2+2), h=Math.ceil(fs*1.5+pad*2);
       var cv=document.createElement("canvas"); cv.width=w*DPR; cv.height=h*DPR; var x2=cv.getContext("2d"); x2.setTransform(DPR,0,0,DPR,0,0);
       x2.font=c.font; try{ x2.letterSpacing=L.ls+"px"; }catch(e){}
-      x2.shadowColor="rgba(8,8,7,.95)"; x2.shadowBlur=L.blur*DPR; x2.fillStyle=role==="tail"?L.tail:L.apt; x2.fillText(text,pad,pad+fs*1.05);
+      x2.shadowColor=L.halo||"rgba(8,8,7,.95)"; x2.shadowBlur=L.blur*DPR; x2.fillStyle=role==="tail"?L.tail:L.apt; x2.fillText(text,pad,pad+fs*1.05);
       x2.shadowBlur=0; x2.fillText(text,pad,pad+fs*1.05);
       sp=LBLC[key]={cv:cv,w:w,h:h,ox:pad,oy:pad+fs*1.05}; }
     c.drawImage(sp.cv,x-sp.ox,y-sp.oy,sp.w,sp.h); return;
   }
-  c.save(); if(L.blur){ c.shadowColor="rgba(8,8,7,.95)"; c.shadowBlur=L.blur; }
+  c.save(); if(L.blur){ c.shadowColor=L.halo||"rgba(8,8,7,.95)"; c.shadowBlur=L.blur; }
   if(L.stroke&&role==="tail"){ c.lineJoin="round"; c.lineWidth=3; c.strokeStyle="rgba(13,13,12,.8)"; c.strokeText(text,x,y); }
   if(chart&&role==="tail"){ c.shadowBlur=0; c.lineJoin="round"; c.lineWidth=3.5; c.strokeStyle="rgba(18,16,13,.9)"; c.strokeText(text,x,y); }
   c.fillStyle=role==="tail"?L.tail:L.apt; c.fillText(text,x,y); if(L.blur){ c.shadowBlur=0; c.fillText(text,x,y); } c.restore(); }
@@ -2194,7 +2977,7 @@ function drawAirports(t){
     if(!aptVisible(a)||a===home) return;
     var p=scr(a.lon,a.lat); if(p[0]<-20||p[1]<-20||p[0]>W+20||p[1]>H+20) return;
     var s=stnFor(a), r=(a.twr?2.6:1.8)*Math.min(2.2,sk)*(mobile?0.75:1);
-    if(!chart){ g.fillStyle="rgba(236,231,222,"+((mobile?0.24:0.35)+0.2*light.night)+")"; g.beginPath(); g.arc(p[0],p[1],r,0,7); g.fill(); }
+    if(!chart){ g.fillStyle=(UPMODE==="light"?"rgba(78,72,64,":"rgba(236,231,222,")+((mobile?0.24:0.35)+0.2*light.night)+")"; g.beginPath(); g.arc(p[0],p[1],r,0,7); g.fill(); }
     if(chart) return;
     if(s&&layers.conds){ g.strokeStyle=CATC[s.cat]||CATC.VFR; g.globalAlpha=0.85; g.lineWidth=1.2; g.beginPath(); g.arc(p[0],p[1],r+2.6*Math.min(2,sk),0,7); g.stroke(); g.globalAlpha=1; }
     if(T.k>(a.twr?3.2:5)&&!(LOBBY&&!a.twr)){ var LS=lblSet(g,"apt",11), cw=g.measureText(code(a)).width; if(lblFree(p[0]+r+5,p[1]-6,cw+2,13)) lblDraw(g,LS,"apt",code(a),p[0]+r+6,p[1]+4); try{ g.letterSpacing="0px"; }catch(e){} }
@@ -2274,11 +3057,15 @@ function drawPlanes(set,t){
     if(p.trail.length<2) return;
     var jet=isJet(p), col=BC[band(p.alt)], dimf=p.mi?1:0.35;
     g.lineCap="round";
-    for(var i=1;i<p.trail.length;i++){
-      var a=scr(p.trail[i-1][0],p.trail[i-1][1]), b=scr(p.trail[i][0],p.trail[i][1]), f=i/p.trail.length;
-      g.strokeStyle="rgba("+col+","+((jet?0.13:0.5)*f*f*p.fade*dimf).toFixed(3)+")";
-      g.lineWidth=(jet?1+ (1-f)*2.4 : 1.4*f)*Math.min(1.6,sk);
-      g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke();
+    // each point is placed once (it was placed twice), and segments too faint to see or off screen are skipped
+    var n=p.trail.length, base=(jet?0.13:0.5)*p.fade*dimf, a=scr(p.trail[0][0],p.trail[0][1]), sm=Math.min(1.6,sk);
+    for(var i=1;i<n;i++){
+      var b=scr(p.trail[i][0],p.trail[i][1]), f=i/n, al=base*f*f;
+      if(al>=0.006&&!((a[0]<-20&&b[0]<-20)||(a[1]<-20&&b[1]<-20)||(a[0]>W+20&&b[0]>W+20)||(a[1]>H+20&&b[1]>H+20))){
+        g.strokeStyle="rgba("+col+","+al.toFixed(3)+")";
+        g.lineWidth=(jet?1+ (1-f)*2.4 : 1.4*f)*sm;
+        g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke(); }
+      a=b;
     }
   });
   set.forEach(function(p){
@@ -2388,7 +3175,7 @@ function drawHome(t){
   var r=3.4*Math.min(2,Math.sqrt(T.k));
   if(LOBBY&&!chart){ var pu=(t%3)/3; g.strokeStyle="rgba(242,163,58,"+(0.5*(1-pu)).toFixed(3)+")"; g.lineWidth=1.5; g.beginPath(); g.arc(q[0],q[1],r+4+pu*22,0,7); g.stroke(); r*=1.6; }
   g.fillStyle="#f2a33a"; g.strokeStyle="rgba(13,13,12,.8)"; g.lineWidth=1.5; g.beginPath(); g.arc(q[0],q[1],r,0,7); g.fill(); g.stroke();
-  g.font="600 11px Hanken Grotesk, sans-serif"; g.fillStyle="#f2a33a"; g.shadowColor="rgba(0,0,0,.9)"; g.shadowBlur=5; var hc=code(home); g.fillText(hc,q[0]+r+5,q[1]+4); g.shadowBlur=0; LBL.push([q[0]+r+3,q[1]-7,g.measureText(hc).width+4,14]);
+  g.font="600 11px Hanken Grotesk, sans-serif"; var hl=(typeof UPMODE!=="undefined"&&UPMODE==="light"); g.fillStyle=hl?"#8f4f0e":"#f2a33a"; g.shadowColor=hl?"rgba(244,241,235,.95)":"rgba(0,0,0,.9)"; g.shadowBlur=5; var hc=code(home); g.fillText(hc,q[0]+r+5,q[1]+4); g.shadowBlur=0; LBL.push([q[0]+r+3,q[1]-7,g.measureText(hc).width+4,14]);
 }
 function roundRect(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
 // Distance from the map's center to home, for the edge marker
@@ -3748,7 +4535,8 @@ function applyTraffic(ac,built){
     if(p){ if(a.t&&a.t!==p.t){ var ti=typeInfo(a); p.t=a.t; p.name=ti.n; p.kind=ti.k; p._shp=null; } p.src=a; p.priv=!!(a.f&12); if(p.priv){ p.reg=""; p.cs=privCs(a); } smoothIn(p,a,tr); p.gs=Math.max(30,a.g||p.gs); p.gone=false; if(p.fade<0.2) p.fade=0.2; p._gd=gd; }
     else { var np=makePlane(a); np.fade=0; np._ra=a.a; np._ta=tr; if(a.k!=null) np._rk=a.k; np._gd=gd; planes.push(np); }
   });
-  planes.forEach(function(p){ if(p.src&&p.src.h&&!seen[p.src.h]) p.gone=true; });
+  var prevN=window.__abPrevN||0, newN=Object.keys(seen).length, shortAnswer=prevN>60&&newN<prevN*0.6&&(window.__abShort||0)<2; window.__abShort=shortAnswer?(window.__abShort||0)+1:0; if(!shortAnswer) window.__abPrevN=newN;
+  if(!shortAnswer) planes.forEach(function(p){ if(p.src&&p.src.h&&!seen[p.src.h]) p.gone=true; });
   liveNote();
 }
 function applyWeather(list){
@@ -3822,7 +4610,7 @@ var tour=(function(){
     var what=nm?(id?id+", "+an(nm)+nm:nm.charAt(0).toUpperCase()+nm.slice(1)):(id||"A small plane");
     return what+" at "+fmtAlt(p.alt)+" "+where(p).txt+"."; }
   // Put the map back to a plain state, keeping only what the next stop builds on
-  function clean(keep){ keep=keep||{};
+  function clean(keep){ keep=keep||{}; document.dispatchEvent(new Event("ab-close"));
     tourBand=-1; clearInterval(bandT); mapDirty=true;
     var V=v3(); if(V&&V.orbit) V.orbit(false);
     if(mode!=="sky") setMode("sky");
@@ -3831,6 +4619,12 @@ var tour=(function(){
     if(!keep.card&&card.classList.contains("on")) closeCard();
     if(aptW.classList.contains("on")) closeAptW(); }
   function later2(fn,ms){ later.push(setTimeout(function(){ if(on) fn(); },ms)); }
+  var TOOLS=[['#ab-dock [data-ab="search"]',"Search","Find an airport, a town or a tail number."],
+    ['#ab-dock [data-ab="list"]',"List","Every plane on screen, by altitude, type, distance or speed."],
+    ["#ab-look","Overhead","What's about to fly over a spot."],
+    ['#ab-dock [data-ab="layers"]',"Layers","Dark, light, satellite or FAA chart maps, weather, airspace and 3D."],
+    ['#ab-dock [data-ab="explore"]',"Explore","This week, places to go, where Michigan flies and today's replay."]];
+  function TOOLKEY(){ return '<p class="tdesc">'+TOOLS[0][2]+'</p><span class="tkey tools">'+TOOLS.map(function(t,k){ return '<span data-b="'+k+'">'+t[1]+'</span>'; }).join("")+'</span>'; }
   function KEY(){ return '<span class="tkey">'+["Under 5,000 ft","5,000 to 18,000","Above 18,000"].map(function(t,k){ return '<span data-b="'+k+'"><i style="background:var(--s'+(k+1)+')"></i>'+t+'</span>'; }).join("")+'</span>'; }
   function build(){
     var n=inMI().length, quiet=!P, V=v3(), can3=V&&!V.slow&&!RM, ll=home||AP;
@@ -3841,13 +4635,18 @@ var tour=(function(){
         later2(function(){ step(); bandT=setInterval(step,1500); },1300); }});
       S.push({k:"plane",h:function(){ return planeLine(P); },p:"Tap any plane or airport for details like these.",d:7000,run:function(){ clean(); flyToLL(P.lat,P.lon,6,function(){ if(on&&stops[i].k==="plane"&&alive(P)) openPlane(P); },true,RM?1:1500); }});
       S.push({k:"ride",h:"Ride Along.",p:"Keeps a plane centered as it flies. It's on every plane's card.",d:6500,run:function(){ clean({card:1}); if(!card.classList.contains("on")||!sel||sel.p!==P) openPlane(P); startFollow(P); }});
-      if(can3) S.push({k:"3d",h:"3D.",p:"The same live sky, with height. Drag to turn and tilt.",d:8500,run:function(){ clean({card:1,follow:1}); if(!follow) startFollow(P);
+      if(can3) S.push({k:"3d",h:"3D.",p:"The same live sky, with height. "+(TOUCHY?"Two fingers turn and tilt it.":"Right-drag to turn and tilt."),d:8500,run:function(){ clean({card:1,follow:1}); if(!follow) startFollow(P);
         if(!V.on) V.enter(); else V.ride(P); later2(function(){ if(V.on&&alive(P)) V.ride(P); },1300); later2(function(){ if(V.orbit) V.orbit(true); },2700); }});
     }
-    S.push({k:"apt",h:function(){ return code(AP)+" · "+AP.t; },p:"Every airport has a window like this: weather, runways, frequencies and the traffic nearby.",d:7500,run:function(){ var was=V&&V.on; clean(); later2(function(){ openAptW(AP); },was?700:0); }});
-    if(quiet&&can3) S.push({k:"3d",h:"3D.",p:"The same live sky, with height. Drag to turn and tilt.",d:8000,run:function(){ clean(); if(!V.on) V.enter(); later2(function(){ V.goTo(AP.lat,AP.lon); },900); later2(function(){ if(V.orbit) V.orbit(true); },2200); }});
-    S.push({k:"look",h:"What's Overhead.",p:"What's about to fly over a spot"+(home?", here "+code(home):"")+". Tap it anytime, or "+(TOUCHY?"press and hold":"right-click")+" any spot on the map.",d:7500,run:function(){ var was=V&&V.on; clean(); later2(function(){ setMode("look",{lat:ll.lat,lon:ll.lon,home:ll===home}); },was?700:0); }});
-    S.push({end:true,h:"Your turn.",p:"The tour is under the upwind logo anytime.",run:function(){ clean(); if(T0) d3.select(cTop).transition().duration(RM?1:1400).ease(d3.easeCubicInOut).call(zoom.transform,T0); }});
+    S.push({k:"apt",h:function(){ return code(AP)+" · "+AP.t; },p:"Every airport has a window like this: weather, runways, frequencies and the traffic nearby.",d:7500,run:function(){ var was=V&&V.on; clean(); later2(function(){ openAptW(AP); },was?1100:0); }});
+    if(quiet&&can3) S.push({k:"3d",h:"3D.",p:"The same live sky, with height. "+(TOUCHY?"Two fingers turn and tilt it.":"Right-drag to turn and tilt."),d:8000,run:function(){ clean(); if(!V.on) V.enter(); later2(function(){ V.goTo(AP.lat,AP.lon); },900); later2(function(){ if(V.orbit) V.orbit(true); },2200); }});
+    S.push({k:"look",h:"What's Overhead.",p:"What's about to fly over a spot"+(home?", here "+code(home):"")+". It's in the toolbar, or "+(TOUCHY?"press and hold":"right-click")+" any spot on the map.",d:7500,run:function(){ var was=V&&V.on; clean(); later2(function(){ setMode("look",{lat:ll.lat,lon:ll.lon,home:ll===home}); },was?1100:0); }});
+    S.push({k:"tools",h:"Everything else is down here.",p:TOOLKEY(),d:TOOLS.length*1900+250,run:function(){ clean();
+      var b=0; function step(){ var k=b%TOOLS.length; bar.querySelectorAll(".tkey [data-b]").forEach(function(x){ x.classList.toggle("on",+x.dataset.b===k); });
+        var d=bar.querySelector(".tdesc"); if(d) d.textContent=TOOLS[k][2];
+        document.querySelectorAll("#ab-dock .ab-tlit").forEach(function(x){ x.classList.remove("ab-tlit"); }); var el=document.querySelector(TOOLS[k][0]); if(el) el.classList.add("ab-tlit"); b++; }
+      later2(function(){ step(); bandT=setInterval(step,1900); },400); }});
+    S.push({end:true,h:"Your turn.",p:"The tour is under the upwind logo anytime.",run:function(){ var w3=v3()&&v3().on; clean(); if(T0) setTimeout(function(){ d3.select(cTop).transition().duration(RM?1:1400).ease(d3.easeCubicInOut).call(zoom.transform,T0); },w3?1100:0); }});
     return S; }
   function render(){
     var st=stops[i], h=typeof st.h==="function"?st.h():st.h, auto=st.d&&!RM, n=stops.length;
@@ -3874,9 +4673,9 @@ var tour=(function(){
     on=true; TOURING=true; document.body.classList.add("touring"); stops=build(); go(0); }
   // how: "explore" leaves the map as it is; anything else puts it back
   function end(how){ if(!on) return; if(how==="explore") used("tour-explore"); else if(i<stops.length-1) used("tour-stop-"+i); else used("tour-done");
-    later.forEach(clearTimeout); later=[]; clearTimeout(tmr); tmr=null; left=0; clearInterval(bandT); tourBand=-1; mapDirty=true;
+    document.dispatchEvent(new Event("ab-close")); later.forEach(clearTimeout); later=[]; clearTimeout(tmr); tmr=null; left=0; clearInterval(bandT); tourBand=-1; mapDirty=true;
     var V=v3(); if(V&&V.orbit) V.orbit(false);
-    if(how!=="explore"&&i>0&&!stops[i].end){ clean(); if(T0) d3.select(cTop).transition().duration(1200).ease(d3.easeCubicInOut).call(zoom.transform,T0); }
+    if(how!=="explore"&&i>0&&!stops[i].end){ var w3=v3()&&v3().on; clean(); if(T0) setTimeout(function(){ d3.select(cTop).transition().duration(1200).ease(d3.easeCubicInOut).call(zoom.transform,T0); },w3?1100:0); }
     on=false; TOURING=false; document.body.classList.remove("touring"); bar.classList.remove("on"); try{ localStorage.setItem("upwind-tour","done"); }catch(e){} }
   bar.addEventListener("click",function(e){ var b=e.target.closest("[data-t]");
     if(b){ e.stopPropagation(); if(b.dataset.t==="next") next(); else if(b.dataset.t==="back") back(); else end(); return; }
@@ -3887,16 +4686,16 @@ var tour=(function(){
   document.addEventListener("visibilitychange",function(){ if(!on) return; if(document.hidden) hold(); else resume(); });
   function seen(){ try{ return localStorage.getItem("upwind-tour")==="done"; }catch(e){ return true; } }
   // First visit: wait until planes are on the map, then a moment more, and only if they haven't started using it
-  function auto(){ var w=0; (function chk(){ if(on) return; var busy=document.querySelector(".card.on,.panel.on,#aptW.on,.pop.on")||(v3()&&v3().on)||mode!=="sky";
+  function auto(){ var w=0; (function chk(){ if(on) return; var busy=document.querySelector(".card.on,.panel.on,#aptW.on,.pop.on,.ab-sheet:not([hidden])")||(v3()&&v3().on)||mode!=="sky";
       if(busy) return; if(planes.length||w>=12000) setTimeout(function(){ if(!document.querySelector(".card.on,.panel.on,#aptW.on,.pop.on")&&!(v3()&&v3().on)) start(); },1800); else { w+=500; setTimeout(chk,500); } })(); }
   return {start:start,end:end,seen:seen,auto:auto,get on(){ return on; }};
 })();
 /* First-time tips: a one-line note the first time Explore, Map Settings or the − button is used */
 var TIPS={}; try{ TIPS=JSON.parse(localStorage.getItem("upwind-tips")||"{}")||{}; }catch(e){}
 function tip(k,msg){ if(TIPS[k]||TOURING||LOBBY) return; TIPS[k]=1; try{ localStorage.setItem("upwind-tips",JSON.stringify(TIPS)); }catch(e){} setTimeout(function(){ toast(msg,5200); },450); }
-document.addEventListener("click",function(e){ var b=e.target&&e.target.closest&&e.target.closest("#open-panel,#scene-btn,#hud-toggle"); if(!b) return;
-  if(b.id==="open-panel") tip("explore","Tip: tap any field or place in Explore to fly there.");
-  else if(b.id==="scene-btn") tip("settings","Tip: layers and display choices are saved on this device.");
+document.addEventListener("click",function(e){ var b=e.target&&e.target.closest&&e.target.closest("#open-panel,#scene-btn,#hud-toggle,#ab-dock [data-ab=explore],#ab-dock [data-ab=layers]"); if(!b) return;
+  if(b.id==="open-panel"||b.dataset.ab==="explore") tip("explore","Tip: tap any field or place in Explore to fly there.");
+  else if(b.id==="scene-btn"||b.dataset.ab==="layers") tip("settings","Tip: layers and display choices are saved on this device.");
   else if(b.getAttribute("aria-expanded")==="true") tip("hud","Tip: the headline is tucked away. Tap + to bring it back."); },true);
 document.getElementById("tour-again").addEventListener("click",function(e){ e.stopPropagation(); pop.classList.remove("on"); document.body.classList.remove("menu-open"); tour.start(); });
 
@@ -3949,7 +4748,9 @@ var LBO={cond:true,cap:true,catTop:false,chart:true,theme:"season",light:"live",
 try{ var lbs=JSON.parse(localStorage.getItem("upwind-lobby")||"null"); if(lbs) Object.keys(LBO).forEach(function(k){ if(k in lbs) LBO[k]=lbs[k]; }); }catch(e){}
 // a lobby link can set 3D scenes directly (&3d=off or &3d=on), for screens that are hard to click once mounted
 try{ var q3=new URLSearchParams(location.search).get("3d"); if(q3==="off") LBO.v3="off"; else if(q3==="on"||q3==="mix") LBO.v3="mix"; }catch(e){}
+var UPMODE="dark";
 var THEMES={
+  bone:{land:["#c4bcad","#e2dccf"],other:["#b8b0a1","#d6cfc2"],lake:["#93a6b2","#b6c6cf"],edge:["#7f8e96","#9cabb2"],shore:["#8a8274","#a59c8c"],border:["#a1998a","#b9b1a2"]},
   warm:{land:["#151110","#41332a"],other:["#0c0a09","#2a211b"],lake:["#06080a","#16202a"],edge:["#1f2122","#3a3b3a"]},
   slate:{land:["#14171a","#3a4047"],other:["#0b0d0f","#252a30"],lake:["#06090d","#182433"],edge:["#20262c","#3d4750"]},
   forest:{land:["#101410","#2b3a29"],other:["#0a0c0a","#1e2a1d"],lake:["#05090c","#122535"],edge:["#1b2428","#30403f"]},
@@ -4143,7 +4944,7 @@ var V3=(function(){
 
   // ---- cloud layers: each reporting field's cloud layers (heights in reports are above the field) drawn as soft,
   // see-through discs at field elevation + layer height, with the same height exaggeration as everything else
-  var showCld=true, CLD=null, cldRef=null, ELEV={}; APTS.forEach(function(a){ ELEV[a.id]=a.el||0; });
+  var showCld=false, CLD=null, cldRef=null, ELEV={}; APTS.forEach(function(a){ ELEV[a.id]=a.el||0; });
   var COVA={FEW:0.05,SCT:0.09,BKN:0.15,OVC:0.2,VV:0.2}, COVN={FEW:"Few",SCT:"Scattered",BKN:"Broken",OVC:"Overcast",VV:"Obscured"};
   function clouds(){ if(cldRef===STN&&CLD) return CLD; cldRef=STN; CLD=[];
     (STN||[]).forEach(function(st){ if(!st.raw||st.lat==null) return; var el=ELEV[st.id]!=null?ELEV[st.id]:700, c=nm(st.lon,st.lat);
@@ -4236,6 +5037,68 @@ var V3=(function(){
       var tA=G.pts[j][i].slice(2),tB=G.pts[j][i+1].slice(2),tC=G.pts[j+1][i+1].slice(2),tD=G.pts[j+1][i].slice(2);
       tri(A,B,C,tA,tB,tC); tri(A,C,D,tA,tC,tD); }
     g.save(); g.setTransform(1,0,0,1,0,0); g.globalCompositeOperation="soft-light"; g.globalAlpha=0.9; g.drawImage(RC,0,0); g.restore(); }
+
+
+  // ---- base map in 3D: the same choice as the 2D map. Satellite drapes the statewide satellite image; an FAA chart
+  // (sectional or IFR) drapes a statewide mosaic of the same chart tiles; Dark and Light keep the flat colors.
+  var B3C=document.createElement("canvas"), bgc=B3C.getContext("2d"), BGRID={}, MOS={};
+  function drapeGrid(b,iw,ih,key){ if(BGRID[key]) return BGRID[key]; var nx=64, ny=48, m0=mercY(b[3]), m1=mercY(b[1]), pts=[];
+    for(var j=0;j<=ny;j++){ var row=[], v=j/ny, lat=Math.atan(Math.sinh(m0+(m1-m0)*v))*180/Math.PI;
+      for(var i=0;i<=nx;i++){ var u=i/nx, q=nm(b[0]+(b[2]-b[0])*u,lat); row.push([q[0],q[1],u*iw,v*ih]); } pts.push(row); }
+    return BGRID[key]={pts:pts,nx:nx,ny:ny}; }
+  function tri2(img,s0,s1,s2,t0,t1,t2){ var x0=s0[0],y0=s0[1],x1=s1[0],y1=s1[1],x2=s2[0],y2=s2[1],u0=t0[0],v0=t0[1],u1=t1[0],v1=t1[1],u2=t2[0],v2=t2[1];
+    var det=(u1-u0)*(v2-v0)-(u2-u0)*(v1-v0); if(Math.abs(det)<1e-9) return;
+    var a=((x1-x0)*(v2-v0)-(x2-x0)*(v1-v0))/det, b=((x2-x0)*(u1-u0)-(x1-x0)*(u2-u0))/det, c=((y1-y0)*(v2-v0)-(y2-y0)*(v1-v0))/det, d=((y2-y0)*(u1-u0)-(y1-y0)*(u2-u0))/det;
+    var e=x0-a*u0-b*v0, f=y0-c*u0-d*v0, mx=(x0+x1+x2)/3, my=(y0+y1+y2)/3;
+    function gx(x,m){ return x+(x-m)*0.04; }
+    bgc.save(); bgc.beginPath(); bgc.moveTo(gx(x0,mx),gx(y0,my)); bgc.lineTo(gx(x1,mx),gx(y1,my)); bgc.lineTo(gx(x2,mx),gx(y2,my)); bgc.closePath(); bgc.clip();
+    bgc.transform(a,c,b,d,e,f); bgc.drawImage(img,0,0); bgc.restore(); }
+  // statewide chart mosaic at tile level 8 (about 600 m a pixel), built once per chart as its tiles arrive
+  function chartMosaic(){ var key=TILE; if(MOS[key]) return MOS[key];
+    var z=8, n=256, tx=function(lo){ return Math.floor((lo+180)/360*n); }, ty=function(la){ var q=la*Math.PI/180; return Math.floor((1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*n); };
+    var x0=tx(-93), x1=tx(-78.5), y0=ty(49.5), y1=ty(40.5), c=document.createElement("canvas"), cx=c.getContext("2d");
+    c.width=(x1-x0+1)*256; c.height=(y1-y0+1)*256;
+    var lon=function(x){ return x/n*360-180; }, lat=function(y){ var q=Math.PI-2*Math.PI*y/n; return 180/Math.PI*Math.atan(0.5*(Math.exp(q)-Math.exp(-q))); };
+    var M=MOS[key]={c:c,b:[lon(x0),lat(y1+1),lon(x1+1),lat(y0)],got:0};
+    cx.fillStyle="#e6e2d6"; cx.fillRect(0,0,c.width,c.height);
+    for(var x=x0;x<=x1;x++) for(var y=y0;y<=y1;y++) (function(x,y){ var im=new Image(); im.crossOrigin="anonymous";
+      im.onload=function(){ cx.drawImage(im,(x-x0)*256,(y-y0)*256); M.got++; dirty=true; }; im.src=key+z+"/"+y+"/"+x; })(x,y);
+    return M; }
+  // Near the camera, the chart's own sharp tiles (the ones 2D uses, levels 9 to 11) are draped over the statewide mosaic
+  var NT={};
+  function nearTile(z,x,y){ var k=TILE+z+"/"+y+"/"+x, t=NT[k]; if(t) return t; t=NT[k]={im:new Image(),ok:false};
+    t.im.crossOrigin="anonymous"; t.im.onload=function(){ t.ok=true; dirty=true; }; t.im.onerror=function(){ t.bad=true; }; t.im.src=TILE+z+"/"+y+"/"+x; return t; }
+  function drapeNear(){
+    var zt=cam.dist<16?11:cam.dist<45?10:cam.dist<110?9:0; zt=Math.min(zt,CHMAX); if(zt<9) return;
+    var lon0=cam.tx/KX+LON0, lat0=cam.ty/60+LAT0, n=1<<zt, span=Math.min(2.4,cam.dist/60*1.6+0.25);
+    var tx=function(lo){ return Math.floor((lo+180)/360*n); }, ty=function(la){ var q=la*Math.PI/180; return Math.floor((1-Math.log(Math.tan(q)+1/Math.cos(q))/Math.PI)/2*n); };
+    var lon=function(x){ return x/n*360-180; }, lat=function(y){ var q=Math.PI-2*Math.PI*y/n; return 180/Math.PI*Math.atan(0.5*(Math.exp(q)-Math.exp(-q))); };
+    var x0=tx(lon0-span*1.4), x1=tx(lon0+span*1.4), y0=ty(lat0+span), y1=ty(lat0-span), count=0;
+    for(var x=x0;x<=x1;x++) for(var y=y0;y<=y1;y++){
+      if(++count>160) return;
+      var t=nearTile(zt,x,y); if(!t.ok) continue;
+      var m=3, P=[], i, j;   // a 3x3 mesh per tile keeps the perspective close at this size
+      for(j=0;j<=m;j++){ var row=[], la2=lat(y+j/m); for(i=0;i<=m;i++){ var q=nm(lon(x+i/m),la2), c=Cs(q[0],q[1],0); row.push(c[2]>NEAR?Sc(c):null); } P.push(row); }
+      for(j=0;j<m;j++) for(i=0;i<m;i++){ var A=P[j][i],B=P[j][i+1],C=P[j+1][i+1],D=P[j+1][i]; if(!A||!B||!C||!D) continue;
+        if(Math.max(A[0],B[0],C[0],D[0])<0||Math.min(A[0],B[0],C[0],D[0])>vw||Math.max(A[1],B[1],C[1],D[1])<0||Math.min(A[1],B[1],C[1],D[1])>vh) continue;
+        var s=256/m, tA=[i*s,j*s],tB=[(i+1)*s,j*s],tC=[(i+1)*s,(j+1)*s],tD=[i*s,(j+1)*s];
+        tri2(t.im,A,B,C,tA,tB,tC); tri2(t.im,A,C,D,tA,tC,tD); }
+    }
+  }
+  function drawBase3(){ if(!(vw>0&&vh>0)) return; var img, b, key, shade;
+    if(chart){ var M=chartMosaic(); if(!M.got) return; img=M.c; b=M.b; key="chart"; shade="rgba(8,10,14,"+(0.12+0.5*light.night)+")"; }
+    else if(satBase){ satFill(); if(!SATB.fillOk) return; img=SATB.fill; b=SATB.fb; key="sat"; shade="rgba(13,13,12,"+(SATB.dk+0.3*light.night)+")"; }
+    else return;
+    var G=drapeGrid(b,img.width,img.height,key), P2=[], i, j;
+    if(B3C.width!==vw*dpr||B3C.height!==vh*dpr){ B3C.width=vw*dpr; B3C.height=vh*dpr; } bgc.setTransform(dpr,0,0,dpr,0,0); bgc.clearRect(0,0,vw,vh);
+    for(j=0;j<=G.ny;j++){ var row=[]; for(i=0;i<=G.nx;i++){ var p=G.pts[j][i], c=Cs(p[0],p[1],0); row.push(c[2]>NEAR?Sc(c):null); } P2.push(row); }
+    for(j=0;j<G.ny;j++) for(i=0;i<G.nx;i++){ var A=P2[j][i],B=P2[j][i+1],C=P2[j+1][i+1],D=P2[j+1][i]; if(!A||!B||!C||!D) continue;
+      if(Math.max(A[0],B[0],C[0],D[0])<0||Math.min(A[0],B[0],C[0],D[0])>vw||Math.max(A[1],B[1],C[1],D[1])<0||Math.min(A[1],B[1],C[1],D[1])>vh) continue;
+      var tA=G.pts[j][i].slice(2),tB=G.pts[j][i+1].slice(2),tC=G.pts[j+1][i+1].slice(2),tD=G.pts[j+1][i].slice(2);
+      tri2(img,A,B,C,tA,tB,tC); tri2(img,A,C,D,tA,tC,tD); }
+    if(chart) drapeNear();
+    bgc.setTransform(1,0,0,1,0,0); bgc.globalCompositeOperation="source-atop"; bgc.fillStyle=shade; bgc.fillRect(0,0,B3C.width,B3C.height); bgc.globalCompositeOperation="source-over";
+    g.save(); g.setTransform(1,0,0,1,0,0); g.drawImage(B3C,0,0); g.restore(); }
 
   // ---- airspace: Class B as tinted slabs (higher tiers lighter), C and D as cylinders; labels like a sectional
   var ASPC={B:[104,156,248],C:[196,135,184],D:[128,150,182]};
@@ -4346,7 +5209,8 @@ var V3=(function(){
   var ITEMS=[];
   // ---- time of day: the same sun as the flat map (real time, or the lobby's chosen light). Muted, so the planes stay the brightest thing.
   var TOD={top:["#0b0b0d","#1f2b38"],hor:["#17161a","#4c5965"],land:["#221e19","#3a332a"],lake:["#151c26","#2a3b4c"],base:["#18160f","#2e2a23"]};
-  function todCol(k){ return lerp(TOD[k][0],TOD[k][1],light.day); }
+  var TODL={top:["#c3cad0","#dfe6ec"],hor:["#d3d6d5","#eef0ee"],land:["#c6beaf","#e0d9cc"],lake:["#9aadb9","#bccbd3"],base:["#bdb5a3","#d6cfc0"]};
+  function todCol(k){ if(k==="land"||k==="lake"||k==="base"){ var P=pal(); return k==="land"?P.land:k==="lake"?P.lake:P.other; } var T2=UPMODE==="light"?TODL:TOD; return lerp(T2[k][0],T2[k][1],light.day); }
   var STARS=null; function stars(){ if(STARS) return STARS; STARS=[]; var h=7; for(var i=0;i<170;i++){ h=(h*16807)%2147483647; var a=h/2147483647*360; h=(h*16807)%2147483647; var e=Math.pow(h/2147483647,1.6)*60+1.5; h=(h*16807)%2147483647; STARS.push([a,e,0.25+0.75*h/2147483647]); } return STARS; }
   var lightT=0; function todTick(now){ if(mood==="live"&&now-lightT>30000){ lightT=now; updLight(); } }
   function drawSky(hy){ var rad=Math.PI/180, hor=todCol("hor");
@@ -4368,7 +5232,7 @@ var V3=(function(){
     if(hy>0) drawSky(hy);
     g.beginPath(); G.mi.forEach(function(r){ path(r,0,true); }); g.fillStyle=todCol("land"); g.fill();
     g.beginPath(); G.lakes.forEach(function(r){ path(r,0,true); }); g.fillStyle=todCol("lake"); g.fill("evenodd"); g.lineWidth=0.8; g.strokeStyle="rgba(120,150,185,.18)"; g.stroke();
-    drawRelief();
+    drawBase3(); if(!chart) drawRelief();
     g.beginPath(); G.bord.forEach(function(r){ path(r,0,false); }); g.strokeStyle="rgba(236,231,222,.16)"; g.lineWidth=1; g.stroke();
     var font=getComputedStyle(document.body).fontFamily;
     // Runways, only when the camera is close enough to see them, true to width when near
@@ -4388,12 +5252,15 @@ var V3=(function(){
     if(hm){ var hq=hm.q, hr=Math.max(3.2,Math.min(5,200/hq[2]))*(lob3?1.6:1);
       if(lob3){ var pu=(performance.now()/1000%3)/3; g.strokeStyle="rgba(242,163,58,"+(0.5*(1-pu)).toFixed(3)+")"; g.lineWidth=1.5; g.beginPath(); g.arc(hq[0],hq[1],hr+4+pu*22,0,7); g.stroke(); }
       g.fillStyle="#f2a33a"; g.strokeStyle="rgba(13,13,12,.8)"; g.lineWidth=1.5; g.beginPath(); g.arc(hq[0],hq[1],hr,0,7); g.fill(); g.stroke();
-      g.font="600 "+(fz+1)+"px "+font; var hw=g.measureText(hm.id).width; g.fillStyle="#f2a33a"; g.shadowColor="rgba(0,0,0,.9)"; g.shadowBlur=5;
+      g.font="600 "+(fz+1)+"px "+font; var hw=g.measureText(hm.id).width; g.fillStyle=UPMODE==="light"?"#8f4f0e":"#f2a33a"; g.shadowColor=UPMODE==="light"?"rgba(244,241,235,.95)":"rgba(0,0,0,.9)"; g.shadowBlur=5;
       g.fillText(hm.id,hq[0]+hr+6,hq[1]+fz*0.35); g.shadowBlur=0; aput.push([hq[0]+hr+4,hq[1]-fz*0.7,hw+6,fz+4]); }
     albl.sort(function(x,y){ return (y.a.twr-x.a.twr)||(x.q[2]-y.q[2]); }).forEach(function(l){ var a=l.a, q=l.q;
       g.font=(a.twr?"600 ":"500 ")+(a.twr?fz:fz-1)+"px "+font; var w=g.measureText(a.id).width, bx=[q[0]+l.s+4,q[1]-fz*0.7,w+6,fz+4];
       if(aput.some(function(b){ return bx[0]<b[0]+b[2]&&bx[0]+bx[2]>b[0]&&bx[1]<b[1]+b[3]&&bx[1]+bx[3]>b[1]; })) return; aput.push(bx);
-      g.fillStyle=a.twr?"rgba(236,231,222,.72)":"rgba(236,231,222,.52)"; g.shadowColor="rgba(0,0,0,.85)"; g.shadowBlur=4; g.fillText(a.id,q[0]+l.s+6,q[1]+fz*0.35); g.shadowBlur=0; });
+      g.fillStyle=UPMODE==="light"?(a.twr?"rgba(52,48,43,.9)":"rgba(52,48,43,.72)"):(a.twr?"rgba(236,231,222,.72)":"rgba(236,231,222,.52)"); g.shadowColor=UPMODE==="light"?"rgba(244,241,235,.95)":"rgba(0,0,0,.85)"; g.shadowBlur=4; g.fillText(a.id,q[0]+l.s+6,q[1]+fz*0.35); g.shadowBlur=0; });
+    if(mode==="look"&&lookPos){ var lq=nm(lookPos.lon,lookPos.lat), lc=Cs(lq[0],lq[1],0); if(lc[2]>NEAR){ var ls=Sc(lc), lr=Math.max(5,Math.min(14,180/lc[2]));
+      g.save(); g.lineWidth=2; g.strokeStyle="#f2a33a"; g.fillStyle=UPMODE==="light"?"rgba(244,241,235,.9)":"rgba(13,13,12,.7)"; g.beginPath(); g.arc(ls[0],ls[1],lr,0,7); g.fill(); g.stroke();
+      g.beginPath(); g.arc(ls[0],ls[1],2.4,0,7); g.fillStyle="#f2a33a"; g.fill(); g.font="600 12px "+font; g.fillStyle=UPMODE==="light"?"#8f4f0e":"#f2a33a"; g.fillText("Here",ls[0]+lr+5,ls[1]+4); g.restore(); } }
     var items=[]; LBL=[]; TAGS=[];
     if(showAsp) G.asp.forEach(function(a){ var q=P(a.cx,a.cy,(a.l+a.u)/2*FT*EX); if(q) items.push({d:q[2]+40,a:a}); });
     shownTfrs().forEach(function(t){ if(!t._r3) t._r3=t.rings.map(function(r){ return r.map(function(c){ return nm(c[0],c[1]); }); });
@@ -4460,7 +5327,7 @@ var V3=(function(){
   function hideHint(){ hint.classList.add("gone"); }
   var ptrs={}, gest=null, moved=0, orbit=false;
   cv.addEventListener("pointerdown",function(e){ try{ cv.setPointerCapture(e.pointerId); }catch(err){} ptrs[e.pointerId]=[e.clientX,e.clientY];
-    if(Object.keys(ptrs).length===1){ moved=0; orbit=!(e.button===2||e.shiftKey); } anim=null; gest=null; cv.classList.add("drag"); hideHint(); busy=performance.now(); });
+    if(Object.keys(ptrs).length===1){ moved=0; orbit=!!ride||e.button===2||e.ctrlKey||e.metaKey||e.shiftKey; } anim=null; gest=null; cv.classList.add("drag"); hideHint(); busy=performance.now(); });
   cv.addEventListener("pointermove",function(e){ if(!ptrs[e.pointerId]) return; var o=ptrs[e.pointerId], n=[e.clientX,e.clientY], ids=Object.keys(ptrs); ptrs[e.pointerId]=n; busy=performance.now();
     if(ids.length===1){ var dx=n[0]-o[0], dy=n[1]-o[1]; moved+=Math.abs(dx)+Math.abs(dy);
       if(orbit){ cam.bear-=dx*0.3; cam.pitch=clampP(cam.pitch+dy*0.25); dirty=true; } else panBy(o[0],o[1],n[0],n[1]); return; }
@@ -4488,6 +5355,7 @@ var V3=(function(){
   function tapAt(x,y){ var best=null,bd=22;
     ITEMS.forEach(function(it){ var d=Math.hypot(it.q[0]-x,it.q[1]-y); if(d<bd){ bd=d; best=it; } });
     if(best){ if(ride&&best.p!==ride) ride=null; pick3=best.p; loadPast(best.p); flyTo(look({tx:best.x,ty:best.y,tz:best.z,dist:Math.min(cam.dist,6)}),1300); dirty=true; return; }
+    if(mode==="look"){ var g0=ground(x,y); if(g0){ setLook(g0[1]/60+LAT0, g0[0]/KX+LON0); dirty=true; return; } }
     if(!ride){ pick3=null; card3.classList.remove("on"); }
     var gp=ground(x,y); if(gp){ var tfh=tfrAtLL(gp[0]/KX+LON0,gp[1]/60+LAT0); if(tfh){ openTfr(tfh); dirty=true; return; } }
     var ba=null; bd=16; geo().apts.forEach(function(a){ if(!a.q) return; var d=Math.hypot(a.q[0]-x,a.q[1]-y); if(d<bd){ bd=d; ba=a; } });
@@ -4579,14 +5447,30 @@ var V3=(function(){
     var c=home&&home.lat!=null?[home.lon,home.lat]:proj.invert([(W/2-T.x)/T.k,(H*0.55-T.y)/T.k]);
     if(!c) c=[-84.9,43.9];   // the middle of Michigan
     var q=nm(c[0],c[1]); cam.tx=q[0]; cam.ty=q[1]; cam.dist=home?70:Math.max(20,Math.min(260,230/Math.pow(T.k,0.9)));
-    cam.tz=0; cam.bear=-20; cam.pitch=42; pick3=null;
-    START={tx:cam.tx,ty:cam.ty,tz:0,bear:cam.bear,pitch:cam.pitch,dist:cam.dist};   // what Reset returns to
+    cam.tz=0; cam.bear=0; cam.pitch=90; pick3=null;
+    START={tx:cam.tx,ty:cam.ty,tz:0,bear:-20,pitch:42,dist:cam.dist};   // what Reset returns to
     on=true; document.body.classList.add("v3d"); document.getElementById("v3").hidden=false; size(); setToggle(); note();
     document.getElementById("v3-jets").setAttribute("aria-pressed",layers.jets);
-    if(matchMedia("(pointer:coarse)").matches) hint.textContent="Drag to turn and tilt · Two fingers to move and zoom"; hint.classList.remove("gone"); clearTimeout(enter.t); enter.t=setTimeout(hideHint,7000);
+    if(matchMedia("(pointer:coarse)").matches) hint.textContent="Drag to move · Two fingers to zoom, turn and tilt"; hint.classList.remove("gone"); clearTimeout(enter.t); enter.t=setTimeout(hideHint,7000);
     try{ var u=new URL(location.href); u.searchParams.set("view","3d"); history.replaceState(null,"",u); }catch(e){}
+    clearTimeout(enter.f); enter.f=setTimeout(function(){ if(on&&!ride&&!LB&&cam.pitch>80) flyTo(look({bear:-20,pitch:42}),1300); },420);
     if(rf&&!rf.gone) rideStart(rf); }
-  function exit(){ if(!on) return; var rp=ride; ride=null; on=false; setTimeout(saveView,50); document.body.classList.remove("v3d"); document.getElementById("v3").hidden=true; card3.classList.remove("on"); pick3=null; setToggle(); mapDirty=true;
+  // Leaving 3D smoothly: rise to straight down and north up, line the flat map up underneath (same spot and scale),
+  // keep it drawing while the 3D view fades out, then switch.
+  function exit(){ if(!on||exit.busy) return; if(LB){ exitNow(); return; }
+    exit.busy=true; ride=null; anim=null; card3.classList.remove("on"); pick3=null;
+    flyTo(look({pitch:90,bear:0}),560);
+    setTimeout(function(){
+      try{ // measure what is under the middle of the screen and how many pixels 100 px of ground is, then match the flat map to it
+        var cw=innerWidth, ch=innerHeight, a=ground(cw/2,ch/2), b=ground(cw/2+100,ch/2);
+        if(a&&b){ var la=[a[0]/KX+LON0,a[1]/60+LAT0], lb=[b[0]/KX+LON0,b[1]/60+LAT0], pa=proj(la), pb=proj(lb),
+            d=Math.hypot(pb[0]-pa[0],pb[1]-pa[1]), k=Math.max(0.8,Math.min(ZMAX,100/Math.max(1e-6,d)));
+          d3.select(cTop).call(zoom.transform,d3.zoomIdentity.translate(cw/2-pa[0]*k,ch/2-pa[1]*k).scale(k)); } }catch(e){}
+      blending=true; mapDirty=true; document.body.classList.add("ab-v3out");
+      setTimeout(function(){ blending=false; exit.busy=false; exitNow(); document.body.classList.remove("ab-v3out"); },380);
+    },580);
+  }
+  function exitNow(){ if(!on) return; var rp=ride; ride=null; on=false; setTimeout(saveView,50); document.body.classList.remove("v3d"); document.getElementById("v3").hidden=true; card3.classList.remove("on"); pick3=null; setToggle(); mapDirty=true;
     try{ var u=new URL(location.href); u.searchParams.delete("view"); history.replaceState(null,"",u); }catch(e){}
     if(rp&&!rp.gone&&typeof startFollow==="function") startFollow(rp); }
   function frame(now){ if(!on) return; if(!(vw>0&&vh>0)){ size(); if(!(vw>0&&vh>0)) return; } todTick(now); if(LB) lobbyStep(now); else if(anim){ anim(now); dirty=true; } else if(ride) rideStep();
@@ -4831,6 +5715,368 @@ if(xferIn){ splash.classList.add("gone"); XFER.into(); }
 else if(wantAbout){ splash.classList.add("gone"); document.documentElement.classList.remove("xfer"); aboutOpen=true; setTimeout(blurCopy,50); aboutL.classList.add("on"); aboutL.setAttribute("aria-hidden","false"); document.body.classList.add("about-open"); aboutReveal(); }
 else if(document.visibilityState==="visible") playSplash();
 else document.addEventListener("visibilitychange",function once(){ if(document.visibilityState==="visible"){ document.removeEventListener("visibilitychange",once); playSplash(); } });
+/* ===== New layout: toolbar, windows, Layers, light map (runs inside the page's own scope) ===== */
+(function(){
+  var $=function(id){ return document.getElementById(id); };
+  var LS={get:function(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }, set:function(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }};
+  var bottom=$("ab-bottom"), dock=$("ab-dock");
+  function in3d(){ return typeof V3!=="undefined"&&V3&&V3.on; }
+
+  // Reuse the page's own Worth Knowing, with a way to hide it
+  var tk=document.querySelector(".ticker");
+  if(tk){ $("ab-left").appendChild(tk); var lb=tk.querySelector(".lbl"); if(lb){ var x=document.createElement("button"); x.className="ab-x"; x.type="button"; x.textContent="×"; x.title=x.ariaLabel="Hide Worth Knowing"; x.addEventListener("click",function(e){ e.stopPropagation(); realLayer("ticker"); }); lb.appendChild(x); } }
+  // Reuse the page's own home airport form inside a sheet
+  var hf=document.getElementById("home-form"); if(hf) $("ab-s-home").appendChild(hf);
+  // the live site's "Headline Numbers" picker, moved into Layers (its own click handler comes with it)
+  var sp=document.getElementById("stat-pick"); if(sp) $("ab-statslot").appendChild(sp);
+  // 3D compass and zoom live in the toolbar's column, just above it, so they always share its alignment
+  var v3nav=document.querySelector("#v3 .v3-nav"); if(v3nav) $("ab-center").insertBefore(v3nav,$("ab-dock"));
+
+
+  // Positions: everything that sits above the toolbar uses --ui-bottom
+  // Measure once per resize (or when the status text changes): the toolbar's width with every name showing, against the
+  // status line on one line. Hovering never changes this, so nothing below the map moves when the toolbar opens.
+  var lbKey="";
+  function layoutBottom(){
+    if(innerWidth<=760){ document.body.classList.remove("ab-tbup","ab-tickup"); return; }
+    // exact width with every name showing: open it for one synchronous measurement, with transitions off (never painted)
+    var fine=$("ab-fine"), wasOpen=dock.classList.contains("open"); document.body.classList.add("ab-measure"); dock.classList.add("open");
+    var dw=Math.ceil(dock.getBoundingClientRect().width); if(!wasOpen) dock.classList.remove("open"); document.body.classList.remove("ab-measure");
+    document.documentElement.style.setProperty("--dockw",dw+"px");
+    var fw=0; if(fine){ var ow=fine.style.width; fine.style.width="max-content"; fw=Math.ceil(fine.getBoundingClientRect().width); fine.style.width=ow; }
+    var pad=64, gap=24, avail=innerWidth-pad, key=innerWidth+"|"+fw+"|"+Math.round(dw);
+    if(key===lbKey) return; lbKey=key;
+    var up=fw+gap+dw>avail+1; document.body.classList.toggle("ab-tbup",up);
+    // very narrow: Worth Knowing also gets its own row so the toolbar has room beside nothing
+    document.body.classList.toggle("ab-tickup",up&&innerWidth-pad-dw<260);
+  }
+  function place(){
+    var r=dock.getBoundingClientRect(), pad=innerWidth<=760?12:32;
+    var narrow=innerWidth<=860; document.body.classList.toggle("ab-narrow",narrow);
+    layoutBottom();
+    // status line: its own cell in the bottom row, always bottom left (phones: under the toolbar)
+    var fine=$("ab-fine"); if(fine&&fine.parentNode!==bottom) bottom.appendChild(fine);
+    // windows open above whatever sits on top of the toolbar column (the 3D compass when it shows)
+    var nav=$("ab-center").querySelector(".v3-nav"), top=r.top;
+    if(nav&&nav.offsetParent){ var nr=nav.getBoundingClientRect(); top=Math.min(top,nr.top); }
+    var root=document.documentElement.style;
+    root.setProperty("--ui-bottom",Math.round(innerHeight-top+10)+"px");
+    root.setProperty("--nav-bottom",Math.round(innerHeight-top+8)+"px"); root.setProperty("--nav-right",pad+"px");
+  }
+  addEventListener("resize",place); setTimeout(place,0); setTimeout(place,800);
+  if(window.ResizeObserver){ var prq=0; new ResizeObserver(function(){ if(!prq) prq=requestAnimationFrame(function(){ prq=0; place(); }); }).observe(bottom); }   // Worth Knowing changes length
+
+  // Sheets
+  var SHEETS={search:"ab-s-search",list:"ab-s-list",layers:"ab-s-layers",explore:"ab-s-explore",home:"ab-s-home"};
+  function closeSheets(){ document.body.classList.remove("ab-sheet-open"); Object.keys(SHEETS).forEach(function(k){ $(SHEETS[k]).hidden=true; }); document.querySelectorAll("#ab-dock [data-ab]").forEach(function(b){ b.classList.remove("on"); }); }
+  function openSheet(k){
+    var s=$(SHEETS[k]), was=!s.hidden; closeSheets(); keyOpen(false); if(was) return;
+    if(typeof closeOthers==="function") closeOthers("ab");
+    if(typeof used==="function") used({search:"search",list:"list",layers:"settings",home:"home"}[k]||k);   // cookie-free usage totals (Layers keeps the old "settings" count)
+    s.hidden=false; document.body.classList.add("ab-sheet-open"); document.querySelector('#ab-dock [data-ab="'+k+'"]').classList.add("on"); place(); sync();
+    if(k==="search"){ var q=$("ab-q"); q.value=""; search(""); setTimeout(function(){ q.focus(); },30); }
+    if(k==="list"){ listRender(true); }
+    if(k==="home"){ var hi=$("home-in"); if(hi){ hi.value=home?(home.icao||home.id):""; setTimeout(function(){ hi.focus(); hi.select(); },30); } }
+  }
+  document.querySelectorAll("#ab-dock [data-ab]").forEach(function(b){ b.addEventListener("click",function(){ openSheet(b.dataset.ab); }); });
+  document.querySelectorAll(".ab-close").forEach(function(b){ b.addEventListener("click",closeSheets); });
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ closeSheets(); keyOpen(false); } });
+  // A tap on the map closes an open sheet
+  document.addEventListener("pointerdown",function(e){ if(e.target.closest(".ab-sheet,#ab-dock,#ab-key,#ab-keyb")) return; if(e.target.tagName==="CANVAS") closeSheets(); },true);
+  if(hf) hf.addEventListener("submit",function(){ setTimeout(function(){ closeSheets(); syncHome(); },60); });
+  var hc=$("home-clear"); if(hc) hc.addEventListener("click",function(){ setTimeout(syncHome,60); });
+
+  // Key dropdown
+  var kb=$("ab-keyb"), kp=$("ab-key");
+  function keyOpen(on){ kp.hidden=!on; kb.setAttribute("aria-expanded",on); if(on) sync(); }
+  kb.addEventListener("click",function(e){ e.stopPropagation(); var on=kp.hidden; if(on) closeSheets(); keyOpen(on); });
+  document.addEventListener("click",function(e){ if(!kp.hidden&&!e.target.closest("#ab-key,#ab-keyb")) keyOpen(false); });
+
+  // Real controls the sheets drive
+  function realBtn(id){ return document.getElementById(id); }
+  function realLayer(k){ var b=document.querySelector('.foot [data-layer="'+k+'"]'); if(b) b.click(); setTimeout(sync,60); }
+  function pressed(id){ var b=realBtn(id); return !!b&&b.getAttribute("aria-pressed")==="true"; }
+  var LAY=["clouds","precip","wind","conds","jets","tails","paths","airspace","beacons","tfr"], BASES=["base-dark","sat-btn","chart-btn"];
+  function current(){ var o={}; LAY.forEach(function(k){ o[k]=layers[k]?1:0; }); BASES.forEach(function(b){ if(pressed(b)) o.base=b; }); if(o.base==="chart-btn"&&IFRM) o.base="ifr-"+IFRM; if(o.base==="base-dark"&&UPMODE==="light") o.base="light"; return o; }
+  var PRESETS={
+    simple:{clouds:0,precip:0,wind:0,conds:1,jets:0,tails:0,paths:0,airspace:0,beacons:0,tfr:1,base:"base-dark"},
+    weather:{clouds:1,precip:1,wind:1,conds:1,jets:0,tails:0,paths:0,airspace:0,beacons:0,tfr:1,base:"base-dark"},
+    pilot:{clouds:0,precip:1,wind:1,conds:1,jets:0,tails:1,paths:0,airspace:1,beacons:1,tfr:1,base:"chart-btn"}
+  };
+  function mine(){ try{ return JSON.parse(LS.get("upwind-myview")||"null"); }catch(e){ return null; } }
+  function same(a,b){ return !!a&&!!b&&LAY.every(function(k){ return !!a[k]===!!b[k]; })&&(!b.base||a.base===b.base); }
+  function apply(v){ LAY.forEach(function(k){ if(!!layers[k]!==!!v[k]) realLayer(k); }); var base=v.base; if(base==="light"){ setMode("light",true); base="base-dark"; } else if(base) setMode("dark",true); if(base&&base.indexOf("ifr-")===0){ setChart(base.slice(4)); base="chart-btn"; } else if(base==="chart-btn") setChart("sec"); if(base&&!pressed(base)){ var b=realBtn(base); if(b) b.click(); } setTimeout(sync,120); }
+  function save(){ LS.set("upwind-myview",JSON.stringify(current())); sync(); }
+  function exNow(){ var b=realBtn("v3-ex"), m=b&&b.textContent.match(/(\d+)/); return m?+m[1]:6; }
+  // Map color choices, read from the page's own buttons
+  var mt=$("ab-mtheme"); document.querySelectorAll(".foot [data-mtheme]").forEach(function(b){ var c=document.createElement("button"); c.textContent=b.textContent; c.dataset.mt=b.dataset.mtheme; mt.appendChild(c); });
+
+  var lastD3=null;
+  // FAA charts: VFR Sectional, IFR Enroute Low, IFR Enroute High (same tile service family, read at runtime for the update date)
+  var CH={sec:{svc:"VFR_Sectional",name:"FAA VFR Sectional chart",max:12},low:{svc:"IFR_AreaLow",name:"FAA IFR Enroute Low chart",max:12},high:{svc:"IFR_High",name:"FAA IFR Enroute High chart",max:9}};
+  var CHB="https://tiles.arcgis.com/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/", chDate={};
+  function chKey(){ return IFRM||"sec"; }
+  function setChart(k,announce){ k=CH[k]?k:"sec"; var m=k==="sec"?null:k;
+    if(m!==IFRM||TILE!==CHB+CH[k].svc+"/MapServer/tile/"){ IFRM=m; CHMAX=CH[k].max; TILE=CHB+CH[k].svc+"/MapServer/tile/"; tiles={}; tileOK=0; tileBad=0; mapDirty=true; }
+    LS.set("upwind-chart",k); chartInfo(k);
+    if(announce&&chart) toast(CH[k].name+". For awareness only, not for navigation.",3600); status(); sync(); }
+  function chartInfo(k){ if(chDate[k]!==undefined) return; chDate[k]=null;
+    fetch(CHB+CH[k].svc+"/MapServer?f=json").then(function(r){ return r.json(); }).then(function(j){ var s=j&&j.documentInfo&&j.documentInfo.Subject||j&&j.documentInfo&&j.documentInfo.subject||"", m=s.match(/(\d{2})-(\d{2})-(\d{4})/);
+      if(m){ chDate[k]=new Date(+m[3],+m[1]-1,+m[2]).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}); status(); sync(); } }).catch(function(){}); }
+  setChart(LS.get("upwind-chart")||"sec",false);
+
+  function sync(){
+    var cur=current(), my=mine(), d3on=in3d();
+    document.body.classList.toggle("ab-in3d",d3on);
+    var ls=$("ab-s-layers"), swap=lastD3!==null&&lastD3!==d3on&&!ls.hidden, h0=swap?ls.offsetHeight:0;
+    document.querySelectorAll(".ab-2d").forEach(function(e){ e.hidden=d3on; if(swap&&!d3on){ e.classList.remove("ab-in"); void e.offsetWidth; e.classList.add("ab-in"); } });
+    document.querySelectorAll(".ab-3d").forEach(function(e){ e.hidden=!d3on; if(swap&&d3on){ e.classList.remove("ab-in"); void e.offsetWidth; e.classList.add("ab-in"); } });
+    if(swap){ ls.style.height="auto"; var h1=ls.offsetHeight; ls.style.height=h0+"px"; ls.classList.add("sizing"); void ls.offsetWidth; ls.style.height=h1+"px";
+      clearTimeout(ls._t); ls._t=setTimeout(function(){ ls.classList.remove("sizing"); ls.style.height=""; },420); }
+    lastD3=d3on;
+    document.querySelectorAll("[data-layer2]").forEach(function(b){ b.setAttribute("aria-pressed",!!layers[b.dataset.layer2]); });
+    if(typeof baseUI==="function") baseUI();   // the page only marks its base map buttons on a change, not after a reload restores a chart
+    document.querySelectorAll("#ab-s-layers [data-real]").forEach(function(b){ b.setAttribute("aria-pressed",pressed(b.dataset.real)); });
+    var lightOn=UPMODE==="light"&&pressed("base-dark"); document.querySelector('#ab-s-layers [data-real="base-dark"]').setAttribute("aria-pressed",pressed("base-dark")&&!lightOn); document.querySelector("[data-baselight]").setAttribute("aria-pressed",lightOn);
+    document.querySelectorAll("[data-mt]").forEach(function(b){ var r=document.querySelector('.foot [data-mtheme="'+b.dataset.mt+'"]'); b.setAttribute("aria-pressed",!!r&&r.getAttribute("aria-pressed")==="true"); });
+    document.querySelectorAll("[data-preset]").forEach(function(b){ var p=b.dataset.preset; b.setAttribute("aria-pressed",p==="mine"?same(cur,my):same(cur,PRESETS[p])); });
+    var mb=$("ab-mine"); mb.classList.toggle("empty",!my); mb.querySelector("span").textContent=my?"Your saved layers":"Save what's on now";
+    var matches=Object.keys(PRESETS).some(function(p){ return same(cur,PRESETS[p]); })||same(cur,my), sv=$("ab-save");
+    sv.innerHTML=!my||matches?"":'<span>Layers changed.</span><button type="button" id="ab-upd">Update My View</button>';
+    var u=$("ab-upd"); if(u) u.onclick=save;
+    document.querySelector('[data-show="hl"]').setAttribute("aria-pressed",!document.body.classList.contains("ab-nohl"));
+    document.querySelector('[data-show="count"]').setAttribute("aria-pressed",!document.body.classList.contains("ab-nocount"));
+    $("ab-statgrp").hidden=document.body.classList.contains("ab-nocount");
+    var ex=exNow(); document.querySelectorAll("[data-ex]").forEach(function(b){ b.setAttribute("aria-pressed",+b.dataset.ex===ex); });
+    var tb=realBtn("v3-flatv"); if(tb) $("ab-top").textContent=tb.textContent;
+    var cp=$("ab-chartpick"); cp.classList.toggle("on",!!chart);
+    document.querySelectorAll("[data-chart]").forEach(function(b){ b.setAttribute("aria-pressed",chart&&b.dataset.chart===chKey()); });
+    if(typeof status==="function") status();
+    document.body.classList.toggle("ab-satbg",!chart&&!!satBase);
+    var k=chKey(); $("ab-chartnote").textContent=CH[k].name+(chDate[k]?", as updated by the FAA on "+chDate[k]:"")+". For awareness only, not for navigation.";
+    // Key follows what's on the map
+    $("ab-k-cat").hidden=d3on||!layers.conds;
+    $("ab-k-asp").hidden=d3on?!pressed("v3-asp"):!layers.airspace;
+    $("ab-k-ex").hidden=!d3on; $("ab-k-ex").textContent="Heights drawn ×"+ex;
+    $("ab-look").classList.toggle("lit",pressed("look-btn"));
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest("#ab-s-layers [data-layer2]"); if(b){ realLayer(b.dataset.layer2); return; }
+    b=e.target.closest("#ab-s-layers [data-real]"); if(b){ var r=realBtn(b.dataset.real); if(r) r.click(); setTimeout(sync,80); setTimeout(place,400); return; }
+    b=e.target.closest("[data-chart]"); if(b){ if(b.dataset.chart!=="sec"&&typeof used==="function") used("ifr"); setChart(b.dataset.chart,true); if(!chart){ var cb=realBtn("chart-btn"); if(cb) cb.click(); } setTimeout(sync,80); return; }
+    b=e.target.closest("[data-mt]"); if(b){ var m=document.querySelector('.foot [data-mtheme="'+b.dataset.mt+'"]'); if(m) m.click(); setTimeout(sync,60); return; }
+    b=e.target.closest("[data-preset]"); if(b){ var p=b.dataset.preset; if(p==="mine"){ var my=mine(); if(my) apply(my); else save(); } else apply(PRESETS[p]); return; }
+    b=e.target.closest("[data-ex]"); if(b){ var want=+b.dataset.ex, r2=realBtn("v3-ex"), n=0; while(r2&&exNow()!==want&&n++<3) r2.click(); setTimeout(sync,60); return; }
+    b=e.target.closest("[data-click]"); if(b){ var r3=realBtn(b.dataset.click); if(r3){ if(b.dataset.click==="replay-btn") closeSheets(); r3.click(); } setTimeout(sync,80); return; }
+    b=e.target.closest("[data-show]"); if(b){ var c=b.dataset.show==="hl"?"ab-nohl":"ab-nocount", on=document.body.classList.toggle(c); LS.set("upwind-"+c,on?"1":"0"); if(!on&&document.body.classList.contains("hud-min")) setHudMin(false); sync(); return; }
+    b=e.target.closest("[data-abtab]"); if(b){ closeSheets(); openPanel(); var t=document.querySelector('#panel [data-tab="'+b.dataset.abtab+'"]'); if(t) t.click(); return; }
+  });
+  ["ab-nohl","ab-nocount"].forEach(function(c){ if(LS.get("upwind-"+c)==="1") document.body.classList.add(c); });
+  $("ab-look").addEventListener("click",function(){ closeSheets(); var b=realBtn("look-btn"); if(b) b.click(); setTimeout(sync,80); });
+  // stopPropagation: the page closes Data & Credits on any click outside its own buttons, which this one is
+  $("ab-credits").addEventListener("click",function(e){ e.stopPropagation(); if(typeof openCredits==="function") openCredits(); });
+
+  // 3D: same screen; clouds are not drawn in 3D
+  var was3d=false;
+  setInterval(function(){ document.body.classList.toggle("ab-satbg",!chart&&!!satBase); },400);
+  setInterval(function(){ var on=in3d(); if(on!==was3d){ was3d=on; if($("ab-s-layers").hidden) closeSheets(); sync(); place(); setTimeout(place,300); } if(!$("ab-s-layers").hidden||!kp.hidden) sync(); else $("ab-look").classList.toggle("lit",pressed("look-btn")); },500);
+
+  // Home airport pill
+  var CATC2={VFR:"var(--vfr)",MVFR:"var(--mvfr)",IFR:"var(--ifr)",LIFR:"var(--lifr)"};
+  function wxLine(id){ var s=STN.filter(function(x){ return x.id===id; })[0]; if(!s) return null;
+    var w=s.w, wind=w.calm?"Calm":(w.vrb?"Variable ":(w.dir<100?"0":"")+(w.dir<10?"0":"")+w.dir+"° ")+w.spd+(w.gust?"G"+w.gust:"")+" kt";
+    return {cat:s.cat, text:s.cat+" · "+wind}; }
+  function syncHome(){
+    var id=$("ab-hid"), wx=$("ab-hwx"), dot=$("ab-hdot");
+    if(!home){ id.textContent="Home"; wx.textContent="Set"; dot.style.background="var(--muted)"; return; }
+    id.textContent=home.icao||home.id;
+    var s=STN.filter(function(x){ return x.id===home.id; })[0];
+    if(!s){ wx.textContent=""; dot.style.background="var(--muted)"; return; }
+    var w=s.w, d3s=w.dir==null?"":("00"+w.dir).slice(-3);
+    var wind=w.calm?"Calm":(w.vrb?"VRB":d3s)+"/"+w.spd+(w.gust?"G"+w.gust:"");
+    wx.textContent=wind; dot.style.background=CATC2[s.cat]||"var(--muted)";
+    var b=dock.querySelector(".ab-home"); if(b){ var full=(home.icao||home.id)+" · "+s.cat+" · wind "+(w.calm?"calm":(w.vrb?"variable":d3s+"°")+" at "+w.spd+(w.gust?" gusting "+w.gust:"")+" knots"); b.title=full; b.setAttribute("aria-label","Your home airport: "+full); }
+  }
+  syncHome(); setInterval(syncHome,5000);   // picks up the wind as soon as live weather arrives
+
+  // Search: every public Michigan airport, towns, and planes in the air by tail number or flight
+  var res=$("ab-res"), hits=[], selI=0;
+  var TOWNSET=(function(){ var m={}; APTS.forEach(function(a){ if(!a.t) return; var k=a.t.toUpperCase(); (m[k]=m[k]||{n:a.t,lat:0,lon:0,c:0}); m[k].lat+=a.lat; m[k].lon+=a.lon; m[k].c++; }); return Object.keys(m).map(function(k){ var t=m[k]; return {n:t.n,lat:t.lat/t.c,lon:t.lon/t.c,c:t.c}; }); })();
+  function esc2(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function search(q){
+    var Q=q.trim().toUpperCase(), out=[];
+    if(!Q){
+      var sug=(home?[home]:[]).concat(["ARB","PTK","GRR","TVC","LAN","DTW"].map(function(i){ return A[i]; })).filter(function(a,i,arr){ return a&&arr.indexOf(a)===i; }).slice(0,6);
+      out=sug.map(function(a){ return {k:"apt",a:a}; });
+    } else {
+      var Q3=Q.replace(/^K(?=[A-Z0-9]{3}$)/,"");
+      APTS.forEach(function(a){
+        var sc=-1, id=a.id.toUpperCase(), ic=(a.icao||"").toUpperCase(), n=(a.n||"").toUpperCase(), t=(a.t||"").toUpperCase();
+        if(id===Q3||ic===Q) sc=0; else if(id.indexOf(Q3)===0||ic.indexOf(Q)===0) sc=1; else if(n.indexOf(Q)===0) sc=2; else if(n.indexOf(Q)>-1) sc=3; else if(t.indexOf(Q)===0) sc=4;
+        if(sc>=0) out.push({k:"apt",a:a,s:sc});
+      });
+      TOWNSET.forEach(function(t){ var u=t.n.toUpperCase(); if(u.indexOf(Q)===0) out.push({k:"town",t:t,s:2.5}); });
+      var tailish=/^N\d/.test(Q)||/^[A-Z]{3}\d/.test(Q);   // N-numbers and flight numbers put planes first
+      if(Q.length>=2) planes.forEach(function(p){ if(p.priv||p.gone) return; var r=(p.reg||"").toUpperCase(), c=(p.cs||"").toUpperCase(); if((r&&r.indexOf(Q)===0)||(c&&c.indexOf(Q)===0)) out.push({k:"plane",p:p,s:tailish?-1:1.5}); });
+      out.sort(function(a,b){ return a.s-b.s; }); out=out.slice(0,9);
+    }
+    hits=out; selI=0;
+    res.innerHTML=(!Q?'<span class="ab-k" style="padding:8px 8px 0">'+(home?"Your field and popular fields":"Popular fields")+'</span>':"")+(out.length?out.map(function(h,i){
+      var cls=i===0?' class="sel"':"";
+      if(h.k==="apt"){ var wl=wxLine(h.a.id); return '<button'+cls+' data-i="'+i+'"><span class="id">'+esc2(h.a.icao||h.a.id)+'</span><span class="nm">'+esc2(h.a.n)+' <small>'+esc2(h.a.t||"")+'</small></span><span class="ct">'+(wl?'<i style="background:'+(CATC2[wl.cat]||"var(--muted)")+'"></i>'+esc2(wl.text):"No weather report")+'</span></button>'; }
+      if(h.k==="town") return '<button'+cls+' data-i="'+i+'"><span class="id">Town</span><span class="nm">'+esc2(h.t.n)+' <small>'+h.t.c+' field'+(h.t.c>1?"s":"")+'</small></span><span class="ct">Fly there</span></button>';
+      return '<button'+cls+' data-i="'+i+'"><span class="id">'+esc2(h.p.reg||h.p.cs)+'</span><span class="nm">'+esc2(h.p.name||"Aircraft")+' <small>'+(h.p.alt!=null?Math.round(h.p.alt/100)*100+" ft":"")+'</small></span><span class="ct">In the air</span></button>';
+    }).join(""):'<p class="ab-hint" style="padding:8px">Nothing in Michigan matches that yet.</p>');
+  }
+  function go(h){
+    if(!h) return; closeSheets();
+    if(h.k==="apt"){ openAirport(h.a); if(!in3d()) flyToLL(h.a.lat,h.a.lon,Math.max(T.k,9)); }
+    else if(h.k==="town"){ if(in3d()) V3.goTo(h.t.lat,h.t.lon); else flyToLL(h.t.lat,h.t.lon,Math.max(T.k,10)); }
+    else { openPlane(h.p); if(!in3d()) flyToLL(h.p.lat,h.p.lon,Math.max(T.k,9)); }
+  }
+  $("ab-q").addEventListener("input",function(){ search(this.value); });
+  $("ab-q").addEventListener("keydown",function(e){
+    var bs=res.querySelectorAll("button");
+    if((e.key==="ArrowDown"||e.key==="ArrowUp")&&bs.length){ e.preventDefault(); bs[selI].classList.remove("sel"); selI=(selI+(e.key==="ArrowDown"?1:bs.length-1))%bs.length; bs[selI].classList.add("sel"); bs[selI].scrollIntoView({block:"nearest"}); }
+    if(e.key==="Enter"){ e.preventDefault(); go(hits[selI]); }
+  });
+  res.addEventListener("click",function(e){ var b=e.target.closest("button[data-i]"); if(b) go(hits[+b.dataset.i]); });
+
+  var pb=$("pbody"); if(pb) pb.addEventListener("click",function(e){ var h=e.target.closest(".limits > :first-child"); if(h) h.parentElement.classList.toggle("open"); });
+
+  // Bottom-left corner: the page's own live status (traffic, weather time) plus the awareness line
+  function status(){ var f=document.querySelector(".legend .fine"), st=$("ab-status"); if(!f||!st) return;
+    var t=f.textContent.replace(/\s*·\s*Not for flight planning\.?\s*$/i,"").trim();
+    var ck=chKey(), chartBit=chart?CH[ck].name+(chDate[ck]?" (FAA update "+chDate[ck]+")":"")+" · ":"";
+    var nt=(t?t+" · ":"")+chartBit+(chart&&IFRM?"For awareness only, not for navigation":"For awareness only, not for flight planning");
+    if(st.textContent!==nt){ st.textContent=nt; if(typeof layoutBottom==="function"){ lbKey=""; layoutBottom(); } } }
+  status(); setInterval(status,5000);
+
+  // List view: every plane on screen, the same ones the map is drawing, sortable, updating live
+  var LSORT=LS.get("upwind-listsort")||"alt", lrows=$("ab-lrows"), lrowEls={}, lorder=[], lT=0;
+  document.querySelectorAll("#ab-lsort [data-sort]").forEach(function(b){ b.setAttribute("aria-pressed",b.dataset.sort===LSORT);
+    b.addEventListener("click",function(){ LSORT=b.dataset.sort; LS.set("upwind-listsort",LSORT); document.querySelectorAll("#ab-lsort [data-sort]").forEach(function(x){ x.setAttribute("aria-pressed",x===b); }); lorder=[]; listRender(true); }); });
+  var ALTC=["var(--s1)","var(--s2)","var(--s3)"];
+  var LFILT=LS.get("upwind-listfilter")||"all", PROPK={trainer:1,single:1,vintage:1,twin:1,turboprop:1,homebuilt:1};
+  var LFN={all:function(){ return true; },props:function(p){ return !!PROPK[p.kind]; },jets:function(p){ return p.kind==="bizjet"||!!BIGKIND[p.kind]; },heli:function(p){ return p.kind==="heli"; },low:function(p){ return (p.alt||0)<5000; }};
+  document.querySelectorAll("#ab-lfilt [data-lf]").forEach(function(b){ b.setAttribute("aria-pressed",b.dataset.lf===LFILT);
+    b.addEventListener("click",function(){ LFILT=b.dataset.lf; LS.set("upwind-listfilter",LFILT); document.querySelectorAll("#ab-lfilt [data-lf]").forEach(function(x){ x.setAttribute("aria-pressed",x===b); }); listRender(true); }); });
+  function inViewList(){
+    var out=[];
+    planes.forEach(function(p){
+      if(p.gone||p.lat==null) return;
+      if(isJet(p)&&!layers.jets) return;                    // match the map: airliners only when they're shown
+      if(!in3d()){ var q=proj([p.lon,p.lat]); if(!q) return; var x=q[0]*T.k+T.x, y=q[1]*T.k+T.y; if(x<0||y<0||x>W||y>H) return; }
+      out.push(p); });
+    return out; }
+  function fromPt(){ if(home) return {lat:home.lat,lon:home.lon,lbl:"from "+(home.icao||home.id)};
+    var c=proj.invert([(W/2-T.x)/T.k,(H/2-T.y)/T.k]); return {lat:c[1],lon:c[0],lbl:"from map center"}; }
+  function listRender(force){
+    var sh=$("ab-s-list"); if(sh.hidden) return;
+    var all=inViewList(), from=fromPt(), L=all.filter(LFN[LFILT]||LFN.all);
+    L.forEach(function(p){ p._ld=d3.geoDistance([from.lon,from.lat],[p.lon,p.lat])*3440.065; });
+    // keys are rounded so tiny changes don't reshuffle rows; ties keep the previous order
+    var prev={}; lorder.forEach(function(h,i){ prev[h]=i; });
+    var key={alt:function(p){ return -Math.round((p.alt||0)/500); },type:function(p){ return (p.name||p.t||"~").toLowerCase(); },dist:function(p){ return Math.round(p._ld); },spd:function(p){ return -Math.round((p.gs||0)/10); }}[LSORT];
+    L.sort(function(a,b){ var ka=key(a), kb=key(b); if(ka<kb) return -1; if(ka>kb) return 1; var pa=prev[a.src.h], pb=prev[b.src.h]; if(pa!=null&&pb!=null) return pa-pb; return pa!=null?-1:pb!=null?1:0; });
+    lorder=L.map(function(p){ return p.src.h; });
+    $("ab-lsub").textContent=(LFILT==="all"?L.length+(L.length===1?" plane":" planes")+" on screen":L.length+" of "+all.length+" on screen")+(layers.jets?"":" · airliners hidden");
+    $("ab-ldh").textContent="Dist.";
+    var seen={};
+    L.forEach(function(p,i){
+      var h=p.src.h, el=lrowEls[h]; seen[h]=1;
+      if(!el){ el=lrowEls[h]=document.createElement("button"); el.type="button"; el.className="ab-lrow"; el.setAttribute("role","listitem"); el.addEventListener("click",function(){ listPick(el._p); }); }
+      el._p=p;
+      var who=p.priv?"Private":(p.reg||p.cs||"Unknown"), sub=p.name||p.t||"Aircraft", ac=p.alt>=18000?2:p.alt>=5000?1:0;
+      var vr=p.src&&typeof p.src.vr==="number"&&Math.abs(p.src.vr)>=100?(p.src.vr>0?"↑ ":"↓ ")+Math.abs(p.src.vr).toLocaleString()+" fpm":"";
+      var html='<span class="who"><b><i style="background:'+ALTC[ac]+'"></i>'+esc2(who)+'</b><span>'+esc2(sub)+'</span></span>'+
+        '<span class="num">'+fmtAlt(p.alt||0)+(vr?'<small>'+vr+'</small>':'')+'</span><span class="num">'+Math.round(p.gs||0)+'<small>kt</small></span><span class="num">'+Math.round(p._ld)+'<small>nm</small></span>';
+      if(el._h!==html){ el.innerHTML=html; el._h=html; }
+      el.classList.toggle("priv",!!p.priv);
+      el.setAttribute("aria-label",who+", "+sub+", "+fmtAlt(p.alt||0)+", "+Math.round(p.gs||0)+" knots, "+Math.round(p._ld)+" nautical miles "+from.lbl);
+      if(lrows.children[i]!==el) lrows.insertBefore(el,lrows.children[i]||null);
+    });
+    Object.keys(lrowEls).forEach(function(h){ if(!seen[h]){ lrowEls[h].remove(); delete lrowEls[h]; } });
+    var em=lrows.querySelector(".ab-lempty"); if(!L.length&&!em){ em=document.createElement("p"); em.className="ab-lempty"; em.textContent=LFILT!=="all"&&all.length?"None of the planes on screen match. Try All.":"No planes on screen right now. Zoom out or move the map to see more."; lrows.appendChild(em); } else if(L.length&&em) em.remove();
+    $("ab-ldh").title="Distance "+from.lbl;
+  }
+  // Picking a row: on phones the list steps aside for the plane card; on computers the map slides the plane into the
+  // clear area left of the list, so its card isn't hidden behind it
+  function listPick(p){ if(!p) return; if(in3d()){ V3.pick(p); return; }
+    if(innerWidth<=760) closeSheets();
+    openPlane(p);
+    if(innerWidth>760&&typeof zoom!=="undefined"){ var k=Math.max(T.k,6), q=proj([p.lon,p.lat]), lr=$("ab-s-list").getBoundingClientRect(), px=Math.max(120,(lr.left-20)/2+40), py=H*0.42;
+      d3.select(cTop).transition().duration(650).ease(d3.easeCubicInOut).call(zoom.transform,d3.zoomIdentity.translate(px-q[0]*k,py-q[1]*k).scale(k)); }
+  }
+  setInterval(function(){ if(!$("ab-s-list").hidden) listRender(false); },2000);
+
+  // Light mode: bone and ink instead of ink and bone, for the page and the map (2D and 3D). First visit follows the device.
+  function setMode(m,save){ m=m==="light"?"light":"dark"; UPMODE=m; document.body.classList.toggle("ab-light",m==="light");
+    var mc=document.querySelector('meta[name="theme-color"]'); if(mc) mc.setAttribute("content",m==="light"?"#ece7de":"#0d0d0c");
+    var mg=$("ab-mtgrp"); if(mg) mg.hidden=m==="light";
+    if(save) LS.set("upwind-mode",m); mapDirty=true; }
+  var savedMode=LS.get("upwind-mode");
+  setMode(savedMode||"dark",false);   // Dark unless Light was chosen
+  // Light is a base map choice: the bone map with the light page. Choosing Dark, Satellite or an FAA chart returns to dark.
+  document.addEventListener("click",function(e){
+    if(e.target.closest("[data-baselight]")){ if(typeof used==="function") used("light"); setMode("light",true); if(chart||satBase){ var bd=realBtn("base-dark"); if(bd) bd.click(); } setTimeout(sync,60); return; }
+    var r=e.target.closest('#ab-s-layers [data-real="base-dark"],#ab-s-layers [data-real="sat-btn"],#ab-s-layers [data-real="chart-btn"],[data-chart]'); if(r&&UPMODE==="light") setMode("dark",true);
+  },true);
+
+  // Sliding highlights
+  function mkInd(box,cls){ var i=document.createElement("span"); i.className="ab-ind "+cls; box.insertBefore(i,box.firstChild); return i; }
+  function moveInd(ind,btn){ if(!btn||btn.offsetParent===null){ ind.classList.remove("show"); return; }
+    ind.style.transform="translate("+btn.offsetLeft+"px,"+btn.offsetTop+"px)"; ind.style.width=btn.offsetWidth+"px"; ind.style.height=btn.offsetHeight+"px";
+    if(!ind.classList.contains("show")){ var t=ind.style.transition; ind.style.transition="none"; void ind.offsetWidth; ind.style.transition=t; ind.classList.add("show"); } }
+  dock.querySelectorAll(".ab-b").forEach(function(b){ var l=b.querySelector(".lbl"); if(l&&!b.classList.contains("ab-home")) b.setAttribute("data-tip",l.textContent.trim()); });
+  var dHov=mkInd(dock,"hov"), dAct=mkInd(dock,"act"), hovBtn=null, tracking=0, oT=0, cT=0;
+  // Hover intent: open after a short pause, close after a longer one, so passing the mouse over it doesn't make it jump
+  function dockOpen(){ return; }   // the toolbar no longer widens; names show as tags above each icon
+  function dockOpenOld(on,delay){ clearTimeout(oT); clearTimeout(cT); var f=function(){ if(dock.classList.contains("open")!==on){ settling=performance.now()+480; dock.classList.toggle("open",on); track(560); place(); setTimeout(place,470); } }; if(delay) (on?(oT=setTimeout(f,delay)):(cT=setTimeout(f,delay))); else f(); }
+  dock.addEventListener("pointerenter",function(e){ if(e.pointerType==="mouse"||e.pointerType==="pen") dockOpen(true,260); });
+  dock.addEventListener("pointerleave",function(e){ if(e.pointerType==="mouse"||e.pointerType==="pen") dockOpen(false,650); });
+  dock.addEventListener("focusin",function(e){ if(e.target.matches(":focus-visible")) dockOpen(true,0); });
+  dock.addEventListener("focusout",function(){ if(!dock.contains(document.activeElement)) dockOpen(false,300); });
+  // while the toolbar opens or closes, the buttons slide; the hover highlight waits so it doesn't chase them
+  var settling=0;
+  function dockInd(){ var on=dock.querySelector(".ab-b.on"); moveInd(dAct,on); if(hovBtn&&hovBtn!==on&&performance.now()>settling) moveInd(dHov,hovBtn); else dHov.classList.remove("show"); }
+  function track(ms){ var end=performance.now()+(ms||520); if(tracking) { tracking=end; return; } tracking=end; (function f(){ dockInd(); if(performance.now()<tracking) requestAnimationFrame(f); else tracking=0; })(); }
+  dock.addEventListener("pointerover",function(e){ var b=e.target.closest(".ab-b"); if(b&&e.pointerType!=="touch"){ hovBtn=b; track(); } });
+  dock.addEventListener("pointerleave",function(){ hovBtn=null; track(); });
+  dock.addEventListener("focusin",function(e){ var b=e.target.closest(".ab-b"); if(b){ hovBtn=b; track(); } });
+  dock.addEventListener("focusout",function(){ hovBtn=null; track(); });
+  new MutationObserver(function(){ track(); }).observe(dock,{subtree:true,attributes:true,attributeFilter:["class"]});
+  addEventListener("resize",function(){ track(50); });
+  // The page's own panel (Explore pages, What's Overhead) gets the same toolbar highlight as the sheets
+  function panelHL(){ var p=$("panel"), m=$("mcard"), on=!!p&&p.classList.contains("on"), mon=!!m&&m.classList.contains("on"), sheet=document.body.classList.contains("ab-sheet-open");
+    $("ab-look").classList.toggle("on",mon&&!on&&pressed("look-btn")&&!sheet); if(!sheet) document.querySelector('#ab-dock [data-ab="explore"]').classList.toggle("on",on); }
+  ["panel","mcard"].forEach(function(id){ if($(id)) new MutationObserver(panelHL).observe($(id),{attributes:true,attributeFilter:["class"]}); });
+  new MutationObserver(panelHL).observe(document.body,{attributes:true,attributeFilter:["class"]});
+  var segs=[].slice.call(document.querySelectorAll(".ab-seg")).map(function(s){ return {box:s,ind:mkInd(s,"act")}; });
+  function segInd(){ segs.forEach(function(s){ moveInd(s.ind,s.box.querySelector('button[aria-pressed="true"]')); }); }
+  document.querySelectorAll(".ab-seg").forEach(function(s){ new MutationObserver(segInd).observe(s,{subtree:true,attributes:true,attributeFilter:["aria-pressed"]}); });
+  new MutationObserver(function(){ requestAnimationFrame(segInd); }).observe($("ab-s-layers"),{attributes:true,attributeFilter:["hidden"]});
+
+  sync();
+})();
+  // Windows stop below the headline: --ui-top follows the headline's real height (it changes when expanded, collapsed or hidden)
+  (function(){ var hudEl=document.querySelector(".hud"); if(!hudEl) return;
+    function setTop(){ var r=hudEl.getBoundingClientRect(), cs=getComputedStyle(hudEl), hid=cs.display==="none"||cs.visibility==="hidden"||+cs.opacity<0.05||r.height<2;
+      var top=hid?60:Math.max(60,Math.round(r.bottom+10)), tb=document.querySelector(".tour2.on");
+      // during the tour on a phone the caption sits at the top, so windows stop below it
+      if(tb&&document.body.classList.contains("touring")&&innerWidth<=760){ var q=tb.getBoundingClientRect(); if(q.height>2) top=Math.max(top,Math.round(q.bottom+10)); }
+      document.documentElement.style.setProperty("--ui-top",top+"px"); }
+    setTop(); var rq=0; if(window.ResizeObserver) new ResizeObserver(function(){ if(!rq) rq=requestAnimationFrame(function(){ rq=0; setTop(); }); }).observe(hudEl); addEventListener("resize",setTop);
+    new MutationObserver(setTop).observe(document.body,{attributes:true,attributeFilter:["class"]});
+    var tw=setInterval(function(){ var tb=document.querySelector(".tour2"); if(!tb) return; clearInterval(tw); if(window.ResizeObserver) new ResizeObserver(function(){ requestAnimationFrame(setTop); }).observe(tb); new MutationObserver(function(){ requestAnimationFrame(setTop); }).observe(tb,{attributes:true,attributeFilter:["class"]}); },500); })();
+  // The tour asks the new layout to close its windows and the Key, and clears the toolbar highlight it puts on
+  document.addEventListener("ab-close",function(){ document.querySelectorAll("#ab-dock .ab-tlit").forEach(function(x){ x.classList.remove("ab-tlit"); });
+    document.querySelectorAll(".ab-sheet").forEach(function(s){ if(!s.hidden){ var c=s.querySelector(".ab-close"); if(c) c.click(); } });
+    var kp=document.getElementById("ab-key"); if(kp&&!kp.hidden){ var kb=document.getElementById("ab-keyb"); if(kb) kb.click(); } });
+  // Opening a plane's card or an airport's window closes Search, List and the other windows, so the card is never under one
+  ["card","aptW"].forEach(function(id){ var el=document.getElementById(id); if(!el) return; var was=el.classList.contains("on");
+    new MutationObserver(function(){ var now=el.classList.contains("on"); if(now&&!was) document.dispatchEvent(new Event("ab-close")); was=now; }).observe(el,{attributes:true,attributeFilter:["class"]}); });
+
 })();
 </script>
 </body>

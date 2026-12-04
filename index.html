@@ -5689,7 +5689,9 @@ var XFER = (function () {
 })();
 
 var aboutL=document.getElementById("aboutL"), aboutOpen=false;
-function openAbout(){ if(aboutOpen||XFER.busy) return; closeOthers(""); if(follow) stopFollow();
+// About lives on its own page now (about.html); the old in-map copy below is no longer opened
+function openAbout(){ if(XFER.busy) return; closeOthers(""); if(follow) stopFollow(); XFER.out("up","about.html"); }
+function openAboutOld(){ if(aboutOpen||XFER.busy) return; closeOthers(""); if(follow) stopFollow();
   XFER.swap("up",function(){ aboutOpen=true; blurCopy(); aboutL.classList.add("on"); aboutL.scrollTop=0; aboutL.setAttribute("aria-hidden","false"); document.body.classList.add("about-open");
     aboutL.querySelectorAll(".reveal").forEach(function(x){ x.classList.remove("in"); }); aboutReveal();
     try{ history.replaceState(null,"","./?about"); }catch(e){} }); }
@@ -5710,6 +5712,7 @@ addEventListener("pageshow",function(e){ if(e.persisted){ XFER.busy=false; docum
 var xferIn=XFER.arriving();
 var wantAbout=/about(\.html)?$/.test(location.pathname)||/[?&]about\b/.test(location.search);
 if(xferIn){ splash.classList.add("gone"); XFER.into(); }
+else if(wantAbout&&!/about(\.html)?$/.test(location.pathname)){ location.replace("about.html"); }
 else if(wantAbout){ splash.classList.add("gone"); document.documentElement.classList.remove("xfer"); aboutOpen=true; setTimeout(blurCopy,50); aboutL.classList.add("on"); aboutL.setAttribute("aria-hidden","false"); document.body.classList.add("about-open"); aboutReveal(); }
 else if(document.visibilityState==="visible") playSplash();
 else document.addEventListener("visibilitychange",function once(){ if(document.visibilityState==="visible"){ document.removeEventListener("visibilitychange",once); playSplash(); } });

@@ -5658,62 +5658,29 @@ wmEl.addEventListener("click",function(e){ e.preventDefault(); e.stopPropagation
 document.addEventListener("click",function(e){ if(!e.target.closest("#about")){ aboutEl.classList.remove("on"); wmEl.setAttribute("aria-expanded",false); } });
 aboutEl.addEventListener("click",function(e){ if(e.target.closest("button,a")) aboutEl.classList.remove("on"); },true);
 
-/* Page-to-page transition between the map and the About page.
-   Leaving: the screen darkens and the plane flies straight up (to About) or down (back to the map),
-   drawing the three stripes behind it. Arriving: the stripes split the screen open sideways,
-   the same way the landing animation splits it open top and bottom. */
+/* Page-to-page transition between the map and the About page: a quick fade through dark.
+   (The stripes and plane are kept for the map's first load only.) */
 var XFER = (function () {
-  var COLS = ["#e8692c", "#f2a33a", "#f4e2c6"], BAND = 3, INK = "#0d0d0c";
-  var PLANE = "M0,-13 C1.6,-13 2.3,-9 2.3,-5 L13,2 L13,5 L2.3,2 L1.6,9 L5.5,12 L5.5,14 L0,12.5 L-5.5,14 L-5.5,12 L-1.6,9 L-2.3,2 L-13,5 L-13,2 L-2.3,-5 C-2.3,-9 -1.6,-13 0,-13 Z";
+  var INK = "#0d0d0c";
   var still = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
-  var NS = "http://www.w3.org/2000/svg";
-  function el(tag, attrs) { var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); return e; }
-  function layer() {
-    var d = document.createElement("div");
-    d.style.cssText = "position:fixed;inset:0;z-index:300;pointer-events:none;background:" + INK;
-    var s = el("svg", { width: "100%", height: "100%" }); s.style.cssText = "position:absolute;inset:0;overflow:visible";
-    d.appendChild(s); return { d: d, s: s };
-  }
-  function stripes(svg, x, y0, y1) {
-    return COLS.map(function (c, k) {
-      var X = x + (k - 1) * BAND;
-      var ln = el("line", { x1: X, x2: X, y1: y0, y2: y1, stroke: c, "stroke-width": BAND + 0.6 }); svg.appendChild(ln); return ln;
-    });
-  }
-  // dir "up": plane climbs from the bottom; "down": it descends from the top
+  function veil(on) { var d = document.createElement("div"); d.style.cssText = "position:fixed;inset:0;z-index:300;background:" + INK + ";opacity:" + (on ? 1 : 0) + ";pointer-events:" + (on ? "none" : "auto"); document.body.appendChild(d); return d; }
+  // Leaving: fade to dark, then go (or, on the same page, swap what's underneath and fade back in)
   function out(dir, href) {
     if (XFER.busy) return; XFER.busy = true;
-    var W = innerWidth, H = innerHeight, cx = Math.round(W / 2) + 0.5;
-    var L = layer(); L.d.style.opacity = "0"; L.d.style.transition = "opacity .28s ease"; L.d.style.pointerEvents = "auto";
-    document.body.appendChild(L.d); void L.d.offsetWidth; L.d.style.opacity = "1";
+    var d = veil(false); void d.offsetWidth; d.style.transition = "opacity .35s ease"; d.style.opacity = "1";
     var go = typeof href === "function"
-      ? function () { href(); into(function () { XFER.busy = false; }, L.d); }   // same page: swap what's underneath, then split open
+      ? function () { href(); into(function () { XFER.busy = false; }, d); }
       : function () { try { sessionStorage.setItem("upwind-xfer", dir); } catch (e) {} location.href = href; };
-    if (still) { setTimeout(go, 300); return; }
-    var start = dir === "up" ? H + 40 : -40, end = dir === "up" ? -40 : H + 40;
-    var lines = stripes(L.s, cx, start, start);
-    var pl = el("path", { d: PLANE, fill: "#f4e2c6" }); L.s.appendChild(pl);
-    var dur = 950, t0 = performance.now() + 220;
-    (function step(now) {
-      var t = Math.max(0, Math.min(1, (now - t0) / dur)), p = 0.5 - 0.5 * Math.cos(Math.PI * t), y = start + (end - start) * p;
-      lines.forEach(function (ln) { ln.setAttribute("y2", y.toFixed(1)); });
-      pl.setAttribute("transform", "translate(" + cx + "," + y.toFixed(1) + ") rotate(" + (dir === "up" ? 0 : 180) + ") scale(1.15)");
-      if (t < 1) requestAnimationFrame(step); else setTimeout(go, 140);
-    })(performance.now());
+    setTimeout(go, still ? 60 : 360);
   }
-  // Arriving: full-height stripes down the middle, then the two halves slide apart
+  // Arriving: the page starts covered in dark and fades in
   function into(cb, cover0) {
-    var W = innerWidth, H = innerHeight, cx = Math.round(W / 2) + 0.5;
-    var cover = document.getElementById("xfer-cover");
-    if (still) { if (cover) cover.remove(); if (cover0) cover0.remove(); document.documentElement.classList.remove("xfer"); if (cb) cb(); return; }
-    var halves = [["inset(0 " + (W - cx) + "px 0 0)", -(cx + BAND * 3)], ["inset(0 0 0 " + cx + "px)", W - cx + BAND * 3]].map(function (c) {
-      var L = layer(); L.d.style.clipPath = c[0]; L.d.style.transition = "transform .95s cubic-bezier(.7,0,.25,1)"; L.d.style.willChange = "transform";
-      stripes(L.s, cx, -10, H + 10); document.body.appendChild(L.d); L.d.dataset.to = c[1]; return L.d;
-    });
-    if (cover) cover.remove(); if (cover0) cover0.remove(); document.documentElement.classList.remove("xfer");
+    var d = cover0 || veil(true), c = document.getElementById("xfer-cover"); if (c) c.remove();
+    document.documentElement.classList.remove("xfer"); d.style.pointerEvents = "none";
+    if (still) { d.remove(); if (cb) cb(); return; }
     requestAnimationFrame(function () { requestAnimationFrame(function () {
-      halves.forEach(function (h) { h.style.transform = "translateX(" + h.dataset.to + "px)"; });
-      setTimeout(function () { halves.forEach(function (h) { h.remove(); }); if (cb) cb(); }, 1000);
+      d.style.transition = "opacity .55s ease"; d.style.opacity = "0";
+      setTimeout(function () { d.remove(); if (cb) cb(); }, 580);
     }); });
   }
   function arriving() { try { var d = sessionStorage.getItem("upwind-xfer"); if (d) { sessionStorage.removeItem("upwind-xfer"); return d; } } catch (e) {} return null; }
@@ -5736,8 +5703,10 @@ document.getElementById("about-page").addEventListener("click",function(e){ e.pr
 document.getElementById("about-link").addEventListener("click",function(e){ if(e.metaKey||e.ctrlKey) return; e.preventDefault(); openAbout(); });
 aboutL.addEventListener("click",function(e){ var c=e.target.closest("[data-aclose]"); if(c){ e.preventDefault(); closeAbout(); } });
 addEventListener("keydown",function(e){ if(e.key==="Escape"&&aboutOpen) closeAbout(); });
+// the toolbar's About link goes to the About page with a fade through dark
+var abAbout=document.querySelector('#ab-fine a[href="about.html"]'); if(abAbout) abAbout.addEventListener("click",function(e){ if(e.metaKey||e.ctrlKey||e.shiftKey) return; e.preventDefault(); XFER.out("up","about.html"); });
 addEventListener("pageshow",function(e){ if(e.persisted){ XFER.busy=false; document.querySelectorAll("body > div[style*='z-index:300']").forEach(function(n){ n.remove(); }); } });
-// Coming back from About: skip the landing animation and open with the stripes splitting sideways
+// Coming back from About: skip the landing animation and fade in
 var xferIn=XFER.arriving();
 var wantAbout=/about(\.html)?$/.test(location.pathname)||/[?&]about\b/.test(location.search);
 if(xferIn){ splash.classList.add("gone"); XFER.into(); }

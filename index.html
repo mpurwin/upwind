@@ -1578,6 +1578,85 @@ body.ab-light .tour2 .tkey.tools span.on{color:#8f4f0e!important}
 <style>.ab-pp{width:320px}@media (max-width:760px){.ab-pp{width:auto}}.ab-pp .ab-h{display:flex;align-items:center;justify-content:space-between}.pp-soon{display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(232,105,44,.16);color:#f08a55;font-weight:700;font-size:.74rem;letter-spacing:.01em}.pp-x{background:none;border:0;color:var(--muted,#9a948a);font-size:1.35rem;line-height:1;cursor:pointer;padding:4px 6px}.pp-wm{font-family:'Calogen Exp';font-style:italic;font-weight:700;font-size:1.72rem;line-height:1;letter-spacing:-.005em;margin-top:16px;color:var(--bone)}.pp-tag{margin-top:6px;font-size:.92rem;color:var(--muted)}.pp-wm em{font-style:inherit;color:#e8692c}.pp-stage{position:relative;height:214px;margin:14px -6px 14px;perspective:900px}.pp-it{position:absolute;left:50%;top:50%;width:124px;margin:-90px 0 0 -62px;transform:translate(var(--x),var(--y)) rotate(var(--r));transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s;cursor:pointer;will-change:transform}.pp-it img{display:block;width:100%;height:auto;pointer-events:none;user-select:none}.pp-cover{overflow:visible}.pp-cover{border-radius:3px 9px 9px 3px;overflow:hidden;box-shadow:0 16px 30px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3)}.pp-card{border-radius:10px;overflow:hidden;z-index:2;box-shadow:0 16px 30px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.25)}.pp-it.up{z-index:3;transition:transform .12s linear,box-shadow .3s;box-shadow:0 26px 44px rgba(0,0,0,.5),0 4px 10px rgba(0,0,0,.3)}.pp-holo{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;mix-blend-mode:multiply;background:linear-gradient(115deg,transparent 18%,rgba(255,154,213,.55) 34%,rgba(255,226,122,.55) 43%,rgba(143,240,200,.55) 52%,rgba(124,200,255,.55) 61%,rgba(195,160,255,.45) 69%,transparent 82%);background-size:260% 260%;background-position:var(--hx,50%) var(--hy,50%)}.pp-card.up .pp-holo{opacity:.85}.pp-form{display:flex;gap:8px;margin-top:14px}.pp-form input{flex:1;min-width:0;padding:11px 14px;border-radius:999px;border:1px solid var(--frost-edge,rgba(236,231,222,.18));background:rgba(255,255,255,.06);color:var(--bone);font:500 .9rem var(--sans);outline:none}.pp-form input:focus{border-color:#e8692c}.pp-form input::placeholder{color:var(--muted)}.pp-form .pp-go{margin:0;flex:none;border:0;cursor:pointer;font:700 .9rem var(--sans);padding:11px 16px}.pp-done{margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(232,105,44,.14);color:var(--bone);font-weight:600;text-align:center}.pp-err{margin-top:8px;text-align:center;font-size:.8rem;color:#f08a55}body.ab-light .pp-form input{background:rgba(13,13,12,.05)}@media (prefers-reduced-motion:reduce){.pp-it{transition:none}}.pp-go{display:block;border-radius:999px;background:var(--bone);color:#0d0d0c;text-align:center;font-weight:700;text-decoration:none}.pp-go:hover{filter:brightness(1.06)}.pp-note{margin-top:8px;text-align:center;font-size:.78rem;color:var(--muted,#9a948a)}body.ab-light .pp-go{background:#0d0d0c;color:#f4f1eb}body.ab-light .pp-soon{color:#b8461b}body.ab-light .pp-wm{color:#0d0d0c}</style>
 <style>body{--soft:color-mix(in srgb,var(--bone) 84%,transparent)}.ab-h h3,.mcard h3,.credits h3,#credits h3{font:700 1.15rem var(--sans)!important;letter-spacing:-.02em!important;line-height:1.2!important}.ab-k,.ab-kt,.ab-lhead,.panel .sub3,.mcard .k{font-family:var(--sans)!important;font-size:.72rem!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted)!important}.mcard p,.panel .intro2,#ab-key span:not(.ab-kt),.credits li,#credits li{color:var(--soft)!important}.mcard .fine2,.ab-hint,.cnote{color:var(--muted)!important}.panel .up,.panel .dn,.panel em.up,.panel em.dn{color:var(--muted)!important}.panel .pbody h2{display:none!important}.panel .pbody .when{margin-top:0!important}.ab-more>summary{display:none!important}#ab-s-home label[for=home-in]{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ab-grp:has(button[data-real=snd])>.ab-k{display:none!important}.tour2{display:none!important}#ab-look.lit,body.ab-light #ab-look.lit{color:inherit!important}#ab-look.lit svg{filter:none!important}#ab-look.on{color:var(--ink)!important}</style>
 <style>@media (max-width:440px){#ab-dock{gap:2px}#ab-dock .ab-b{padding:0 8px}#ab-dock .ab-home{padding:0 10px}#ab-dock .ab-home .lbl{display:none}}@media (max-width:350px){#ab-dock .ab-b{padding:0 6px}#ab-dock .ab-home{padding:0 8px}}</style>
+<style>
+/* ---- Dec 7 updates (also in the iPhone app) ---- */
+/* Notices: a dark card; a tip gets a small amber "Tip" label, other notices an amber dot. Tap to dismiss.
+   On phones they sit at the very top, above every window, so nothing hides them. */
+#toast{display:flex!important;align-items:flex-start;gap:11px;padding:12px 16px!important;border-radius:18px!important;text-align:left!important;
+  font:500 .92rem/1.38 var(--sans)!important;color:var(--bone)!important;background:rgba(24,24,22,.94)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(1.4)!important;backdrop-filter:blur(24px) saturate(1.4)!important;
+  border:1px solid rgba(236,231,222,.14)!important;box-shadow:0 16px 44px rgba(0,0,0,.5)!important;opacity:0!important}
+#toast.on{opacity:1!important;pointer-events:auto!important;cursor:pointer}
+#toast .tk{flex:none;margin-top:1px;padding:4px 8px;border-radius:999px;background:rgba(242,163,58,.16);color:var(--s2);font:600 .72rem/1 var(--sans);letter-spacing:.01em}
+#toast .td{flex:none;width:7px;height:7px;margin-top:7px;border-radius:50%;background:var(--s2)}
+#toast .tm{flex:1;min-width:0}
+body.ab-light #toast{background:rgba(250,248,243,.95)!important;color:var(--ink)!important;border-color:rgba(13,13,12,.12)!important;box-shadow:0 16px 44px rgba(13,13,12,.18)!important}
+body.ab-light #toast .tk{background:rgba(143,79,14,.12);color:#8f4f0e}
+body.ab-light #toast .td{background:#c77a1c}
+@media (max-width:760px){
+  #toast{top:calc(env(safe-area-inset-top,0px) + 8px)!important;bottom:auto!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;
+    z-index:450!important;transform:translateY(-14px) scale(.98)!important;transition:opacity .22s ease,transform .45s cubic-bezier(.32,.72,0,1)!important}
+  #toast.on{transform:none!important}
+}
+/* Worth Knowing reads clearly over bright clouds and snow: brighter label and text, a firmer shadow;
+   on phones, a soft shade along the bottom of the map behind it */
+.ticker .lbl{color:rgba(236,231,222,.86)!important;font-weight:600!important}
+.ticker button{color:#f7f3ec!important;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.8),0 0 30px rgba(0,0,0,.55)!important}
+.ticker u{text-decoration-color:rgba(242,163,58,.6)!important}
+body.ab-light .ticker .lbl{color:rgba(13,13,12,.7)!important}
+body.ab-light .ticker button{color:var(--ink)!important;text-shadow:none!important}
+@media (max-width:760px){
+  #ab-bottom::before{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(env(safe-area-inset-bottom,0px) + 250px);z-index:-1;pointer-events:none;
+    background:linear-gradient(0deg,rgba(10,10,9,.62) 0,rgba(10,10,9,.42) 45%,rgba(10,10,9,0) 100%);transition:opacity .3s}
+  body.ab-light #ab-bottom::before{background:linear-gradient(0deg,rgba(246,243,237,.7) 0,rgba(246,243,237,.45) 45%,rgba(246,243,237,0) 100%)}
+}
+/* What's Overhead: its toolbar button turns amber while you're in it */
+body.mode-look #ab-dock #ab-look{color:var(--s2)!important}
+body.mode-look #ab-dock #ab-look svg{filter:drop-shadow(0 0 6px rgba(242,163,58,.5))!important}
+body.mode-look #ab-dock .ab-ind.act{background:rgba(242,163,58,.16)!important}
+body.mode-look.ab-light #ab-dock #ab-look{color:#a35a10!important}
+body.mode-look.ab-light #ab-dock .ab-ind.act{background:rgba(163,90,16,.14)!important}
+/* What's Overhead card: the answer first (what's over you, or the next plane and its minutes), then the rest, then the
+   sky view with its buttons. Everything scrolls in an inner box: on iPhone a blurred box doesn't scroll by touch itself. */
+.mcard:has(.ov-sc){overflow:hidden!important;padding:0!important;display:flex!important;flex-direction:column}
+.mcard .ov-sc{flex:1 1 auto;min-height:0;max-height:min(520px,calc(100svh - var(--ui-bottom,110px) - 96px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 20px 18px}
+.mcard .ov-head{display:flex;flex-direction:column;gap:3px;margin-bottom:14px}
+.mcard .ov-head h3{margin:0}
+.mcard .ov-from{font-size:.8rem;line-height:1.35;color:var(--muted)}
+.mcard .ov-card{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:16px;cursor:pointer;background:rgba(242,163,58,.1);border:1px solid rgba(242,163,58,.3);transition:transform .15s}
+.mcard .ov-card:active{transform:scale(.985)}
+.mcard .ov-min{display:flex;flex-direction:column;align-items:center;min-width:50px}
+.mcard .ov-min b{font:700 2.2rem/1 var(--sans);letter-spacing:-.04em;color:var(--s2);font-variant-numeric:tabular-nums}
+.mcard .ov-min span{margin-top:3px;font-size:.74rem;font-weight:600;color:var(--s2)}
+.mcard .ov-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mcard .ov-tag{font-size:.74rem;font-weight:600;color:var(--s2)}
+.mcard .ov-txt b{font:600 1.06rem/1.25 var(--sans);color:var(--bone)}
+.mcard .ov-txt span:not(.ov-tag){font-size:.84rem;line-height:1.35;color:var(--soft,var(--muted))}
+.mcard .ov-now{background:rgba(232,105,44,.17);border-color:rgba(232,105,44,.5)}
+.mcard .ov-now .ov-tag{color:#ff9a62}
+.mcard .ov-dot{flex:none;width:14px;height:14px;margin:0 4px 0 2px;border-radius:50%;background:var(--s1);box-shadow:0 0 0 0 rgba(232,105,44,.6);animation:ovpulse 1.8s ease-out infinite}
+@keyframes ovpulse{0%{box-shadow:0 0 0 0 rgba(232,105,44,.55)}100%{box-shadow:0 0 0 14px rgba(232,105,44,0)}}
+@media (prefers-reduced-motion:reduce){.mcard .ov-dot{animation:none}}
+.mcard .ov-quiet{cursor:default;background:rgba(236,231,222,.05);border-color:rgba(236,231,222,.12)}
+.mcard .ov-quiet .ov-tag{color:var(--muted)}
+.mcard .ov-quiet .ov-txt b{font-size:.98rem}
+.mcard .ov-sub{margin:16px 0 0;font-size:.74rem;font-weight:600;color:var(--muted)}
+.mcard .ov-list ul{margin-top:4px}
+.mcard .ov-list li:first-child{border-top:0}
+.mcard .sky-slot{margin-top:16px;padding-top:16px;border-top:1px solid rgba(236,231,222,.1)}
+.mcard .sky{margin-top:0;gap:12px}
+.mcard .sky-cap{gap:12px;font-size:.78rem}
+.mcard .sky-cap .chip{height:36px;padding:0 15px;font-size:.84rem}
+.mcard .ov-foot .acts{margin-top:14px}
+.mcard .ov-foot .fine2{margin-top:14px;line-height:1.45}
+body.ab-light .mcard .ov-card{background:rgba(163,90,16,.08);border-color:rgba(163,90,16,.28)}
+body.ab-light .mcard :is(.ov-min b,.ov-min span,.ov-tag){color:#8f4f0e}
+body.ab-light .mcard .ov-txt b{color:var(--ink)}
+body.ab-light .mcard .ov-quiet{background:rgba(13,13,12,.04);border-color:rgba(13,13,12,.1)}
+body.ab-light .mcard .sky-slot{border-top-color:rgba(13,13,12,.1)}
+/* no Beta tags */
+.btag{display:none!important}
+</style>
 </head>
 <body>
 <canvas id="c-map" aria-hidden="true"></canvas>
@@ -1775,7 +1854,7 @@ body.ab-light .tour2 .tkey.tools span.on{color:#8f4f0e!important}
 </div>
 <div id="aptW" role="dialog" aria-label="Airport" aria-hidden="true"><div class="aw-top"><span class="aw-st"></span><button class="aw-x" id="aw-x" aria-label="Close">×</button></div><div class="aw-in" id="aw-in"></div></div>
 <div class="card" id="card" role="dialog" aria-label="Details"><button class="x" id="card-x" aria-label="Close">×</button><div id="card-body"></div></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" onclick="this.classList.remove('on')"></div>
 <div class="credits" id="credits" role="dialog" aria-label="Data and credits">
   <button class="x" id="credits-x" aria-label="Close">×</button>
   <h3>Data &amp; Credits</h3>
@@ -2033,7 +2112,7 @@ function size(){
   var hmin=document.body.classList.contains("hud-min");
   var padT=mobile?(hmin?H*0.16:H*0.40):40, padB=mobile?150:70, padL=mobile?14:Math.max(40,W*(hmin?0.12:0.30)), padR=mobile?14:40;
   proj.fitExtent([[padL,padT],[W-padR,H-padB]], mi);
-  if(mobile) proj.fitExtent([[padL,padT],[W-padR,H-padB]], mi);
+  if(mobile) proj.fitExtent([[padL,padT],[W-padR,H-padB]], mi); PV++;
   buildWindField(); buildClouds(); buildPrecip();
   mapDirty=true; clearWind();
 }
@@ -2105,7 +2184,7 @@ var ICE_FULL=["Lake Saint Clair","Lake Winnebago","Petenwell Lake","Long Lake","
 
 /* ---------------- FAA sectional chart ---------------- */
 var chart=false, TILE="https://tiles.arcgis.com/tiles/ssFJjBXIUyZDrSYZ/arcgis/rest/services/VFR_Sectional/MapServer/tile/", tiles={}, tileOK=0, tileBad=0, toastT;
-function toast(msg,ms){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove("on");},ms||4200); }
+function toast(msg,ms){ var t=document.getElementById("toast"), tp=/^Tip:\s*/.test(msg); msg=msg.replace(/^Tip:\s*/,""); msg=msg.charAt(0).toUpperCase()+msg.slice(1); t.innerHTML=(tp?'<b class="tk">Tip</b>':'<i class="td"></i>')+'<span class="tm"></span>'; t.querySelector(".tm").textContent=msg; t.classList.add("on"); clearTimeout(toastT); toastT=setTimeout(function(){t.classList.remove("on");},ms||4200); }
 /* Smooth tiles: each new map tile fades in over a moment instead of popping, and while one loads its square is filled
    from the level above or below (stretched, or four smaller tiles), so zooming either way never leaves holes. */
 var CHMAX=12, IFRM=null;
@@ -2862,14 +2941,14 @@ function movePlanes(dt){
   var s=dt*SPEED/3600;
   planes.forEach(function(p){
     if(p.orb){ var o=p.orb; o.a+=o.dir*(p.gs/o.r)*s; p.lat=o.sp.lat+Math.cos(o.a)*o.r/60; p.lon=o.sp.lon+Math.sin(o.a)*o.r/(60*Math.cos(o.sp.lat*Math.PI/180)); p.trk=(o.a*180/Math.PI+(o.dir>0?90:-90)+360)%360;
-      p.tt=(p.tt||0)+dt; if(p.tt>0.12){ p.tt=0; p.trail.push([p.lon,p.lat]); if(p.trail.length>40) p.trail.shift(); } p.ht=(p.ht||0)+dt; if(!p.hist) p.hist=[]; if(p.ht>4){ p.ht=0; p.hist.push([p.lon,p.lat]); if(p.hist.length>300) p.hist.shift(); } p.mi=true; return; }
+      p.tt=(p.tt||0)+dt; if(p.tt>0.12){ p.tt=0; p.trail.push(trailPt(p.lon,p.lat)); if(p.trail.length>40) p.trail.shift(); } p.ht=(p.ht||0)+dt; if(!p.hist) p.hist=[]; if(p.ht>4){ p.ht=0; p.hist.push([p.lon,p.lat]); if(p.hist.length>300) p.hist.shift(); } p.mi=true; return; }
     if(p.gone){ p.fade-=dt*0.8; }
     if(!LIVE&&p.kind!=="airliner"&&p.kind!=="widebody"&&p.kind!=="regional"&&p.alt<9000){ p.wob+=dt; p.trk+=Math.sin(p.wob*0.25+p.i)*dt*1.8; }
     if(LIVE) smoothStep(p,dt);
     var d=p.gs*s, r=p.trk*Math.PI/180;
     p.lat+=d*Math.cos(r)/60; p.lon+=d*Math.sin(r)/(60*Math.cos(p.lat*Math.PI/180));
     p.tt=(p.tt||0)+dt;
-    if(p.tt>0.12){ p.tt=0; p.trail.push([p.lon,p.lat]); var max=isJet(p)?46:30; if(p.trail.length>max) p.trail.shift(); }
+    if(p.tt>0.12){ p.tt=0; p.trail.push(trailPt(p.lon,p.lat)); var max=isJet(p)?46:30; if(p.trail.length>max) p.trail.shift(); }
     // Longer history for the selected-plane trail: a point every 4 s, about 20 minutes
     p.ht=(p.ht||0)+dt; if(!p.hist) p.hist=[[p.lon,p.lat]]; if(p.ht>4){ p.ht=0; p.hist.push([p.lon,p.lat]); if(p.hist.length>300) p.hist.shift(); }
     if(p.fade<1&&!p.gone) p.fade=Math.min(1,p.fade+dt*0.6);
@@ -2924,6 +3003,8 @@ function heliGlyph(c,x,y,rot,s,t){
   c.save(); c.translate(x,y); c.beginPath(); c.arc(0,0,s*0.38,0,7); c.fill();
   c.rotate(t*18); c.lineWidth=Math.max(1,s*0.12); c.beginPath(); c.moveTo(-s,0); c.lineTo(s,0); c.moveTo(0,-s); c.lineTo(0,s); c.stroke(); c.restore();
 }
+var PV=0;   // goes up whenever the map is refit, so kept trail positions get worked out again
+function trailPt(lon,lat){ var q=proj([lon,lat]); return [lon,lat,q[0],q[1],PV]; }
 function scr(lon,lat){ var p=proj([lon,lat]); return [p[0]*T.k+T.x,p[1]*T.k+T.y]; }
 
 /* ---------------- Airports ---------------- */
@@ -3062,21 +3143,17 @@ function drawPlanes(set,t){
       }
     }
   } else selTrailA=0;
-  // Trails
+  // Trails: each one is drawn in a few fading steps, one stroke per step (one stroke per segment cost ~4,000 strokes a frame)
   set.forEach(function(p){
-    if(p.trail.length<2) return;
-    var jet=isJet(p), col=BC[band(p.alt)], dimf=p.mi?1:0.35;
-    g.lineCap="round";
-    // each point is placed once (it was placed twice), and segments too faint to see or off screen are skipped
-    var n=p.trail.length, base=(jet?0.13:0.5)*p.fade*dimf, a=scr(p.trail[0][0],p.trail[0][1]), sm=Math.min(1.6,sk);
-    for(var i=1;i<n;i++){
-      var b=scr(p.trail[i][0],p.trail[i][1]), f=i/n, al=base*f*f;
-      if(al>=0.006&&!((a[0]<-20&&b[0]<-20)||(a[1]<-20&&b[1]<-20)||(a[0]>W+20&&b[0]>W+20)||(a[1]>H+20&&b[1]>H+20))){
-        g.strokeStyle="rgba("+col+","+al.toFixed(3)+")";
-        g.lineWidth=(jet?1+ (1-f)*2.4 : 1.4*f)*sm;
-        g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke(); }
-      a=b;
-    }
+    var n=p.trail.length; if(n<2) return;
+    var jet=isJet(p), col=BC[band(p.alt)], dimf=p.mi?1:0.35, base=(jet?0.13:0.5)*p.fade*dimf, sm=Math.min(1.6,sk), K=jet?6:5, pts=new Array(n), x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+    for(var i=0;i<n;i++){ var tp=p.trail[i]; if(tp[4]!==PV){ var q=proj([tp[0],tp[1]]); tp[2]=q[0]; tp[3]=q[1]; tp[4]=PV; } var c=[tp[2]*T.k+T.x,tp[3]*T.k+T.y]; pts[i]=c; if(c[0]<x0)x0=c[0]; if(c[0]>x1)x1=c[0]; if(c[1]<y0)y0=c[1]; if(c[1]>y1)y1=c[1]; }
+    if(x1<-20||y1<-20||x0>W+20||y0>H+20) return;
+    g.lineCap="round"; g.lineJoin="round";
+    for(var k=0;k<K;k++){ var i0=1+Math.floor(k*(n-1)/K), i1=1+Math.floor((k+1)*(n-1)/K); if(i1<=i0) continue;
+      var f=((i0+i1-1)/2)/n, al=base*f*f; if(al<0.006) continue;
+      g.strokeStyle="rgba("+col+","+al.toFixed(3)+")"; g.lineWidth=(jet?1+(1-f)*2.4:1.4*f)*sm;
+      g.beginPath(); g.moveTo(pts[i0-1][0],pts[i0-1][1]); for(var j=i0;j<i1;j++) g.lineTo(pts[j][0],pts[j][1]); g.stroke(); }
   });
   set.forEach(function(p){
     var q=scr(p.lon,p.lat); if(q[0]<-30||q[1]<-30||q[0]>W+30||q[1]>H+30) return;
@@ -4056,7 +4133,7 @@ function renderPlan(){
 mcard.addEventListener("click",function(e){
   var b=e.target.closest("[data-spd]"); if(b){ cruise=+b.dataset.spd; if(trip) renderTrip(); else renderPlan(); return; }
   var c=e.target.closest("[data-act]"); if(c){ if(c.dataset.act==="cleartrip"){ trip=null; renderPlan(); } if(c.dataset.act==="openapt"&&trip&&trip.apt){ openAirport(trip.apt); } if(c.dataset.act==="look-here"){ if(myPos) setLook(myPos.lat,myPos.lon); else if(home){ setLook(home.lat,home.lon,true); } else if(lookPos) flyToLL(lookPos.lat,lookPos.lon,7,null,true); } }
-  var li=e.target.closest("li[data-pi]"); if(li){ var p=lookList[+li.dataset.pi]; if(p) openPlane(p); }
+  var li=e.target.closest("[data-pi]"); if(li){ var p=lookList[+li.dataset.pi]; if(p) openPlane(p); return; } if(e.target.closest("[data-pov]")&&lookOver) openPlane(lookOver);
 });
 function makeTrip(dest){
   var a=[home.lon,home.lat], b=[dest.lon,dest.lat], nm=d3.geoDistance(a,b)*3440.065, ip=d3.geoInterpolate(a,b), N=120, water=0, maxShore=0, lakes={};
@@ -4141,6 +4218,7 @@ function predict(p){
 }
 // Is the spot being looked from the viewer's own location (GPS or a spot they tapped as theirs) or their home field?
 function lookIsYou(){ if(!lookPos) return false; var mine=myPos&&Math.abs(myPos.lat-lookPos.lat)<1e-6&&Math.abs(myPos.lon-lookPos.lon)<1e-6; return !!(mine||lookPos.auto); }
+var lookOver=null;
 function renderLook(){
   if(!lookPos) return;
   var cand=[], nearest=null;
@@ -4148,25 +4226,40 @@ function renderLook(){
     if(!nearest||pr.now<nearest._pr.now) nearest=p;
     if(pr.t>0&&pr.t<12&&pr.dmin<3) cand.push(p); });
   cand.sort(function(a,b){return a._pr.t-b._pr.t;}); lookList=cand.slice(0,4);
-  var over=planes.filter(function(p){ return p._pr&&p._pr.now<1.5&&p.fade>0.5; })[0];
+  lookOver=planes.filter(function(p){ return p._pr&&p._pr.now<1.5&&p.fade>0.5; }).sort(function(a,b){ return a._pr.now-b._pr.now; })[0]||null;
   mcard.classList.add("on");
-  function when(t){ return t<1?"&lt;1 min":Math.round(t)+" min"; }
-  // The header and sky view stay put; only the list below is refreshed each second (rebuilding the whole card made it flicker)
-  var body=mcard.querySelector(".look-body"), self=lookIsYou(), ttl=self?"Above You.":(lookPos.auto&&home?"Above "+code(home)+".":"Above This Spot.");
-  if(!body){ mcard.innerHTML='<span class="k">What\'s Overhead</span><h3>'+ttl+'</h3>'+(SKY&&SKY.on?'<div class="sky-slot"></div>':'')+'<div class="look-body"></div>'; body=mcard.querySelector(".look-body"); }
-  else { var h3=mcard.querySelector("h3"); if(h3&&h3.textContent!==ttl) h3.textContent=ttl; }
-  body.innerHTML=''+
-    (over?'<div class="now">Overhead now: '+esc(an(over.name))+' at '+fmtAlt(over.alt)+'. Look up!</div>':'')+
-    (lookList.length?'<ul>'+lookList.map(function(p,i){ var pr=p._pr; return '<li data-pi="'+i+'"><span class="t">'+when(pr.t)+'</span><div><b>'+esc(p.name)+'</b><br><span>'+fmtAlt(p.alt)+', coming from the '+pr.from+(pr.dmin<0.8?", right overhead":", passing "+pr.dmin.toFixed(1)+" nm to "+(self?"your ":"the ")+pr.side)+'</span></div></li>'; }).join("")+'</ul>'
-      :'<p>Nothing headed right over '+(self?'you':'this spot')+' in the next 12 minutes.'+(nearest?' The closest is '+esc(an(nearest.name).replace(/^A/,'a'))+', '+nearest._pr.now.toFixed(0)+' nm '+cardinal((Math.atan2((nearest.lon-lookPos.lon)*Math.cos(lookPos.lat*Math.PI/180),nearest.lat-lookPos.lat)*180/Math.PI+360)%360)+' at '+fmtAlt(nearest.alt)+'.':'')+'</p>')+
-    '<div class="acts"><button class="btn ghost" data-act="look-here">Back to My Location</button></div>'+
-    '<p class="fine2">'+lookFromLine()+' Real time, based on each plane\'s current track. '+(TOUCHY?'Press and hold':'Right-click')+' any spot on the map to look from there.</p>';
+  var self=lookIsYou(), you=self?"You":"Here", ttl=self?"Above You":(lookPos.auto&&home?"Above "+code(home):"Above This Spot");
+  function mins(t){ return t<1?"&lt;1":String(Math.round(t)); }
+  function how(p){ var pr=p._pr; return fmtAlt(p.alt)+" · from the "+pr.from+(pr.dmin<0.8?", right overhead":", "+pr.dmin.toFixed(1)+" nm "+pr.side+" of "+(self?"you":"here")); }
+  function put(el,h){ if(el&&el.__h!==h){ el.__h=h; el.innerHTML=h; } }
+  // the frame is built once; each second only the parts that changed are redrawn (rebuilding all of it flickered)
+  if(!mcard.querySelector(".ov-head")){
+    // everything sits in an inner box that scrolls: on iPhone a blurred box doesn't scroll by touch itself
+    mcard.innerHTML='<div class="ov-sc"><div class="ov-head"><span class="k">What\'s Overhead</span><h3></h3><span class="ov-from"></span></div>'+
+      '<div class="ov-hero"></div><div class="ov-list"></div>'+(SKY&&SKY.on?'<div class="sky-slot"></div>':'')+'<div class="ov-foot"></div></div>'; }
+  var h3=mcard.querySelector(".ov-head h3"); if(h3.textContent!==ttl) h3.textContent=ttl;
+  put(mcard.querySelector(".ov-from"),esc(lookFromLine().replace(/\.$/,"")));
+  var hero, rest=lookList;
+  if(lookOver){
+    hero='<div class="ov-card ov-now" data-pov="1" role="button" tabindex="0"><span class="ov-dot" aria-hidden="true"></span><div class="ov-txt"><span class="ov-tag">Overhead Now</span><b>'+esc(lookOver.name)+'</b><span>'+fmtAlt(lookOver.alt)+' · Look up</span></div></div>';
+    rest=lookList.filter(function(p){ return p!==lookOver; });
+  } else if(lookList.length){ var p=lookList[0];
+    hero='<div class="ov-card ov-next" data-pi="0" role="button" tabindex="0"><div class="ov-min"><b>'+mins(p._pr.t)+'</b><span>min</span></div><div class="ov-txt"><span class="ov-tag">Next Over '+you+'</span><b>'+esc(p.name)+'</b><span>'+how(p)+'</span></div></div>';
+    rest=lookList.slice(1);
+  } else {
+    var cl=nearest?esc(an(nearest.name))+', '+nearest._pr.now.toFixed(0)+' nm '+cardinal((Math.atan2((nearest.lon-lookPos.lon)*Math.cos(lookPos.lat*Math.PI/180),nearest.lat-lookPos.lat)*180/Math.PI+360)%360)+' at '+fmtAlt(nearest.alt)+'.':'';
+    hero='<div class="ov-card ov-quiet"><div class="ov-txt"><span class="ov-tag">Quiet Overhead</span><b>Nothing headed over '+(self?'you':'here')+' in the next 12 minutes.</b>'+(cl?'<span>Closest: '+cl+'</span>':'')+'</div></div>';
+  }
+  put(mcard.querySelector(".ov-hero"),hero);
+  put(mcard.querySelector(".ov-list"),rest.length?'<div class="ov-sub">Then</div><ul>'+rest.map(function(p){ return '<li data-pi="'+lookList.indexOf(p)+'"><span class="t">'+mins(p._pr.t)+' min</span><div><b>'+esc(p.name)+'</b><br><span>'+how(p)+'</span></div></li>'; }).join("")+'</ul>':'');
+  put(mcard.querySelector(".ov-foot"),(self?'':'<div class="acts"><button class="btn ghost" data-act="look-here">Back to My Location</button></div>')+
+    '<p class="fine2">Real time, from each plane\'s current track. '+(TOUCHY?'Press and hold':'Right-click')+' any spot on the map to look from there.</p>');
 }
 function drawLook(t){
   if(mode!=="look"||!lookPos) return;
   var q=scr(lookPos.lon,lookPos.lat), b=proj([lookPos.lon,lookPos.lat]), b2=proj([lookPos.lon,lookPos.lat+2/60]), r2=Math.hypot(b2[0]-b[0],b2[1]-b[1])*T.k;
   g.fillStyle="rgba(244,226,198,.06)"; g.beginPath(); g.arc(q[0],q[1],r2,0,7); g.fill();
-  g.save(); g.setLineDash([3,5]); g.strokeStyle="rgba(244,226,198,.35)"; g.lineWidth=1; g.beginPath(); g.arc(q[0],q[1],r2,0,7); g.stroke(); g.restore();
+  
   var ph=(t*0.5)%1; g.strokeStyle="rgba(244,226,198,"+(0.6*(1-ph)).toFixed(3)+")"; g.lineWidth=1.5; g.beginPath(); g.arc(q[0],q[1],6+ph*22,0,7); g.stroke();
   g.fillStyle="#f4e2c6"; g.beginPath(); g.arc(q[0],q[1],5,0,7); g.fill(); g.strokeStyle="#0d0d0c"; g.lineWidth=2; g.stroke();
   g.font="600 11px Hanken Grotesk, sans-serif"; g.fillStyle="#f4e2c6"; g.shadowColor="rgba(0,0,0,.9)"; g.shadowBlur=5;
@@ -4174,7 +4267,7 @@ function drawLook(t){
   var yl=lookIsYou()?"You":"Here", yw=g.measureText(yl).width, ys=[[10,4],[-10-yw,4],[-yw/2,20],[-yw/2,-12]], yp=ys[2];
   for(var yi=0;yi<ys.length;yi++){ if(lblFree(q[0]+ys[yi][0]-2,q[1]+ys[yi][1]-11,yw+4,14)){ yp=ys[yi]; break; } }
   g.fillText(yl,q[0]+yp[0],q[1]+yp[1]); g.shadowBlur=0;
-  lookList.forEach(function(p){ var a=scr(p.lon,p.lat), pr=p._pr, cl=scr(p.lon+(Math.sin(p.trk*Math.PI/180)*p.gs/60*pr.t)/(60*Math.cos(p.lat*Math.PI/180)),p.lat+(Math.cos(p.trk*Math.PI/180)*p.gs/60*pr.t)/60);
+  lookList.slice(0,2).forEach(function(p){ var a=scr(p.lon,p.lat), pr=p._pr, cl=scr(p.lon+(Math.sin(p.trk*Math.PI/180)*p.gs/60*pr.t)/(60*Math.cos(p.lat*Math.PI/180)),p.lat+(Math.cos(p.trk*Math.PI/180)*p.gs/60*pr.t)/60);
     g.save(); g.setLineDash([4,4]); g.lineDashOffset=-t*10; g.strokeStyle="rgba(242,163,58,.7)"; g.lineWidth=1.3; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(cl[0],cl[1]); g.stroke(); g.restore(); });
 }
 
@@ -4184,7 +4277,7 @@ function drawLook(t){
 var SKY=(function(){
   var el=document.createElement("div"); el.className="sky";
   el.innerHTML='<canvas aria-label="Sky view: planes by direction and height above the horizon" role="img"></canvas>'+
-    '<div class="sky-cap"><span id="sky-st">North is up. The center is straight overhead, the edge is the horizon. Rings show degrees above the horizon.</span>'+
+    '<div class="sky-cap"><span id="sky-st">North is up. The middle is straight above you, the edge is the horizon.</span>'+
     '<div class="sky-btns"><button class="chip" id="sky-cam">Camera View</button><button class="chip" id="sky-cmp" hidden aria-pressed="false">Use Phone Compass</button></div></div>';
   var cv=el.querySelector("canvas"), c=cv.getContext("2d"), st=el.querySelector("#sky-st"), cmpB=el.querySelector("#sky-cmp");
   var S=0, dpr=1, last=0, heading=null, follow=false, hits=[];
@@ -4201,41 +4294,44 @@ var SKY=(function(){
   function rad(elv){ return 1-Math.sqrt(Math.max(0,Math.min(90,elv))/90); }
   function xy(az,elv){ var R=S/2-20, r=R*rad(elv), a=(az-(follow&&heading!=null?heading:0))*Math.PI/180; return [S/2+Math.sin(a)*r, S/2-Math.cos(a)*r]; }
   function draw(){ if(!lookPos||!slot()) return;
-    var w=Math.round(el.clientWidth)||240, want=Math.min(w,mobile?168:250); dpr=Math.min(2,devicePixelRatio||1);
+    var w=Math.round(el.clientWidth)||240, want=Math.min(w,mobile?236:250); dpr=Math.min(2,devicePixelRatio||1);
     if(S!==want){ S=want; cv.width=S*dpr; cv.height=S*dpr; cv.style.width=cv.style.height=S+"px"; }
     c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,S,S);
-    var R=S/2-20, cx=S/2, cy=S/2, rot=follow&&heading!=null?heading:0, font=getComputedStyle(document.body).fontFamily;
-    c.fillStyle="rgba(244,226,198,.04)"; c.beginPath(); c.arc(cx,cy,R,0,7); c.fill();
-    c.strokeStyle="rgba(236,231,222,.28)"; c.lineWidth=1; c.stroke();
-    // 30 and 60 degrees above the horizon
-    c.save(); c.setLineDash([2,4]); c.strokeStyle="rgba(236,231,222,.16)"; [5,20,45].forEach(function(e){ c.beginPath(); c.arc(cx,cy,R*rad(e),0,7); c.stroke(); }); c.restore();
-    c.font="500 9px "+font; c.fillStyle="rgba(236,231,222,.38)"; c.textAlign="left"; [5,20,45].forEach(function(e){ c.fillText(e+"°",cx+R*rad(e)*0.71+2,cy+R*rad(e)*0.71+2); });
-    c.beginPath(); c.arc(cx,cy,2,0,7); c.fillStyle="rgba(236,231,222,.5)"; c.fill();
-    // compass points on the rim
-    c.font="600 10.5px "+font; c.textAlign="center"; c.textBaseline="middle";
-    [["N",0],["E",90],["S",180],["W",270]].forEach(function(k){ var a=(k[1]-rot)*Math.PI/180; c.fillStyle=k[0]==="N"?"#e8692c":"rgba(236,231,222,.6)"; c.fillText(k[0],cx+Math.sin(a)*(R+11),cy-Math.cos(a)*(R+11)); });
-    var gEl=groundEl(), list=[]; hits=[];
-    planes.forEach(function(p){ if((p.gone&&p.fade<0.5)||p.orb) return; var alt=altOf(p), v=look(p.lat,p.lon,alt,gEl), next=lookList.indexOf(p)>=0;
+    var R=S/2-18, cx=S/2, cy=S/2, rot=follow&&heading!=null?heading:0, font=getComputedStyle(document.body).fontFamily;
+    var light=document.body.classList.contains("ab-light"), ink=light?"13,13,12":"236,231,222";
+    // the sky: one disc and its horizon, a faint ring halfway up, a dot for you in the middle
+    c.fillStyle="rgba("+ink+",.045)"; c.beginPath(); c.arc(cx,cy,R,0,7); c.fill();
+    c.strokeStyle="rgba("+ink+",.2)"; c.lineWidth=1; c.stroke();
+    c.strokeStyle="rgba("+ink+",.08)"; c.beginPath(); c.arc(cx,cy,R*rad(45),0,7); c.stroke();
+    c.fillStyle="rgba("+ink+",.55)"; c.beginPath(); c.arc(cx,cy,2.5,0,7); c.fill();
+    // north on the rim, the other three quieter
+    c.font="600 10px "+font; c.textAlign="center"; c.textBaseline="middle";
+    [["N",0],["E",90],["S",180],["W",270]].forEach(function(k){ var a=(k[1]-rot)*Math.PI/180; c.fillStyle=k[0]==="N"?"#e8692c":"rgba("+ink+",.4)"; c.fillText(k[0],cx+Math.sin(a)*(R+10),cy-Math.cos(a)*(R+10)); });
+    var gEl=groundEl(), list=[], lead=lookOver||lookList[0]||null; hits=[];
+    planes.forEach(function(p){ if((p.gone&&p.fade<0.5)||p.orb) return; var alt=altOf(p), v=look(p.lat,p.lon,alt,gEl), next=lookList.indexOf(p)>=0||p===lookOver;
       if(!next&&(v.nm>25||v.el<0.5)) return; if(isJet(p)&&!layers.jets&&!next) return; list.push({p:p,v:v,alt:alt,next:next}); });
-    // where the next ones are headed over the coming minutes
-    list.forEach(function(it){ if(!it.next) return; var p=it.p, pr=p._pr, tEnd=Math.min(12,Math.max(2,pr.t+2)), r=p.trk*Math.PI/180;
-      c.save(); c.setLineDash([3,4]); c.strokeStyle="rgba(242,163,58,.7)"; c.lineWidth=1.3; c.beginPath();
+    // only the lead plane shows where it's headed: one soft line
+    list.forEach(function(it){ if(it.p!==lead) return; var p=it.p, pr=p._pr||{t:0}, tEnd=Math.min(12,Math.max(2,pr.t+2)), r=p.trk*Math.PI/180;
+      c.strokeStyle="rgba(242,163,58,.45)"; c.lineWidth=1.5; c.lineCap="round"; c.beginPath();
       for(var t=0;t<=tEnd;t+=0.25){ var la=p.lat+Math.cos(r)*p.gs/60*t/60, lo=p.lon+Math.sin(r)*p.gs/60*t/60/Math.cos(p.lat*Math.PI/180), v=look(la,lo,it.alt,gEl), q=xy(v.az,v.el);
         if(t) c.lineTo(q[0],q[1]); else c.moveTo(q[0],q[1]); }
-      c.stroke(); c.restore(); });
-    list.sort(function(a,b){ return a.v.el-b.v.el; });
+      c.stroke(); });
+    list.sort(function(a,b){ return (a.next-b.next)||(a.v.el-b.v.el); });
     var labels=[];
-    list.forEach(function(it){ var p=it.p, q=xy(it.v.az,it.v.el), shp=p._shp||(p._shp=shapeOf(p)), s=(SHAPE_SIZE[shp]||5)*(it.next?1.35:1.1);
-      c.fillStyle="rgba("+BC[band(p.alt)]+","+(it.next?1:0.8)+")"; c.strokeStyle=c.fillStyle;
+    list.forEach(function(it){ var p=it.p, q=xy(it.v.az,it.v.el);
+      if(!it.next){ c.fillStyle="rgba("+(light?"13,13,12":BC[band(p.alt)])+",.5)"; c.beginPath(); c.arc(q[0],q[1],2.2,0,7); c.fill(); hits.push({x:q[0],y:q[1],p:p}); return; }
+      var shp=p._shp||(p._shp=shapeOf(p)), s=(SHAPE_SIZE[shp]||5)*1.45;
+      if(p===lead){ var gr=c.createRadialGradient(q[0],q[1],0,q[0],q[1],s+12); gr.addColorStop(0,"rgba(242,163,58,.35)"); gr.addColorStop(1,"rgba(242,163,58,0)"); c.fillStyle=gr; c.beginPath(); c.arc(q[0],q[1],s+12,0,7); c.fill(); }
+      c.fillStyle=c.strokeStyle=light?"#a35a10":"#f2a33a";
       if(shp==="heli") heliGlyph(c,q[0],q[1],0,s,clock); else shapeGlyph(c,q[0],q[1],(p.trk-rot)*Math.PI/180,s,shp);
-      if(it.next){ c.strokeStyle="rgba(242,163,58,.9)"; c.lineWidth=1.2; c.beginPath(); c.arc(q[0],q[1],s+5,0,7); c.stroke(); }
-      hits.push({x:q[0],y:q[1],p:p}); labels.push({q:q,s:s,it:it}); });
-    // short labels on the ones that matter most, skipping any that would overlap
-    c.font="500 10px "+font; c.textAlign="left"; c.textBaseline="middle"; var put=[];
-    labels.sort(function(a,b){ return (b.it.next-a.it.next)||(b.it.v.el-a.it.v.el); }).slice(0,mobile?4:6).forEach(function(l){ var p=l.it.p, txt=(p.t||"")+(p.t?" · ":"")+fmtAlt(p.alt), tw=c.measureText(txt).width;
-      var x=l.q[0]+l.s+6, y=l.q[1]; if(x+tw>S-2) x=l.q[0]-l.s-6-tw;
-      if(put.some(function(b){ return x<b[0]+b[2]&&x+tw>b[0]&&Math.abs(y-b[1])<12; })) return; put.push([x,y,tw]);
-      c.fillStyle="rgba(13,13,12,.65)"; c.fillRect(x-3,y-7,tw+6,14); c.fillStyle=l.it.next?"#f2a33a":"rgba(236,231,222,.8)"; c.fillText(txt,x,y); });
+      hits.push({x:q[0],y:q[1],p:p}); labels.push({q:q,s:s,p:p}); });
+    // a short label on the lead plane and the one after it, nothing else
+    c.font="600 10.5px "+font; c.textAlign="left"; c.textBaseline="middle"; var put=[];
+    labels.sort(function(a,b){ return (b.p===lead)-(a.p===lead); }).slice(0,2).forEach(function(l){ var p=l.p, txt=(p.t||p.name||"")+" · "+fmtAlt(p.alt), tw=c.measureText(txt).width;
+      var x=l.q[0]+l.s+7, y=l.q[1]; if(x+tw>S-2) x=l.q[0]-l.s-7-tw; x=Math.max(2,x);
+      if(put.some(function(b){ return x<b[0]+b[2]&&x+tw>b[0]&&Math.abs(y-b[1])<13; })) y+=14; put.push([x,y,tw]);
+      c.lineWidth=3; c.strokeStyle=light?"rgba(250,248,243,.9)":"rgba(13,13,12,.85)"; c.strokeText(txt,x,y);
+      c.fillStyle=p===lead?(light?"#8f4f0e":"#f2a33a"):"rgba("+ink+",.85)"; c.fillText(txt,x,y); });
     c.textBaseline="alphabetic"; }
   cv.addEventListener("click",function(e){ var r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, best=null, bd=16;
     hits.forEach(function(h){ var d=Math.hypot(h.x-x,h.y-y); if(d<bd){ bd=d; best=h.p; } }); if(best) openPlane(best); });
@@ -4244,10 +4340,10 @@ var SKY=(function(){
     if(typeof e.webkitCompassHeading==="number") h=e.webkitCompassHeading;
     else if(e.absolute&&typeof e.alpha==="number") h=(360-e.alpha)%360;
     if(h==null) return; heading=heading==null?h:(heading+((h-heading+540)%360-180)*0.25+360)%360;
-    if(follow) st.textContent="Turned to match your phone, facing "+cardinal(heading)+". The center is straight overhead."; }
+    if(follow) st.textContent="Turned with your phone, facing "+cardinal(heading)+"."; }
   function stopCmp(){ follow=false; cmpB.setAttribute("aria-pressed",false); cmpB.textContent="Use Phone Compass";
     removeEventListener("deviceorientationabsolute",onOri); removeEventListener("deviceorientation",onOri);
-    st.textContent="North is up. The center is straight overhead, the edge is the horizon. Rings show degrees above the horizon."; }
+    st.textContent="North is up. The middle is straight above you, the edge is the horizon."; }
   function startCmp(){ follow=true; heading=null; cmpB.setAttribute("aria-pressed",true); cmpB.textContent="North Up";
     st.textContent="Hold your phone flat, screen up, and turn to face a direction.";
     if("ondeviceorientationabsolute" in window) addEventListener("deviceorientationabsolute",onOri); else addEventListener("deviceorientation",onOri);
@@ -6026,7 +6122,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
 
   // Sliding highlights
   function mkInd(box,cls){ var i=document.createElement("span"); i.className="ab-ind "+cls; box.insertBefore(i,box.firstChild); return i; }
-  function moveInd(ind,btn){ if(!btn||btn.offsetParent===null){ ind.classList.remove("show"); return; }
+  function moveInd(ind,btn){ if(!btn||btn.offsetParent===null){ if(ind.classList.contains("show")) ind.classList.remove("show"); return; }
     ind.style.transform="translate("+btn.offsetLeft+"px,"+btn.offsetTop+"px)"; ind.style.width=btn.offsetWidth+"px"; ind.style.height=btn.offsetHeight+"px";
     if(!ind.classList.contains("show")){ var t=ind.style.transition; ind.style.transition="none"; void ind.offsetWidth; ind.style.transition=t; ind.classList.add("show"); } }
   dock.querySelectorAll(".ab-b").forEach(function(b){ var l=b.querySelector(".lbl"); if(l&&!b.classList.contains("ab-home")) b.setAttribute("data-tip",l.textContent.trim()); });
@@ -6040,7 +6136,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
   dock.addEventListener("focusout",function(){ if(!dock.contains(document.activeElement)) dockOpen(false,300); });
   // while the toolbar opens or closes, the buttons slide; the hover highlight waits so it doesn't chase them
   var settling=0;
-  function dockInd(){ var on=dock.querySelector(".ab-b.on"); moveInd(dAct,on); if(hovBtn&&hovBtn!==on&&performance.now()>settling) moveInd(dHov,hovBtn); else dHov.classList.remove("show"); }
+  function dockInd(){ var on=dock.querySelector(".ab-b.on"); moveInd(dAct,on); if(hovBtn&&hovBtn!==on&&performance.now()>settling) moveInd(dHov,hovBtn); else if(dHov.classList.contains("show")) dHov.classList.remove("show"); }
   function track(ms){ var end=performance.now()+(ms||520); if(tracking) { tracking=end; return; } tracking=end; (function f(){ dockInd(); if(performance.now()<tracking) requestAnimationFrame(f); else tracking=0; })(); }
   dock.addEventListener("pointerover",function(e){ var b=e.target.closest(".ab-b"); if(b&&e.pointerType!=="touch"){ hovBtn=b; track(); } });
   dock.addEventListener("pointerleave",function(){ hovBtn=null; track(); });

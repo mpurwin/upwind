@@ -131,7 +131,7 @@ body.about-open .hud,body.about-open .ticker,body.about-open .foot,body.about-op
 #aptW .aw-x{position:absolute;right:16px;top:22px;width:34px;height:34px;border-radius:9px;border:1px solid rgba(236,231,222,.2);background:rgba(22,21,19,.7);color:var(--muted);font-size:1.15rem;line-height:1;cursor:pointer}
 #aptW .aw-x:hover{color:var(--bone);border-color:rgba(236,231,222,.45)}
 #aptW .aw-in{padding:34px 28px 30px}
-#aptW .kick{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--s2);font-weight:600;padding-right:44px}
+#aptW .kick{font-size:.86rem;color:var(--s2);font-weight:600;padding-right:44px}
 #aptW h1{font-family:var(--display);font-weight:900;font-size:2.55rem;line-height:1.02;letter-spacing:-.035em;margin-top:10px}
 #aptW .sub{color:#cfc9be;margin-top:10px}
 #aptW .fh{color:var(--s2);font-size:.86rem;margin-top:6px}
@@ -144,7 +144,11 @@ body.about-open .hud,body.about-open .ticker,body.about-open .foot,body.about-op
 #aptW .ab:hover{border-color:var(--s2);background:rgba(242,163,58,.08)}
 #aptW .ab.pri{background:var(--bone);color:var(--ink);border-color:var(--bone)}#aptW .ab.pri:hover{background:var(--s3)}
 #aptW .sec{margin-top:24px;padding-top:20px;border-top:1px solid rgba(236,231,222,.1)}
-#aptW .k{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+#aptW .k{font-size:.86rem;font-weight:600;color:var(--dim)}
+#aptW .k:has(+h2){display:none}
+#aptW .acts{display:grid!important;grid-template-columns:1fr 1fr}
+#aptW .acts .ab{justify-content:center}
+#aptW .acts .ab:last-child:nth-child(odd){grid-column:1/-1}
 #aptW h2{font-family:var(--display);font-weight:900;font-size:1.28rem;letter-spacing:-.02em;margin:4px 0 14px}
 #aptW .stats{display:grid;grid-template-columns:1fr 1fr;gap:16px 20px}
 #aptW .stats b{display:block;font-weight:900;font-size:1.9rem;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
@@ -1171,7 +1175,10 @@ body.panel-open #ab-left .ticker,body.ab-sheet-open #ab-left .ticker{opacity:1;p
 /* tips: top right, under the Key, clear of the headline */
 .toast{left:auto!important;right:var(--ab-pad)!important;transform:none!important;max-width:340px}
 /* narrower Explore: keep its three tabs on one line */
-.panel .tabs{flex-wrap:nowrap!important;gap:2px!important}
+.panel .tabs{flex-wrap:nowrap!important;gap:2px!important;overflow-x:auto;scrollbar-width:none;margin-right:44px;padding-right:0!important;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 18px),transparent)}
+.panel .tabs::-webkit-scrollbar{display:none}
+.rstats em{white-space:nowrap}
+.panel .tabs{flex:none!important;overflow-y:hidden}.panel .tabs button{flex:none}
 .panel .tabs button{padding:6px 9px!important;font-size:.84rem!important;white-space:nowrap}
 @media (max-width:760px){ .toast{top:auto!important;bottom:var(--ui-bottom)!important;left:12px!important;right:12px!important;max-width:none} }
 
@@ -1782,7 +1789,7 @@ body.ab-light .mcard .sky-slot{border-top-color:rgba(13,13,12,.1)}
 <div class="open-panel"><button class="chip" id="open-panel"><b>Explore</b></button></div>
 </div>
 <div class="panel" id="panel" role="dialog" aria-label="Explore Michigan's sky">
-  <div class="tabs" role="tablist"><button role="tab" data-tab="week" aria-selected="true">This Week</button><button role="tab" data-tab="places" aria-selected="false">Places to Go</button><button role="tab" data-tab="heat" aria-selected="false">Where We Fly</button></div>
+  <div class="tabs" role="tablist"><button role="tab" data-tab="week" aria-selected="true">This Week</button><button role="tab" data-tab="places" aria-selected="false">Places to Go</button><button role="tab" data-tab="heat" aria-selected="false">Where We Fly</button><button role="tab" id="tab-replay" aria-selected="false">Replay</button></div>
   <button class="x" id="panel-x" aria-label="Close">×</button>
   <div class="pbody" id="pbody"></div>
 </div>
@@ -1971,7 +1978,7 @@ body.ab-light .mcard .sky-slot{border-top-color:rgba(13,13,12,.1)}
 <div class="ab-sheet ab-glass" id="ab-s-explore" hidden>
   <div class="ab-h"><h3>Explore</h3><button class="ab-close" aria-label="Close">×</button></div>
   <div class="ab-rows">
-    <button data-abtab="week"><b>This Week</b><span>Fly-ins and events near your field</span><i>→</i></button>
+    <button data-abtab="week"><b>This Week</b><span>Flights, landings and the busiest day</span><i>→</i></button>
     <button data-abtab="places"><b>Places to Go</b><span>Food on the field and places worth a night</span><i>→</i></button>
     <button data-abtab="heat"><b>Where We Fly</b><span>Where Michigan's small planes went this month</span><i>→</i></button>
     <button data-click="replay-btn"><b>Replay Today</b><span>Watch the day's flying in 60 seconds</span><i>→</i></button>
@@ -3659,6 +3666,7 @@ function awRender(){
   now.push('<span>Class '+esc(ac.c)+'</span>'); now.push('<span class="nn">'+n+' plane'+(n===1?'':'s')+' nearby</span>');
   awIn.innerHTML='<div class="kick">'+esc(code(a))+' · '+esc(a.t)+'</div><h1>'+esc(a.n)+'.</h1><p class="sub">'+esc(aptDesc(a))+'</p>'+(fh?'<p class="fh">'+esc(fh)+'</p>':'')+
     '<div class="now">'+now.join("")+'</div>'+(s?wxSentence?'<p class="ahead" style="color:#cfc9be">'+wxSentence(s)+'</p>':'':'')+outlookHTML(a).replace('class="line ahead"','class="ahead"')+
+    (window.upwindAptExtra?window.upwindAptExtra(a):'')+   // the app adds the airport's passport stamp here; the website has none yet
     '<div class="acts">'+(a===home?'<button class="ab" data-aw="homeedit">Change Home</button>':'<button class="ab" data-aw="sethome">Make This Home</button>')+'<button class="ab" data-aw="share">Share</button>'+
       (a.twr?'<a class="ab" href="https://www.liveatc.net/search/?icao='+esc(a.icao||("K"+a.id))+'" target="_blank" rel="noopener">Listen on LiveATC</a>':'')+(s?'<a class="ab" href="https://aviationweather.gov/data/metar/?ids='+esc(a.icao||("K"+a.id))+'&hours=0&taf=1" target="_blank" rel="noopener">Official Weather</a>':'')+'</div>'+
     '<div class="sec"><div class="k">This field, counted</div><h2>How Busy It Is.</h2><div class="busy-slot">'+(awStats===undefined?'<p class="wait">Counting…</p>':awBusy(awStats))+'</div></div>'+
@@ -3935,7 +3943,7 @@ function busyHTML(st){
   var H=st.hourly.slice(6,22), mx=Math.max.apply(null,H), wk=st.week, d=wk-st.prevWeek;
   if(mx<=0) return '<div class="busy"><div class="bh"><b>Usually quiet</b><span>'+(st.days<7?"Counting since "+niceDay(st.since):"Little traffic in the last four weeks")+'</span></div></div>';
   var pk=H.indexOf(mx)+6, bars=H.map(function(v,i){ return '<i style="height:'+Math.max(4,Math.round(v/mx*100))+'%"'+(i+6===pk?' class="pk"':'')+' title="'+hrLbl(i+6)+'"></i>'; }).join("");
-  return '<div class="busy"><div class="bh"><b>Busiest around '+hrLbl(pk)+'</b><span>'+wk+' landing'+(wk===1?'':'s')+' this week'+(st.days>=14&&d?' ('+(d>0?'▲ ':'▼ ')+Math.abs(d)+')':'')+'</span></div><div class="bars">'+bars+'</div><div class="bx"><span>6 AM</span><span>Noon</span><span>6 PM</span><span>10 PM</span></div>'+(st.days<14?'<p class="bsrc">Counting since '+niceDay(st.since)+'. Gets sharper every week.</p>':'')+'</div>';
+  return '<div class="busy"><div class="bh"><b>Busiest around '+hrLbl(pk)+'</b><span>'+wk+' landing'+(wk===1?'':'s')+' this week'+(st.days>=14&&d?' ('+(d>0?'▲\u00a0':'▼\u00a0')+Math.abs(d)+')':'')+'</span></div><div class="bars">'+bars+'</div><div class="bx"><span>6 AM</span><span>Noon</span><span>6 PM</span><span>10 PM</span></div>'+(st.days<14?'<p class="bsrc">Counting since '+niceDay(st.since)+'. Gets sharper every week.</p>':'')+'</div>';
 }
 function aptKind(a){ if(["SJX","MCD","DRM"].indexOf(a.id)>=0) return "Island"; var g=a.rw.some(function(r){return surf(r[3])==="turf";}), pv=a.rw.some(function(r){return surf(r[3])==="paved";}); if(g&&!pv) return "Grass strip"; var shore=BIG_LAKES.slice(0,3).some(function(n){ return lakesByName[n]&&d3.geoDistance([a.lon,a.lat],d3.geoCentroid(lakesByName[n]))<9; }); return a.t; }
 var panel=document.getElementById("panel"), pbody=document.getElementById("pbody"), tab="week";
@@ -4015,13 +4023,13 @@ function renderWeek(){
   if(!R){ pbody.innerHTML='<h2>This Week.</h2><p class="when">Michigan\'s sky, counted</p><p class="intro2">upwind keeps a quiet tally of general aviation over Michigan: every flight, and where they land. '+(RELAY?'The first numbers show up here after a few hours of counting, and the full weekly picture after seven days.':'Live counting runs on the live site.')+'</p>'; return; }
   var d=R.flights-R.prevFlights, days=Math.round((new Date(R.to)-new Date(R.since))/864e5)+1, full=days>=7, top=R.top.filter(function(r){return A[r[0]];}), mx=top.length?top[0][1]:1;
   var h='<h2>This Week.</h2><p class="when">'+(full?niceDay(R.from)+" to "+niceDay(R.to):"Counting since "+niceDay(R.since))+'</p>'+
-    '<div class="rstats"><div><b>'+R.flights.toLocaleString()+'</b><span>general aviation flights'+(full&&R.prevFlights?' <em class="'+(d>=0?'up':'dn')+'">'+(d>=0?'▲ ':'▼ ')+Math.abs(d)+'</em>':'')+'</span></div>'+
+    '<div class="rstats"><div><b>'+R.flights.toLocaleString()+'</b><span>general aviation flights'+(full&&R.prevFlights?' <em class="'+(d>=0?'up':'dn')+'">'+(d>=0?'▲\u00a0':'▼\u00a0')+Math.abs(d)+'</em>':'')+'</span></div>'+
     '<div><b>'+R.landings.toLocaleString()+'</b><span>landings at Michigan airports</span></div>'+
     (R.busiest?'<div><b>'+weekdayOf(R.busiest.day)+'</b><span>busiest day, '+R.busiest.n.toLocaleString()+' flights</span></div>':'')+
     (R.peakHour&&R.peakHour.n?'<div><b>'+fmtMin(R.peakHour.hour*60).replace(":00","")+'</b><span>most flights in the air</span></div>':'')+'</div>';
   if(top.length) h+='<h3 class="sub3">Where Michigan flew</h3><ol class="rank">'+top.map(function(r,i){ var a=A[r[0]], dd=r[1]-r[2];
       return '<li data-id="'+a.id+'"><span class="n">'+(i+1)+'</span><div><div class="nm">'+esc(a.t||a.n)+'</div><div class="sub">'+esc(code(a))+' · '+esc(aptKind(a)===a.t?a.n:aptKind(a))+'</div><div class="bar" style="width:'+Math.round(r[1]/mx*100)+'%"></div></div>'+
-        '<div class="ct"><b>'+r[1]+'</b>'+(full&&R.prevLandings?'<span class="'+(dd>0?"up":dd<0?"dn":"")+'">'+(dd>0?"▲ "+dd:dd<0?"▼ "+(-dd):"same")+'</span>':'<span>landings</span>')+'</div></li>'; }).join("")+'</ol>';
+        '<div class="ct"><b>'+r[1]+'</b>'+(full&&R.prevLandings?'<span class="'+(dd>0?"up":dd<0?"dn":"")+'">'+(dd>0?"▲\u00a0"+dd:dd<0?"▼\u00a0"+(-dd):"same")+'</span>':'<span>landings</span>')+'</div></li>'; }).join("")+'</ol>';
   h+='<div class="limits"><h3 class="sub3">About these numbers</h3><p>Counted automatically from volunteer ADS-B receivers, which upwind checks every 5 minutes. A flight is one plane\'s trip, from when it shows up in the air until it lands or goes quiet; a landing is a flight that ended at a Michigan airport.</p><p>Some flying is missed: practice touch-and-goes inside one flight, short hops between checks, very low arrivals at small fields, and planes without ADS-B. So every number here is a minimum.</p></div>';
   pbody.innerHTML=h;
   pbody.querySelectorAll("li[data-id]").forEach(function(li){ li.addEventListener("click",function(){ flyTo(A[li.dataset.id]); }); });
@@ -4032,6 +4040,7 @@ function closePanel(){ mapDirty=true; panel.classList.remove("on"); document.bod
 document.getElementById("open-panel").addEventListener("click",openPanel);
 document.getElementById("panel-x").addEventListener("click",closePanel);
 document.querySelectorAll(".panel [data-tab]").forEach(function(b){ b.addEventListener("click",function(){ tab=b.dataset.tab; renderPanel(); }); });
+document.getElementById("tab-replay").addEventListener("click",function(e){ e.stopPropagation(); closePanel(); startReplay(); });
 function flyTo(a){ if(mobile) closePanel(); openAptW(a); }
 function drawSpots(t){
   if(!(panel.classList.contains("on")&&tab==="places")&&!(sel&&sel.spot)) return;
@@ -4588,6 +4597,7 @@ function renderHome(){
 function findApt(q){ q=q.trim().toUpperCase(); if(!q) return null;
   var m=APTS.find(function(a){ return a.id===q||a.icao===q||("K"+a.id)===q; }); if(m) return m;
   return APTS.find(function(a){ return a.n.toUpperCase().indexOf(q)===0||a.t.toUpperCase().indexOf(q)===0; })||APTS.find(function(a){ return (a.n+" "+a.t).toUpperCase().indexOf(q)>=0; }); }
+window.upwindOpenApt=function(id){ var a=findApt(String(id||"")); if(a) openAirport(a); };
 function setHome(a){ home=a; try{ if(a) localStorage.setItem("upwind-home",a.id); else localStorage.removeItem("upwind-home"); }catch(e){} renderHome(); }
 hp.addEventListener("click",function(e){
   e.stopPropagation();
@@ -5939,7 +5949,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
     document.querySelectorAll("[data-preset]").forEach(function(b){ var p=b.dataset.preset; b.setAttribute("aria-pressed",p==="mine"?same(cur,my):same(cur,PRESETS[p])); });
     var mb=$("ab-mine"); mb.classList.toggle("empty",!my); mb.querySelector("span").textContent=my?"Your saved layers":"Save what's on now";
     var matches=Object.keys(PRESETS).some(function(p){ return same(cur,PRESETS[p]); })||same(cur,my), sv=$("ab-save");
-    sv.innerHTML=!my||matches?"":'<span>Layers changed.</span><button type="button" id="ab-upd">Update My View</button>';
+    sv.innerHTML=matches?"":my?'<span>Layers changed.</span><button type="button" id="ab-upd">Update My View</button>':'<span>Your own mix of layers.</span><button type="button" id="ab-upd">Save as My View</button>';
     var u=$("ab-upd"); if(u) u.onclick=save;
     document.querySelector('[data-show="hl"]').setAttribute("aria-pressed",!document.body.classList.contains("ab-nohl"));
     document.querySelector('[data-show="count"]').setAttribute("aria-pressed",!document.body.classList.contains("ab-nocount"));
@@ -6020,7 +6030,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
     hits=out; selI=0;
     res.innerHTML=(!Q?'<span class="ab-k" style="padding:8px 8px 0">'+(home?"Your field and popular fields":"Popular fields")+'</span>':"")+(out.length?out.map(function(h,i){
       var cls=i===0?' class="sel"':"";
-      if(h.k==="apt"){ var wl=wxLine(h.a.id); return '<button'+cls+' data-i="'+i+'"><span class="id">'+esc2(h.a.icao||h.a.id)+'</span><span class="nm">'+esc2(h.a.n)+' <small>'+esc2(h.a.t||"")+'</small></span><span class="ct">'+(wl?'<i style="background:'+(CATC2[wl.cat]||"var(--muted)")+'"></i>'+esc2(wl.text):"No weather report")+'</span></button>'; }
+      if(h.k==="apt"){ var wl=wxLine(h.a.id); return '<button'+cls+' data-i="'+i+'"><span class="id">'+esc2(h.a.icao||h.a.id)+'</span><span class="nm">'+esc2(h.a.n)+' <small>'+esc2(h.a.t||"")+'</small></span><span class="ct">'+(window.upwindAptMark&&window.upwindAptMark(h.a)?'<b class="pp-st">Stamped</b>':'')+(wl?'<i style="background:'+(CATC2[wl.cat]||"var(--muted)")+'"></i>'+esc2(wl.text):"No weather report")+'</span></button>'; }
       if(h.k==="town") return '<button'+cls+' data-i="'+i+'"><span class="id">Town</span><span class="nm">'+esc2(h.t.n)+' <small>'+h.t.c+' field'+(h.t.c>1?"s":"")+'</small></span><span class="ct">Fly there</span></button>';
       return '<button'+cls+' data-i="'+i+'"><span class="id">'+esc2(h.p.reg||h.p.cs)+'</span><span class="nm">'+esc2(h.p.name||"Aircraft")+' <small>'+(h.p.alt!=null?Math.round(h.p.alt/100)*100+" ft":"")+'</small></span><span class="ct">In the air</span></button>';
     }).join(""):'<p class="ab-hint" style="padding:8px">Nothing in Michigan matches that yet.</p>');

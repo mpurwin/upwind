@@ -1664,6 +1664,11 @@ body.ab-light .mcard .sky-slot{border-top-color:rgba(13,13,12,.1)}
 /* no Beta tags */
 .btag{display:none!important}
 </style>
+<style>
+/* Installed on a phone (home screen): no brand stripe across the top; it sits under the status bar there. The desktop site keeps it. */
+@media (max-width:760px){html.pwa .topstripe{display:none!important}}
+</style>
+<script>(function(){try{if(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true||/[?&]pwa=1/.test(location.search))document.documentElement.classList.add("pwa");}catch(e){}})();</script>
 </head>
 <body>
 <canvas id="c-map" aria-hidden="true"></canvas>
@@ -6389,7 +6394,10 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
       var cs=getComputedStyle(e); if(cs.display==="none"||cs.visibility==="hidden"||+cs.opacity<.05) return;
       var r=e.getBoundingClientRect(); if(r.height<2) return;
       if(r.right>x-10&&r.left<x+wd+10) top=Math.max(top,r.bottom+12); });
-    setI(el,"max-height",Math.max(220,D.t-top)+"px");
+    var mh=Math.max(220,D.t-top);
+    // installed on a phone (home screen): windows stop about halfway up, like the iPhone app, so the map stays in view
+    if(innerWidth<=760&&document.documentElement.classList.contains("pwa")) mh=Math.min(mh,Math.max(220,Math.round(innerHeight*.5)));
+    setI(el,"max-height",mh+"px");
     if(!w.sheet) setI(el,"height","auto");
   }
   function measure(w){

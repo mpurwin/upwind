@@ -1214,6 +1214,10 @@ body.ab-narrow #v3 .v3-hint{left:auto!important;right:var(--nav-right)!important
   #ab-bottom > #ab-fine{justify-content:center!important;text-align:center!important}
   #ab-center{justify-self:center}
 }
+/* Worth Knowing: on phones and iPad mini it lines up with the headline group (22px in), not the narrower bottom edge,
+   and its sentence wraps evenly, so no lone last word or short second line */
+@media (max-width:760px){ #ab-left{padding-left:calc(22px - var(--ab-pad));padding-right:calc(22px - var(--ab-pad))} }
+.ticker button{text-wrap:balance}
 
 /* FAA chart picker: shown under Base map while a chart is on */
 .ab-chartpick{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .32s cubic-bezier(.22,.61,.36,1),opacity .25s}

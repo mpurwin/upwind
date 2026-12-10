@@ -921,10 +921,6 @@ body.ab-nocount .hud .stats{display:none}
 #ab-bottom > *{pointer-events:auto}
 #ab-left{min-width:0}
 #ab-left .ticker{position:static!important;max-width:460px;left:auto;bottom:auto}
-.ticker .ab-x{width:20px;height:20px;border-radius:50%;border:0;background:none;color:var(--dim);font-size:.95rem;line-height:1;cursor:pointer;opacity:0;transition:opacity .2s;padding:0}
-.ticker:hover .ab-x,.ticker .ab-x:focus-visible{opacity:1}
-.ticker .ab-x:hover{color:var(--bone);background:rgba(255,255,255,.08)}
-@media (hover:none){.ticker .ab-x{opacity:1}}
 #ab-center{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
 #ab-dock{display:flex;align-items:center;gap:2px;padding:5px;border-radius:999px;white-space:nowrap}
 .ab-b{display:inline-flex;align-items:center;gap:0;height:40px;padding:0 11px;transition:gap .25s ease,padding .25s ease,background .2s;border-radius:999px;font:500 .9rem var(--sans);border:0;background:none;color:var(--bone);cursor:pointer}
@@ -3743,6 +3739,12 @@ function outlook(a){
   if(nxt){ var c1=fcCat(nxt), up=CAT_RANK[c1]<CAT_RANK[c0], why=wxWord(nxt[6]);
     txt=up?"Forecast to improve to "+c1+" by "+whenTxt(nxt[0])+".":"Forecast to drop to "+c1+" around "+whenTxt(nxt[0])+(why?", with "+why:(nxt[5]!=null&&nxt[5]<=3000?", ceilings "+fmtFt(nxt[5]):""))+"."; }
   else { var last=base[base.length-1]; txt="Forecast to stay "+c0+" through "+(last[1]>=end?"the next 12 hours":whenTxt(last[1]))+"."; }
+  /* A forecast borrowed from a nearby field can start from different conditions than this airport reports now
+     (KARB LIFR while the KDTW forecast said VFR). Then "stay", "improve" and "drop" would describe the wrong field,
+     so it only says what that forecast shows. */
+  var own=stnFor(a), oc=own&&own.cat;
+  if(!r.own&&oc&&oc!==c0){ var last2=base[base.length-1];
+    txt=nxt?"Forecast shows "+c0+", then "+fcCat(nxt)+" around "+whenTxt(nxt[0])+".":"Forecast shows "+c0+" through "+(last2[1]>=end?"the next 12 hours":whenTxt(last2[1]))+"."; }
   var tempo=F.find(function(p){ return (p[2]==="TEMPO"||p[2]==="PROB"||p[3])&&p[0]<now+6*3600&&p[1]>now&&CAT_RANK[fcCat(p)]>CAT_RANK[c0]; });
   if(tempo&&!(nxt&&fcCat(nxt)===fcCat(tempo))){ var tw=wxWord(tempo[6]); txt+=" At times "+fcCat(tempo)+(tw?" in "+tw:"")+"."; }
   var gust=base.find(function(p){ return p[0]<now+6*3600&&p[8]>=20; }); if(gust) txt+=" Gusts to "+gust[8]+" kt.";
@@ -5836,7 +5838,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
 
   // Reuse the page's own Worth Knowing, with a way to hide it
   var tk=document.querySelector(".ticker");
-  if(tk){ $("ab-left").appendChild(tk); var lb=tk.querySelector(".lbl"); if(lb){ var x=document.createElement("button"); x.className="ab-x"; x.type="button"; x.textContent="×"; x.title=x.ariaLabel="Hide Worth Knowing"; x.addEventListener("click",function(e){ e.stopPropagation(); realLayer("ticker"); }); lb.appendChild(x); } }
+  if(tk){ $("ab-left").appendChild(tk); /* no close mark on Worth Knowing; it can still be turned off in Layers */ }
   // Reuse the page's own home airport form inside a sheet
   var hf=document.getElementById("home-form"); if(hf) $("ab-s-home").appendChild(hf);
   // the live site's "Headline Numbers" picker, moved into Layers (its own click handler comes with it)
@@ -6269,7 +6271,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
 <script>
 /* Every toolbar window grows out of the toolbar, on computers and phones.
    One glass shape is drawn behind the open window and the toolbar, so they read as one piece: the toolbar
-   grows up into the window (Max chose "Grow", 2026-12-03). Covers the toolbar sheets (Search, List, Layers,
+   grows up into the window (chose "Grow", 2026-12-03). Covers the toolbar sheets (Search, List, Layers,
    Explore, Home, Passport), the Explore pages (#panel) and the What's Overhead card (#mcard).
    Motion: one spring, lightly damped, in real time (slow frames skip ahead, never drag), always done within 0.9 s.
    Speed: everything is measured once per open; each frame only moves a clip path, and the blur covers only
@@ -6291,7 +6293,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
   function isOpen(w){ return w.sheet?!w.el.hidden:w.el.classList.contains("on"); }
 
   /* ---------- layers: soft shadow, glass, hairline ---------- */
-  /* frosted glass (Max's reference, 2026-12-03): heavy blur, a light milky tint that lets the map's color through,
+  /* frosted glass (reference, 2026-12-03): heavy blur, a light milky tint that lets the map's color through,
      a soft highlight at the top edge. ?glass=solid shows the old glass for comparison. */
   var frost=true; try{ frost=new URLSearchParams(location.search).get("glass")!=="solid"; }catch(e){}
   if(frost) document.body.classList.add("frost");
@@ -6474,7 +6476,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
   function finishClose(){ var w=closing; closing=null; if(w) release(w); if(!cur){ snapDock(); document.body.classList.remove("mm-on"); M=null; } }
 
   /* ---------- follow the page opening and closing its windows ---------- */
-  function enabled(){ return true; }   // phones too (Max, 2026-12-03)
+  function enabled(){ return true; }   // phones too (2026-12-03)
   function check(){
     if(muting||!enabled()) return;
     var now=null; for(var i=0;i<WINS.length;i++){ var w=WINS[i]; if(w!==closing&&isOpen(w)&&w.btn()){ now=w; break; } }

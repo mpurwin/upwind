@@ -4615,9 +4615,19 @@ hp.addEventListener("click",function(e){
 // On phones the box spans the screen with 12px margins, whatever sits beside the home pill
 function fitHomeForm(){ if(!mobile){ hf.style.left=hf.style.right=hf.style.width=""; return; } var r=hf.parentElement.getBoundingClientRect(); hf.style.right="auto"; hf.style.left=(12-r.left)+"px"; hf.style.width=(W-24)+"px"; }
 addEventListener("resize",function(){ if(hf.classList.contains("on")) fitHomeForm(); });
-function openHomeForm(){ closeOthers("home"); hf.classList.add("on"); fitHomeForm(); hin.value=home?code(home):""; hmsg.textContent=""; setTimeout(function(){hin.focus(); hin.select();},50); }
-hf.addEventListener("submit",function(e){ e.preventDefault(); var a=findApt(hin.value); if(!a){ hmsg.textContent="Couldn't find that one. Try a code like KARB."; return; } setHome(a); hf.classList.remove("on"); flyToLL(a.lat,a.lon,2.6); });
+function openHomeForm(){ if(hf.parentElement&&hf.parentElement.id==="ab-s-home"&&window.abOpenSheet){ window.abOpenSheet("home"); return; }   // the Home box lives in the toolbar now
+  closeOthers("home"); hf.classList.add("on"); fitHomeForm(); hin.value=home?code(home):""; hmsg.textContent=""; setTimeout(function(){hin.focus(); hin.select();},50); suggestHome(); }
+hf.addEventListener("submit",function(e){ e.preventDefault(); var a=findApt(hin.value)||(!hin.value.trim()&&homeSug)||null; if(!a){ hmsg.textContent="Couldn't find that one. Try a code like KARB."; return; } setHome(a); hf.classList.remove("on"); flyToLL(a.lat,a.lon,2.6); });
 document.getElementById("home-clear").addEventListener("click",function(){ setHome(null); hf.classList.remove("on"); });
+// No home yet and location already allowed: the box suggests the nearest airport, and Set Home on an empty box takes it.
+// Never asks for location itself; only uses it when it's already on.
+function nearestApt(la,lo){ var b=null,bd=1e9; APTS.forEach(function(x){ var d=Math.pow(x.lat-la,2)+Math.pow((x.lon-lo)*Math.cos(la*Math.PI/180),2); if(d<bd){ bd=d; b=x; } }); return b; }
+var homeSug=null;
+function suggestHome(){ if(home) return;
+  function put(la,lo){ if(home||!(la>41.5&&la<47.6&&lo>-90.6&&lo<-82.2)) return; var a=nearestApt(la,lo); if(!a) return; homeSug=a; hin.placeholder=code(a)+", nearest to you"; }
+  if(myPos&&myPos.src==="gps"){ put(myPos.lat,myPos.lon); return; }
+  try{ navigator.permissions.query({name:"geolocation"}).then(function(p){ if(p.state!=="granted") return;
+    navigator.geolocation.getCurrentPosition(function(pos){ put(pos.coords.latitude,pos.coords.longitude); },function(){},{timeout:6000,maximumAge:600000}); }).catch(function(){}); }catch(e){} }
 document.addEventListener("click",function(e){ if(!e.target.closest(".home")) hf.classList.remove("on"); });
 renderHome();
 // One window at a time, What's Overhead included: whichever opened last wins. The Overhead card steps aside
@@ -5890,14 +5900,16 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
     s.hidden=false; document.body.classList.add("ab-sheet-open"); document.querySelector('#ab-dock [data-ab="'+k+'"]').classList.add("on"); place(); sync();
     if(k==="search"){ var q=$("ab-q"); q.value=""; search(""); setTimeout(function(){ q.focus(); },30); }
     if(k==="list"){ listRender(true); }
-    if(k==="home"){ var hi=$("home-in"); if(hi){ hi.value=home?(home.icao||home.id):""; setTimeout(function(){ hi.focus(); hi.select(); },30); } }
+    if(k==="home"){ var hi=$("home-in"); if(hi){ hi.value=home?(home.icao||home.id):""; setTimeout(function(){ hi.focus(); hi.select(); },30); if(typeof suggestHome==="function") suggestHome(); } }
   }
   document.querySelectorAll("#ab-dock [data-ab]").forEach(function(b){ b.addEventListener("click",function(){ openSheet(b.dataset.ab); }); });
+  window.abOpenSheet=function(k){ if($(SHEETS[k]).hidden) openSheet(k); };   // the airport card's Change Home opens the Home box here
   document.querySelectorAll(".ab-close").forEach(function(b){ b.addEventListener("click",closeSheets); });
   document.addEventListener("keydown",function(e){ if(e.key==="Escape"){ closeSheets(); keyOpen(false); } });
   // A tap on the map closes an open sheet
   document.addEventListener("pointerdown",function(e){ if(e.target.closest(".ab-sheet,#ab-dock,#ab-key,#ab-keyb")) return; if(e.target.tagName==="CANVAS") closeSheets(); },true);
   if(hf) hf.addEventListener("submit",function(){ setTimeout(function(){ closeSheets(); syncHome(); },60); });
+  var hclr=$("home-clear"); if(hclr) hclr.addEventListener("click",function(){ setTimeout(function(){ closeSheets(); syncHome(); },60); });   // Clear closes the box too
   var hc=$("home-clear"); if(hc) hc.addEventListener("click",function(){ setTimeout(syncHome,60); });
 
   // Key dropdown

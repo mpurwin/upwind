@@ -2026,7 +2026,7 @@ var D = {"GEO":{"land":{"type":"FeatureCollection","features":[{"type":"Feature"
 var GEO=D.GEO, APTS=D.MI_APTS, SNAP=D.SNAP, METAR=D.METAR, ASP=D.ASP||[], TAFS=D.TAF||[], STATS=D.STATS||null, APT_STATS={};
 var SPEED=1, BASE_SPEED=1;          // replay multiplier
 // Live data relay (a free Cloudflare Worker). Leave empty to use the sample sky.
-var RELAY="https://upwind-relay.maxpurwin.workers.dev";
+var RELAY="https://relay.upwind.fly";
 try{ var qr=new URLSearchParams(location.search).get("relay"); if(qr) RELAY=qr; }catch(e){}
 /* Usage counts: how many visits use each feature, so updates follow what people actually use. Only the feature's name
    and phone or computer are sent, once per feature per visit. No cookies, IDs or stored identifiers, and browsers set
@@ -6257,7 +6257,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
     if(!err){ err=document.createElement("p"); err.className="pp-err"; f.after(err); } err.textContent="";
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){ err.textContent="Enter a valid email."; inp.focus(); return; }
     btn.disabled=true; btn.textContent="Saving\u2026";
-    var base=(typeof RELAY==="string"&&RELAY)||"https://upwind-relay.maxpurwin.workers.dev";
+    var base=(typeof RELAY==="string"&&RELAY)||"https://relay.upwind.fly";
     fetch(base.replace(/\/$/,"")+"/notify",{method:"POST",body:JSON.stringify({email:em})})
       .then(function(r){ return r.json().catch(function(){ return {ok:false}; }); })
       .then(function(j){ if(j&&j.ok){ try{ localStorage.setItem(KEY,"1"); }catch(x){} err.remove(); done(); return; } throw {srv:j&&j.error}; })

@@ -1020,8 +1020,9 @@ details.ab-more[open] summary::after{content:" −"}
 /* Explore and What's Overhead open above the toolbar, like the other panels (try-out; the right-side version is saved) */
 .panel{left:auto!important;right:var(--ab-pad)!important;width:360px!important;top:auto!important;bottom:var(--ui-bottom)!important;height:auto!important;max-height:calc(100svh - var(--ui-bottom) - 84px)!important;border-radius:18px!important}
 .panel .pbody{min-height:0}
-.mcard{left:auto!important;right:var(--ab-pad)!important;width:340px!important;top:auto!important;bottom:var(--ui-bottom)!important;max-height:min(520px,calc(100svh - var(--ui-bottom) - 96px))!important;border-radius:18px!important}
+.mcard{left:auto!important;right:var(--ab-pad)!important;width:340px!important;top:auto!important;bottom:var(--ui-bottom)!important;max-height:min(680px,calc(100svh - var(--ui-bottom) - 64px))!important;border-radius:18px!important}
 body.ab-sheet-open .mcard,body.panel-open .mcard{opacity:0!important;pointer-events:none!important}
+@media (max-width:760px){.mcard{max-height:min(520px,calc(100svh - var(--ui-bottom) - 96px))!important}.mcard .ov-sc{max-height:min(520px,calc(100svh - var(--ui-bottom,110px) - 96px))!important}}   /* phones keep the shorter card so the map shows above it */
 #aptW{top:72px!important;bottom:var(--ui-bottom)!important}
 body.ab-sheet-open #ab-left .ticker{opacity:0;pointer-events:none;transition:opacity .2s}
 body.replay #ab-bottom,body.replay .ab-sheet{opacity:0!important;pointer-events:none!important}
@@ -1610,6 +1611,7 @@ body.ab-light #toast .td{background:#c77a1c}
 .ticker .lbl{color:rgba(236,231,222,.86)!important;font-weight:600!important}
 .ticker button{color:#f7f3ec!important;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 14px rgba(0,0,0,.8),0 0 30px rgba(0,0,0,.55)!important}
 .ticker u{text-decoration-color:rgba(242,163,58,.6)!important}
+.ticker u{text-decoration:none!important}   /* Worth Knowing without the underline */
 body.ab-light .ticker .lbl{color:rgba(13,13,12,.7)!important}
 body.ab-light .ticker button{color:var(--ink)!important;text-shadow:none!important}
 @media (max-width:760px){
@@ -1626,7 +1628,7 @@ body.mode-look.ab-light #ab-dock .ab-ind.act{background:rgba(163,90,16,.14)!impo
 /* What's Overhead card: the answer first (what's over you, or the next plane and its minutes), then the rest, then the
    sky view with its buttons. Everything scrolls in an inner box: on iPhone a blurred box doesn't scroll by touch itself. */
 .mcard:has(.ov-sc){overflow:hidden!important;padding:0!important;display:flex!important;flex-direction:column}
-.mcard .ov-sc{flex:1 1 auto;min-height:0;max-height:min(520px,calc(100svh - var(--ui-bottom,110px) - 96px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 20px 18px}
+.mcard .ov-sc{flex:1 1 auto;min-height:0;max-height:min(680px,calc(100svh - var(--ui-bottom,110px) - 64px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 20px 18px}
 .mcard .ov-head{display:flex;flex-direction:column;gap:3px;margin-bottom:14px}
 .mcard .ov-head h3{margin:0}
 .mcard .ov-from{font-size:.8rem;line-height:1.35;color:var(--muted)}
@@ -1650,10 +1652,48 @@ body.mode-look.ab-light #ab-dock .ab-ind.act{background:rgba(163,90,16,.14)!impo
 .mcard .ov-sub{margin:16px 0 0;font-size:.74rem;font-weight:600;color:var(--muted)}
 .mcard .ov-list ul{margin-top:4px}
 .mcard .ov-list li:first-child{border-top:0}
-.mcard .sky-slot{margin-top:16px;padding-top:16px;border-top:1px solid rgba(236,231,222,.1)}
-.mcard .sky{margin-top:0;gap:12px}
-.mcard .sky-cap{gap:12px;font-size:.78rem}
-.mcard .sky-cap .chip{height:36px;padding:0 15px;font-size:.84rem}
+.mcard .sky-slot{margin:0 0 10px}
+.mcard .ov-head{gap:1px!important}
+/* the little map leads, full width, with the phone buttons side by side under it */
+.mcard .sky{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0}
+.mcard .sky canvas{width:100%;border-radius:14px}
+.mcard .sky-cap{align-items:stretch;max-width:none;gap:6px;font-size:.76rem}
+.mcard .sky-btns{position:absolute;top:8px;right:8px;display:flex;gap:6px}
+.mcard .sky-ib{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(236,231,222,.16);background:rgba(13,13,12,.62);color:var(--bone);cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.mcard .sky-ib[hidden]{display:none}
+.mcard .sky-ib[aria-pressed="true"]{color:var(--s2);border-color:rgba(242,163,58,.6)}
+body.ab-light .mcard .sky-ib{background:rgba(250,248,243,.78);border-color:rgba(13,13,12,.14);color:var(--ink)}
+.mcard #sky-st{font-size:.74rem;color:var(--muted);text-align:center}
+.mcard #sky-st:empty{display:none}
+/* a plane passing over: a small note pops up out of the toolbar for a few seconds */
+#ov-pop{position:fixed;z-index:12;display:flex;align-items:center;gap:10px;height:44px;padding:0 16px;box-sizing:border-box;background:var(--glass);-webkit-backdrop-filter:var(--frost-blur,blur(14px) saturate(1.2));backdrop-filter:var(--frost-blur,blur(14px) saturate(1.2));border:1px solid var(--line);border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.45);color:var(--bone);font:500 .9rem/1 var(--sans);white-space:nowrap;overflow:hidden;cursor:pointer;opacity:0;transform:translateY(10px) scale(.97);transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.3,1.15);pointer-events:none}
+#ov-pop.on{opacity:1;transform:none;pointer-events:auto}
+#ov-pop .ar{flex:none;position:relative;width:12px;height:16px;overflow:hidden;color:var(--s1)}
+#ov-pop .ar svg{position:absolute;left:0;top:0;width:12px;height:16px;animation:ovroll 1.6s ease-in-out infinite}
+@keyframes ovroll{0%{transform:translateY(100%);opacity:0}35%{transform:none;opacity:1}65%{transform:none;opacity:1}100%{transform:translateY(-100%);opacity:0}}
+#ov-pop .tg{flex:none;font-weight:700;font-size:.72rem;letter-spacing:.03em;text-transform:uppercase;color:var(--s1)}
+#ov-pop .n{font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#ov-pop .m{margin-left:auto;flex:none;font-size:.8rem;opacity:.75}
+body.ab-light #ov-pop{box-shadow:0 10px 30px rgba(13,13,12,.15);color:var(--bone)}
+body.mode-look:not(.ab-sheet-open):not(.panel-open):has(#mcard.on) #ov-pop{display:none}   /* the open card already says it */
+#ab-left .ticker{transition:opacity .25s}
+body:has(#ov-pop.on) #ab-left .ticker{opacity:0;pointer-events:none}   /* Worth Knowing steps aside while a plane passes */
+@media (prefers-reduced-motion:reduce){#ov-pop{transition:opacity .2s;transform:none}#ov-pop .ar svg{animation:none}}
+.mcard .ov-head{margin-bottom:10px}
+/* the next plane stays big; the rest are slim rows. The picked one is highlighted, here and on the map */
+.mcard .ov-card.sel{box-shadow:0 0 0 1.5px var(--s2)}
+.mcard .ov-sub{margin-top:14px}
+.mcard .ov-list ul{margin-top:6px;display:flex;flex-direction:column;gap:2px}
+.mcard .ov-list li{grid-template-columns:44px 1fr auto;align-items:center;gap:8px;padding:7px 8px;border-top:0;border-radius:10px;font-size:.86rem}
+.mcard .ov-list li .t{font-size:.82rem}
+.mcard .ov-list li b{display:block;line-height:1.25}
+.mcard .ov-list li .ov-d{display:block;font-size:.76rem;line-height:1.3}
+.mcard .ov-list li .ov-go{display:none;font-size:.74rem;font-weight:600;color:var(--s2)}
+.mcard .ov-list li.sel{background:rgba(242,163,58,.1)}
+.mcard .ov-list li.sel b{color:var(--s2)}
+.mcard .ov-list li.sel .ov-go{display:block}
+body.ab-light .mcard .ov-list li.sel{background:rgba(163,90,16,.08)}
+body.ab-light .mcard .ov-list li.sel :is(b,.ov-go){color:#8f4f0e}
 .mcard .ov-foot .acts{margin-top:14px}
 .mcard .ov-foot .fine2{margin-top:14px;line-height:1.45}
 body.ab-light .mcard .ov-card{background:rgba(163,90,16,.08);border-color:rgba(163,90,16,.28)}
@@ -3235,6 +3275,7 @@ function frame(now){
   drawLook(clock);
   SKY.tick(now);
   if(mode==="look"&&lookPos){ lookT+=dt; if(lookT>1){ lookT=0; renderLook(); } }
+  else if(ovWatch&&mode!=="look"){ lookT+=dt; if(lookT>1){ lookT=0; ovCheck(); } }
   if(LOBBY&&!chart&&lob.apt){ var la=lob.apt; ga=ga.filter(function(p){ return p===follow||p.mi||d3.geoDistance([la.lon,la.lat],[p.lon,p.lat])*3440.065<60; }); }
   if(RP.on){ stepReplay(dt); drawPlanes(RP.planes,clock); ga=[]; jets=[]; }
   else { drawPlanes(ga,clock);
@@ -4121,15 +4162,15 @@ document.getElementById("snd").addEventListener("click",function(){ var v=!sound
 
 /* ---------------- Modes: Sky, Plan a trip, Look up ---------------- */
 var mode="sky", mcard=document.getElementById("mcard"), cruise=110, trip=null, lookPos=null, lookT=0, myPos=null;
-function setMode(m,at){ if(m==="look"){ used("overhead"); if(!at&&typeof tip==="function") tip("hold",TOUCHY?"Tip: press and hold any spot on the map to see what's about to fly over it.":"Tip: right-click any spot on the map to see what's about to fly over it."); }
+function setMode(m,at){ if(m!=="look"){ var op=document.getElementById("ov-pop"); if(op) op.classList.remove("on"); } if(m==="look"){ used("overhead"); if(!at&&typeof tip==="function") tip("hold",TOUCHY?"Tip: press and hold any spot on the map to see what's about to fly over it.":"Tip: right-click any spot on the map to see what's about to fly over it."); }
   if(m==="plan"&&!home){ toast("Set your home airport first, then plan from there."); openHomeForm(); return; }
   mode=m; document.body.classList.remove("mode-sky","mode-plan","mode-look"); document.body.classList.add("mode-"+m);
   var lb=document.getElementById("look-btn"); if(lb) lb.setAttribute("aria-pressed",m==="look");
   closeCard(); closePanel(); if(follow) stopFollow();
   trip=null; SPEED=BASE_SPEED;
-  if(m==="sky"){ mcard.classList.remove("on"); lookPos=null; return; }
+  if(m==="sky"){ mcard.classList.remove("on"); if(lookPos) ovWatch=lookPos; lookPos=null; return; }   // closing the card keeps watching that spot for the pop-up
   if(m==="plan"){ renderPlan(); flyToLL(home.lat,home.lon,reachZoom()); }
-  if(m==="look"){ SPEED=1; lookPos=null;
+  if(m==="look"){ SPEED=1; lookPos=null; ovWatch=null;
     if(at){ setLook(at.lat,at.lon,!!(at.home&&home)); return; }
     if(myPos) setLook(myPos.lat,myPos.lon); else if(home){ setLook(home.lat,home.lon,true); } else renderLookAsk();
     if(navigator.geolocation){ try{ navigator.geolocation.getCurrentPosition(function(pos){ var la=pos.coords.latitude, lo=pos.coords.longitude; if(la>41.5&&la<47.6&&lo>-90.6&&lo<-82.2){ myPos={lat:la,lon:lo,src:"gps"}; if(mode==="look"&&(!lookPos||lookPos.auto)) setLook(la,lo); } },function(){},{timeout:6000,maximumAge:600000}); }catch(e){} }
@@ -4153,7 +4194,7 @@ function renderPlan(){
 mcard.addEventListener("click",function(e){
   var b=e.target.closest("[data-spd]"); if(b){ cruise=+b.dataset.spd; if(trip) renderTrip(); else renderPlan(); return; }
   var c=e.target.closest("[data-act]"); if(c){ if(c.dataset.act==="cleartrip"){ trip=null; renderPlan(); } if(c.dataset.act==="openapt"&&trip&&trip.apt){ openAirport(trip.apt); } if(c.dataset.act==="look-here"){ if(myPos) setLook(myPos.lat,myPos.lon); else if(home){ setLook(home.lat,home.lon,true); } else if(lookPos) flyToLL(lookPos.lat,lookPos.lon,7,null,true); } }
-  var li=e.target.closest("[data-pi]"); if(li){ var p=lookList[+li.dataset.pi]; if(p) openPlane(p); return; } if(e.target.closest("[data-pov]")&&lookOver) openPlane(lookOver);
+  var li=e.target.closest("[data-pi]"); if(li){ lookTap(lookList[+li.dataset.pi]); return; } if(e.target.closest("[data-pov]")&&lookOver) lookTap(lookOver); if(e.target.closest("[data-pnear]")&&lookNear) lookTap(lookNear);
 });
 function makeTrip(dest){
   var a=[home.lon,home.lat], b=[dest.lon,dest.lat], nm=d3.geoDistance(a,b)*3440.065, ip=d3.geoInterpolate(a,b), N=120, water=0, maxShore=0, lakes={};
@@ -4220,7 +4261,7 @@ function drawPlan(t){
 /* Look up: what's about to fly over you */
 var lookList=[];
 function renderLookAsk(){
-  mcard.innerHTML='<span class="k">What\'s Overhead</span><h3>Where Are You?</h3><p>Allow location, or tap your spot on the map, and we\'ll tell you what\'s about to fly overhead.</p><p class="fine2">Running in real time here, not sped up.</p>';
+  mcard.innerHTML='<h3>What\'s Overhead</h3><p>Allow location, or tap your spot on the map, and we\'ll tell you what\'s about to fly overhead.</p><p class="fine2">Running in real time here, not sped up.</p>';
   mcard.classList.add("on");
 }
 function lookFromLine(){
@@ -4230,7 +4271,7 @@ function lookFromLine(){
   var n=nearestApts(lookPos.lat,lookPos.lon,1)[0], near=n&&n.nm<15?" near "+code(n.a):"";
   return lookPos.auto?"From your home airport, "+esc(code(home))+".":"Viewing from a spot"+near+".";
 }
-function setLook(lat,lon,auto){ lookPos={lat:lat,lon:lon,auto:!!auto}; flyToLL(lat,lon,Math.min(12,Math.max(7,T.k)),null,true); renderLook(); }
+function setLook(lat,lon,auto){ lookPos={lat:lat,lon:lon,auto:!!auto}; lookSel=null; flyToLL(lat,lon,Math.min(12,Math.max(7,T.k)),null,true); renderLook(); }
 function predict(p){
   var dx=(p.lon-lookPos.lon)*60*Math.cos(lookPos.lat*Math.PI/180), dy=(p.lat-lookPos.lat)*60, r=p.trk*Math.PI/180, vx=Math.sin(r)*p.gs/60, vy=Math.cos(r)*p.gs/60;
   var vv=vx*vx+vy*vy, tm=vv?-(dx*vx+dy*vy)/vv:0, cx=dx+vx*tm, cy=dy+vy*tm;
@@ -4238,42 +4279,66 @@ function predict(p){
 }
 // Is the spot being looked from the viewer's own location (GPS or a spot they tapped as theirs) or their home field?
 function lookIsYou(){ if(!lookPos) return false; var mine=myPos&&Math.abs(myPos.lat-lookPos.lat)<1e-6&&Math.abs(myPos.lon-lookPos.lon)<1e-6; return !!(mine||lookPos.auto); }
-var lookOver=null;
+var lookOver=null, lookSel=null, lookNear=null;
+// what it is, in words anyone knows
+var KINDWORD={heli:"Helicopter",widebody:"Big Jet",twinwide:"Big Jet",airliner:"Airliner",b738:"Airliner",a320:"Airliner",e175:"Airliner",crj:"Airliner",q400:"Airliner",regional:"Airliner",
+  bizjet:"Business Jet",citation:"Business Jet",gulf:"Business Jet",pc12:"Turboprop",kingair:"Turboprop",twin:"Twin-Engine Plane",single:"Small Plane",c172:"Small Plane",pa28:"Small Plane",sr22:"Small Plane",be36:"Small Plane"};
+function kindWord(p){ return KINDWORD[p._shp||(p._shp=shapeOf(p))]||KINDWORD[p.kind]||"Plane"; }
+// the plane picked in the list (highlighted on the little map); the next one over you until something else is tapped
+function lookPick(){ return lookSel&&(lookList.indexOf(lookSel)>=0||lookSel===lookOver||(lookSel._pr&&lookSel._pr.now<1.5&&planes.indexOf(lookSel)>=0))?lookSel:(lookOver||lookList[0]||lookNear||null); }
+function lookTap(p){ if(!p) return; if(p===lookPick()){ openPlane(p); return; } lookSel=p; renderLook(); }
+var ovPopT=0, ovPopLast=null, ovWatch=null;
+// card closed: still watch the last spot and pop up each plane as it passes
+function ovCheck(){ lookPos=ovWatch; var hit=null;
+  planes.forEach(function(p){ if(p.fade<0.5) return; var pr=predict(p); p._pr=pr;
+    if(pr.now<1.5||(pr.dmin<3&&pr.t>-0.05&&pr.t<0.3)){ if(!hit||pr.now<hit._pr.now) hit=p; } });
+  lookPos=null; if(hit&&hit!==ovPopLast){ ovPopLast=hit; ovPop(hit); } }
+function ovPop(p){ var el=document.getElementById("ov-pop"); if(!el){ el=document.createElement("div"); el.id="ov-pop"; el.setAttribute("role","status"); document.body.appendChild(el);
+    el.addEventListener("click",function(){ var p=el.__p, w=ovWatch; el.classList.remove("on");
+      if(mode!=="look"&&w){ setMode("look",true); setLook(w.lat,w.lon,w.auto); }   // card closed: open What's Overhead fully on that spot
+      if(p&&lookPos){ lookSel=p; renderLook(); } }); }
+  el.__p=p; el.innerHTML='<span class="ar" aria-hidden="true"><svg viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14V3M2 7l4-4 4 4"/></svg></span><span class="tg">'+(p._pr&&p._pr.now<1.5?'Overhead Now':'Passing Now')+'</span><span class="n">'+esc(p.name)+'</span><span class="m">'+fmtAlt(p.alt)+'</span>';
+  var dock=document.getElementById("ab-dock"), r=dock&&dock.getBoundingClientRect();   // as wide as the toolbar, just above it
+  if(r&&r.width){ el.style.left=r.left+"px"; el.style.width=r.width+"px"; el.style.bottom=(innerHeight-r.top+8)+"px"; } else { el.style.left="12px"; el.style.width=(innerWidth-24)+"px"; el.style.bottom="96px"; }
+  requestAnimationFrame(function(){ el.classList.add("on"); }); clearTimeout(ovPopT); ovPopT=setTimeout(function(){ el.classList.remove("on"); },8000); }
 function renderLook(){
   if(!lookPos) return;
   var cand=[], nearest=null;
   planes.forEach(function(p){ if(p.fade<0.5) return; var pr=predict(p); p._pr=pr; if(pr.now>60) return;
     if(!nearest||pr.now<nearest._pr.now) nearest=p;
     if(pr.t>0&&pr.t<12&&pr.dmin<3) cand.push(p); });
-  cand.sort(function(a,b){return a._pr.t-b._pr.t;}); lookList=cand.slice(0,4);
+  cand.sort(function(a,b){return a._pr.t-b._pr.t;}); lookList=cand.slice(0,4); lookNear=nearest;
   lookOver=planes.filter(function(p){ return p._pr&&p._pr.now<1.5&&p.fade>0.5; }).sort(function(a,b){ return a._pr.now-b._pr.now; })[0]||null;
+  // as a plane passes (right over you, or its closest point within 3 nm), a note pops up out of the toolbar, once per plane
+  var passing=lookOver||cand.filter(function(p){ return p._pr.t<0.3; })[0]||null;
+  if(passing&&passing!==ovPopLast){ ovPopLast=passing; ovPop(passing); }
   mcard.classList.add("on");
   var self=lookIsYou(), you=self?"You":"Here", ttl=self?"Above You":(lookPos.auto&&home?"Above "+code(home):"Above This Spot");
   function mins(t){ return t<1?"&lt;1":String(Math.round(t)); }
-  function how(p){ var pr=p._pr; return fmtAlt(p.alt)+" · from the "+pr.from+(pr.dmin<0.8?", right overhead":", "+pr.dmin.toFixed(1)+" nm "+pr.side+" of "+(self?"you":"here")); }
+  function how(p){ return kindWord(p)+" · "+fmtAlt(p.alt)+" · from the "+p._pr.from; }
   function put(el,h){ if(el&&el.__h!==h){ el.__h=h; el.innerHTML=h; } }
   // the frame is built once; each second only the parts that changed are redrawn (rebuilding all of it flickered)
   if(!mcard.querySelector(".ov-head")){
     // everything sits in an inner box that scrolls: on iPhone a blurred box doesn't scroll by touch itself
-    mcard.innerHTML='<div class="ov-sc"><div class="ov-head"><span class="k">What\'s Overhead</span><h3></h3><span class="ov-from"></span></div>'+
-      '<div class="ov-hero"></div><div class="ov-list"></div>'+(SKY&&SKY.on?'<div class="sky-slot"></div>':'')+'<div class="ov-foot"></div></div>'; }
-  var h3=mcard.querySelector(".ov-head h3"); if(h3.textContent!==ttl) h3.textContent=ttl;
+    mcard.innerHTML='<div class="ov-sc"><div class="ov-head"><h3>What\'s Overhead</h3><span class="ov-from"></span></div>'+
+      '<div class="sky-slot"></div><div class="ov-hero"></div><div class="ov-list"></div><div class="ov-foot"></div></div>'; }
   put(mcard.querySelector(".ov-from"),esc(lookFromLine().replace(/\.$/,"")));
-  var hero, rest=lookList;
+  var hero, rest=lookList, pick=lookPick(), sel=function(p){ return p===pick?" sel":""; };
   if(lookOver){
-    hero='<div class="ov-card ov-now" data-pov="1" role="button" tabindex="0"><span class="ov-dot" aria-hidden="true"></span><div class="ov-txt"><span class="ov-tag">Overhead Now</span><b>'+esc(lookOver.name)+'</b><span>'+fmtAlt(lookOver.alt)+' · Look up</span></div></div>';
+    hero='<div class="ov-card ov-now'+sel(lookOver)+'" data-pov="1" role="button" tabindex="0"><span class="ov-dot" aria-hidden="true"></span><div class="ov-txt"><span class="ov-tag">Overhead Now</span><b>'+esc(lookOver.name)+'</b><span>'+kindWord(lookOver)+' · '+fmtAlt(lookOver.alt)+' · '+(lookOver._pr.now<0.6?'look straight up':'look '+cardinal((Math.atan2((lookOver.lon-lookPos.lon)*Math.cos(lookPos.lat*Math.PI/180),lookOver.lat-lookPos.lat)*180/Math.PI+360)%360))+'</span></div></div>';
     rest=lookList.filter(function(p){ return p!==lookOver; });
   } else if(lookList.length){ var p=lookList[0];
-    hero='<div class="ov-card ov-next" data-pi="0" role="button" tabindex="0"><div class="ov-min"><b>'+mins(p._pr.t)+'</b><span>min</span></div><div class="ov-txt"><span class="ov-tag">Next Over '+you+'</span><b>'+esc(p.name)+'</b><span>'+how(p)+'</span></div></div>';
+    hero='<div class="ov-card ov-next'+sel(p)+'" data-pi="0" role="button" tabindex="0"><div class="ov-min"><b>'+mins(p._pr.t)+'</b><span>min</span></div><div class="ov-txt"><span class="ov-tag">Next Over '+you+'</span><b>'+esc(p.name)+'</b><span>'+how(p)+'</span></div></div>';
     rest=lookList.slice(1);
   } else {
-    var cl=nearest?esc(an(nearest.name))+', '+nearest._pr.now.toFixed(0)+' nm '+cardinal((Math.atan2((nearest.lon-lookPos.lon)*Math.cos(lookPos.lat*Math.PI/180),nearest.lat-lookPos.lat)*180/Math.PI+360)%360)+' at '+fmtAlt(nearest.alt)+'.':'';
-    hero='<div class="ov-card ov-quiet"><div class="ov-txt"><span class="ov-tag">Quiet Overhead</span><b>Nothing headed over '+(self?'you':'here')+' in the next 12 minutes.</b>'+(cl?'<span>Closest: '+cl+'</span>':'')+'</div></div>';
+    if(nearest){ var nb=cardinal((Math.atan2((nearest.lon-lookPos.lon)*Math.cos(lookPos.lat*Math.PI/180),nearest.lat-lookPos.lat)*180/Math.PI+360)%360);
+      hero='<div class="ov-card ov-quiet'+sel(nearest)+'" data-pnear="1" role="button" tabindex="0"><div class="ov-txt"><span class="ov-tag">Closest to '+you+' Now</span><b>'+esc(nearest.name)+'</b><span>'+kindWord(nearest)+' · '+fmtAlt(nearest.alt)+' · '+nearest._pr.now.toFixed(0)+' nm '+nb+'. Nothing headed over '+(self?'you':'here')+' in the next 12 minutes.</span></div></div>'; }
+    else hero='<div class="ov-card ov-quiet"><div class="ov-txt"><span class="ov-tag">Quiet Overhead</span><b>No planes near '+(self?'you':'here')+' right now.</b></div></div>';
   }
   put(mcard.querySelector(".ov-hero"),hero);
-  put(mcard.querySelector(".ov-list"),rest.length?'<div class="ov-sub">Then</div><ul>'+rest.map(function(p){ return '<li data-pi="'+lookList.indexOf(p)+'"><span class="t">'+mins(p._pr.t)+' min</span><div><b>'+esc(p.name)+'</b><br><span>'+how(p)+'</span></div></li>'; }).join("")+'</ul>':'');
+  put(mcard.querySelector(".ov-list"),rest.length?'<div class="ov-sub">Then</div><ul>'+rest.map(function(p){ return '<li data-pi="'+lookList.indexOf(p)+'" class="'+sel(p).trim()+'"><span class="t">'+mins(p._pr.t)+' min</span><div><b>'+esc(p.name)+'</b><span class="ov-d">'+how(p)+'</span></div><span class="ov-go">Details \u203a</span></li>'; }).join("")+'</ul>':'');
   put(mcard.querySelector(".ov-foot"),(self?'':'<div class="acts"><button class="btn ghost" data-act="look-here">Back to My Location</button></div>')+
-    '<p class="fine2">Real time, from each plane\'s current track. '+(TOUCHY?'Press and hold':'Right-click')+' any spot on the map to look from there.</p>');
+    '<p class="fine2">Tap a plane to find it on the map. Real time, from each plane\'s current track. '+(TOUCHY?'Press and hold':'Right-click')+' any spot on the big map to look from there.</p>');
 }
 function drawLook(t){
   if(mode!=="look"||!lookPos) return;
@@ -4296,75 +4361,80 @@ function drawLook(t){
    screen). North is up, or on phones the dial can follow the direction the phone is facing. */
 var SKY=(function(){
   var el=document.createElement("div"); el.className="sky";
-  el.innerHTML='<canvas aria-label="Sky view: planes by direction and height above the horizon" role="img"></canvas>'+
-    '<div class="sky-cap"><span id="sky-st">North is up. The middle is straight above you, the edge is the horizon.</span>'+
-    '<div class="sky-btns"><button class="chip" id="sky-cam">Camera View</button><button class="chip" id="sky-cmp" hidden aria-pressed="false">Use Phone Compass</button></div></div>';
+  el.innerHTML='<canvas aria-label="Map of the sky around you: the planes about to pass over, the one you picked highlighted" role="img"></canvas>'+
+    '<div class="sky-btns"><button class="sky-ib" id="sky-cam" hidden aria-label="Camera view" title="Camera view"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.6-2h6.8L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.4"/></svg></button><button class="sky-ib" id="sky-cmp" hidden aria-pressed="false" aria-label="Turn the map with your phone" title="Turn with your phone"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M14.8 9.2l-1.8 4.6-4.6 1.8 1.8-4.6z"/></svg></button></div><span id="sky-st"></span>';
   var cv=el.querySelector("canvas"), c=cv.getContext("2d"), st=el.querySelector("#sky-st"), cmpB=el.querySelector("#sky-cmp");
-  var S=0, dpr=1, last=0, heading=null, follow=false, hits=[];
-  // phones and tablets only: it is meant to be held up to the sky
+  var SW=0, SH=0, dpr=1, last=0, heading=null, follow=false, hits=[];
+  // phones and tablets: the camera view and the phone compass (they are meant to be held up to the sky)
   var touch=!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
-  if(touch&&"DeviceOrientationEvent" in window) cmpB.hidden=false;
+  if(touch){ el.querySelector("#sky-cam").hidden=false; if("DeviceOrientationEvent" in window) cmpB.hidden=false; }
   el.querySelector("#sky-cam").addEventListener("click",function(e){ e.stopPropagation(); if(follow) stopCmp(); CAM.open(); });
   function slot(){ var s=mcard.querySelector(".sky-slot"); if(s&&el.parentNode!==s) s.appendChild(el); return !!s; }
-  function groundEl(){ var n=nearestApts(lookPos.lat,lookPos.lon,1)[0]; return n&&n.nm<15?n.a.el||0:700; }
-  function altOf(p){ return V3&&V3.trueAlt?V3.trueAlt(p):p.alt; }
-  // direction (degrees from north) and height above the horizon (degrees) of a point, seen from where you are
-  function look(lat,lon,alt,gEl){ var dx=(lon-lookPos.lon)*60*Math.cos(lookPos.lat*Math.PI/180), dy=(lat-lookPos.lat)*60, d=Math.hypot(dx,dy);
-    return {az:(Math.atan2(dx,dy)*180/Math.PI+360)%360, el:Math.atan2(alt-gEl,Math.max(1,d*6076))*180/Math.PI, nm:d}; }
-  function rad(elv){ return 1-Math.sqrt(Math.max(0,Math.min(90,elv))/90); }
-  function xy(az,elv){ var R=S/2-20, r=R*rad(elv), a=(az-(follow&&heading!=null?heading:0))*Math.PI/180; return [S/2+Math.sin(a)*r, S/2-Math.cos(a)*r]; }
+  /* The little map: a few miles around the spot, north up (or turned with the phone), streets faint for reference.
+     Each plane about to pass over draws with its track; the one picked in the list glows and is labeled. */
+  var VIEW_NM=3.2;   // from the spot to the top and bottom edges
   function draw(){ if(!lookPos||!slot()) return;
-    var w=Math.round(el.clientWidth)||240, want=Math.min(w,mobile?236:250); dpr=Math.min(2,devicePixelRatio||1);
-    if(S!==want){ S=want; cv.width=S*dpr; cv.height=S*dpr; cv.style.width=cv.style.height=S+"px"; }
-    c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,S,S);
-    var R=S/2-18, cx=S/2, cy=S/2, rot=follow&&heading!=null?heading:0, font=getComputedStyle(document.body).fontFamily;
-    var light=document.body.classList.contains("ab-light"), ink=light?"13,13,12":"236,231,222";
-    // the sky: one disc and its horizon, a faint ring halfway up, a dot for you in the middle
-    c.fillStyle="rgba("+ink+",.045)"; c.beginPath(); c.arc(cx,cy,R,0,7); c.fill();
-    c.strokeStyle="rgba("+ink+",.2)"; c.lineWidth=1; c.stroke();
-    c.strokeStyle="rgba("+ink+",.08)"; c.beginPath(); c.arc(cx,cy,R*rad(45),0,7); c.stroke();
-    c.fillStyle="rgba("+ink+",.55)"; c.beginPath(); c.arc(cx,cy,2.5,0,7); c.fill();
-    // north on the rim, the other three quieter
-    c.font="600 10px "+font; c.textAlign="center"; c.textBaseline="middle";
-    [["N",0],["E",90],["S",180],["W",270]].forEach(function(k){ var a=(k[1]-rot)*Math.PI/180; c.fillStyle=k[0]==="N"?"#e8692c":"rgba("+ink+",.4)"; c.fillText(k[0],cx+Math.sin(a)*(R+10),cy-Math.cos(a)*(R+10)); });
-    var gEl=groundEl(), list=[], lead=lookOver||lookList[0]||null; hits=[];
-    planes.forEach(function(p){ if((p.gone&&p.fade<0.5)||p.orb) return; var alt=altOf(p), v=look(p.lat,p.lon,alt,gEl), next=lookList.indexOf(p)>=0||p===lookOver;
-      if(!next&&(v.nm>25||v.el<0.5)) return; if(isJet(p)&&!layers.jets&&!next) return; list.push({p:p,v:v,alt:alt,next:next}); });
-    // only the lead plane shows where it's headed: one soft line
-    list.forEach(function(it){ if(it.p!==lead) return; var p=it.p, pr=p._pr||{t:0}, tEnd=Math.min(12,Math.max(2,pr.t+2)), r=p.trk*Math.PI/180;
-      c.strokeStyle="rgba(242,163,58,.45)"; c.lineWidth=1.5; c.lineCap="round"; c.beginPath();
-      for(var t=0;t<=tEnd;t+=0.25){ var la=p.lat+Math.cos(r)*p.gs/60*t/60, lo=p.lon+Math.sin(r)*p.gs/60*t/60/Math.cos(p.lat*Math.PI/180), v=look(la,lo,it.alt,gEl), q=xy(v.az,v.el);
-        if(t) c.lineTo(q[0],q[1]); else c.moveTo(q[0],q[1]); }
-      c.stroke(); });
-    list.sort(function(a,b){ return (a.next-b.next)||(a.v.el-b.v.el); });
-    var labels=[];
-    list.forEach(function(it){ var p=it.p, q=xy(it.v.az,it.v.el);
-      if(!it.next){ c.fillStyle="rgba("+(light?"13,13,12":BC[band(p.alt)])+",.5)"; c.beginPath(); c.arc(q[0],q[1],2.2,0,7); c.fill(); hits.push({x:q[0],y:q[1],p:p}); return; }
-      var shp=p._shp||(p._shp=shapeOf(p)), s=(SHAPE_SIZE[shp]||5)*1.45;
-      if(p===lead){ var gr=c.createRadialGradient(q[0],q[1],0,q[0],q[1],s+12); gr.addColorStop(0,"rgba(242,163,58,.35)"); gr.addColorStop(1,"rgba(242,163,58,0)"); c.fillStyle=gr; c.beginPath(); c.arc(q[0],q[1],s+12,0,7); c.fill(); }
-      c.fillStyle=c.strokeStyle=light?"#a35a10":"#f2a33a";
-      if(shp==="heli") heliGlyph(c,q[0],q[1],0,s,clock); else shapeGlyph(c,q[0],q[1],(p.trk-rot)*Math.PI/180,s,shp);
-      hits.push({x:q[0],y:q[1],p:p}); labels.push({q:q,s:s,p:p}); });
-    // a short label on the lead plane and the one after it, nothing else
-    c.font="600 10.5px "+font; c.textAlign="left"; c.textBaseline="middle"; var put=[];
-    labels.sort(function(a,b){ return (b.p===lead)-(a.p===lead); }).slice(0,2).forEach(function(l){ var p=l.p, txt=(p.t||p.name||"")+" · "+fmtAlt(p.alt), tw=c.measureText(txt).width;
-      var x=l.q[0]+l.s+7, y=l.q[1]; if(x+tw>S-2) x=l.q[0]-l.s-7-tw; x=Math.max(2,x);
-      if(put.some(function(b){ return x<b[0]+b[2]&&x+tw>b[0]&&Math.abs(y-b[1])<13; })) y+=14; put.push([x,y,tw]);
-      c.lineWidth=3; c.strokeStyle=light?"rgba(250,248,243,.9)":"rgba(13,13,12,.85)"; c.strokeText(txt,x,y);
-      c.fillStyle=p===lead?(light?"#8f4f0e":"#f2a33a"):"rgba("+ink+",.85)"; c.fillText(txt,x,y); });
-    c.textBaseline="alphabetic"; }
-  cv.addEventListener("click",function(e){ var r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, best=null, bd=16;
-    hits.forEach(function(h){ var d=Math.hypot(h.x-x,h.y-y); if(d<bd){ bd=d; best=h.p; } }); if(best) openPlane(best); });
+    var w=Math.round(el.clientWidth)||300, h=Math.round(Math.min(190,Math.max(150,w*0.5))); dpr=Math.min(2,devicePixelRatio||1);
+    if(SW!==w||SH!==h){ SW=w; SH=h; cv.width=w*dpr; cv.height=h*dpr; cv.style.width=w+"px"; cv.style.height=h+"px"; }
+    c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
+    var light=document.body.classList.contains("ab-light"), ink=light?"13,13,12":"236,231,222", font=getComputedStyle(document.body).fontFamily;
+    var cx=w/2, cy=h/2, k=(h/2)/VIEW_NM, rot=(follow&&heading!=null?heading:0)*Math.PI/180, cr=Math.cos(rot), sr=Math.sin(rot), cosL=Math.cos(lookPos.lat*Math.PI/180);
+    function P(lat,lon){ var dx=(lon-lookPos.lon)*60*cosL, dy=(lat-lookPos.lat)*60, x=dx*cr-dy*sr, y=dx*sr+dy*cr; return [cx+x*k, cy-y*k]; }
+    c.save(); roundRect(c,0,0,w,h,14); c.clip();
+    c.fillStyle=light?"rgba(13,13,12,.05)":"rgba(0,0,0,.28)"; c.fillRect(0,0,w,h);
+    // streets, water and runways from the same map tiles as the big map, kept faint
+    if(STR.url&&!STR.off){ strLib(); if(STR.lib===2){ STR.n++;
+      var z=13, n=Math.pow(2,z), span=Math.hypot(w,h)/2/k/60, lat0=lookPos.lat-span, lat1=lookPos.lat+span, lon0=lookPos.lon-span/cosL, lon1=lookPos.lon+span/cosL;
+      function tx(lon){ return Math.floor((lon+180)/360*n); } function ty(lat){ var r=lat*Math.PI/180; return Math.floor((1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n); }
+      function tl(x,y){ var v=Math.PI-2*Math.PI*y/n; return [180/Math.PI*Math.atan(0.5*(Math.exp(v)-Math.exp(-v))), x/n*360-180]; }
+      for(var X=tx(lon0);X<=tx(lon1);X++) for(var Y=ty(lat1);Y<=ty(lat0);Y++){ var t=strTile(z,X,Y); if(!t||!t.d) continue; var d=t.d;
+        var o=tl(X,Y), e=tl(X+1,Y), s2=tl(X,Y+1), O=P(o[0],o[1]), E=P(e[0],e[1]), S2=P(s2[0],s2[1]);
+        var ux=(E[0]-O[0])/4096, uy=(E[1]-O[1])/4096, vx=(S2[0]-O[0])/4096, vy=(S2[1]-O[1])/4096, sc=Math.hypot(ux,uy);
+        c.save(); c.setTransform(dpr*ux,dpr*uy,dpr*vx,dpr*vy,dpr*O[0],dpr*O[1]); c.lineJoin=c.lineCap="round";
+        c.fillStyle=light?"rgba(70,110,150,.09)":"rgba(90,130,170,.1)"; c.fill(d.water);
+        [["minor_road",0.6,0.035],["major_road",1,0.065],["highway",1.5,0.1]].forEach(function(r){ c.lineWidth=r[1]/sc; c.strokeStyle="rgba("+ink+","+r[2]+")"; c.stroke(d.roads[r[0]]); });
+        c.lineCap="butt"; c.lineWidth=3/sc; c.strokeStyle="rgba("+ink+",.16)"; c.stroke(d.rw);
+        c.restore(); } } }
+    var lead=lookPick(), next=lookList.slice(); if(lookOver&&next.indexOf(lookOver)<0) next.unshift(lookOver); if(!next.length&&lookNear) next.push(lookNear); hits=[];
+    // every other plane nearby: a quiet dot
+    planes.forEach(function(p){ if((p.gone&&p.fade<0.5)||p.orb||next.indexOf(p)>=0) return; if(isJet(p)&&!layers.jets) return; var q=P(p.lat,p.lon);
+      if(q[0]<-8||q[1]<-8||q[0]>w+8||q[1]>h+8) return; c.fillStyle="rgba("+(light?"13,13,12":BC[band(p.alt)])+",.45)"; c.beginPath(); c.arc(q[0],q[1],2.2,0,7); c.fill(); hits.push({x:q[0],y:q[1],p:p}); });
+    // you, in the middle
+    var ph=(performance.now()/2000)%1; c.strokeStyle="rgba("+ink+","+(0.5*(1-ph)).toFixed(3)+")"; c.lineWidth=1.3; c.beginPath(); c.arc(cx,cy,5+ph*16,0,7); c.stroke();
+    c.fillStyle=light?"#0d0d0c":"#f4e2c6"; c.beginPath(); c.arc(cx,cy,4.5,0,7); c.fill(); c.strokeStyle=light?"#faf8f3":"#0d0d0c"; c.lineWidth=2; c.stroke();
+    // the planes about to pass over: their track ahead, then the plane; the picked one last, on top
+    next.sort(function(a,b){ return (a===lead)-(b===lead); }).forEach(function(p){ var on=p===lead, r=p.trk*Math.PI/180, pr=p._pr||{t:0}, tEnd=Math.max(1,pr.t+1.5), q=P(p.lat,p.lon);
+      c.save(); c.setLineDash(on?[]:[3,4]); c.lineCap="round"; c.lineWidth=on?2:1.2; c.strokeStyle=on?(light?"rgba(163,90,16,.75)":"rgba(242,163,58,.8)"):"rgba("+ink+",.3)"; c.beginPath(); c.moveTo(q[0],q[1]);
+      for(var tt=0.25;tt<=tEnd;tt+=0.25){ var la=p.lat+Math.cos(r)*p.gs/60*tt/60, lo=p.lon+Math.sin(r)*p.gs/60*tt/60/Math.cos(p.lat*Math.PI/180), z2=P(la,lo); c.lineTo(z2[0],z2[1]); } c.stroke(); c.restore();
+      var inside=q[0]>=6&&q[1]>=6&&q[0]<=w-6&&q[1]<=h-6, shp=p._shp||(p._shp=shapeOf(p)), sz=(SHAPE_SIZE[shp]||5)*(on?1.7:1.3), col=on?(light?"#a35a10":"#f2a33a"):(light?"rgba(13,13,12,.75)":"rgba(244,226,198,.85)");
+      if(!inside){ // still far off: an arrow on the edge pointing to it, with its minutes
+        var dx=q[0]-cx, dy=q[1]-cy, f=Math.min((w/2-14)/Math.abs(dx||1e-6),(h/2-14)/Math.abs(dy||1e-6)), ex=cx+dx*f, ey=cy+dy*f, an=Math.atan2(dy,dx);
+        c.save(); c.translate(ex,ey); c.rotate(an); c.fillStyle=col; c.beginPath(); c.moveTo(7,0); c.lineTo(-4,-5); c.lineTo(-2,0); c.lineTo(-4,5); c.closePath(); c.fill(); c.restore();
+        if(!on){ c.font="600 10px "+font; c.textAlign="center"; c.textBaseline="middle"; var lbl=(pr.t<1?"<1":Math.round(pr.t))+" min", lx=Math.max(18,Math.min(w-18,ex-Math.cos(an)*16)), ly=Math.max(10,Math.min(h-10,ey-Math.sin(an)*14));
+        c.lineWidth=3; c.strokeStyle=light?"rgba(250,248,243,.9)":"rgba(13,13,12,.85)"; c.strokeText(lbl,lx,ly); c.fillStyle=col; c.fillText(lbl,lx,ly); } hits.push({x:ex,y:ey,p:p}); q=[ex,ey]; sz=6; }
+      else {
+        if(on){ var gr=c.createRadialGradient(q[0],q[1],0,q[0],q[1],sz+14); gr.addColorStop(0,"rgba(242,163,58,.4)"); gr.addColorStop(1,"rgba(242,163,58,0)"); c.fillStyle=gr; c.beginPath(); c.arc(q[0],q[1],sz+14,0,7); c.fill(); }
+        c.fillStyle=c.strokeStyle=col; if(shp==="heli") heliGlyph(c,q[0],q[1],0,sz,clock); else shapeGlyph(c,q[0],q[1],p.trk*Math.PI/180-rot,sz,shp); hits.push({x:q[0],y:q[1],p:p}); }
+      if(on){ var txt=(p.name||p.t||"")+" · "+fmtAlt(p.alt)+(inside||!(pr.t>0)||lookList.indexOf(p)<0?"":" · "+(pr.t<1?"<1":Math.round(pr.t))+" min"); c.font="600 11px "+font; c.textAlign="left"; c.textBaseline="middle"; var tw=c.measureText(txt).width, x=q[0]+sz+8, y=q[1];
+        if(x+tw>w-6) x=q[0]-sz-8-tw; x=Math.max(6,x); y=Math.max(10,Math.min(h-10,y));
+        c.lineWidth=3; c.strokeStyle=light?"rgba(250,248,243,.92)":"rgba(13,13,12,.88)"; c.strokeText(txt,x,y); c.fillStyle=col; c.fillText(txt,x,y); } });
+    // north marker, top left
+    c.save(); c.translate(16,16); c.rotate(-rot); c.fillStyle="#e8692c"; c.font="700 10px "+font; c.textAlign="center"; c.textBaseline="middle"; c.fillText("N",0,1); c.beginPath(); c.moveTo(0,-10); c.lineTo(3,-6); c.lineTo(-3,-6); c.closePath(); c.fill(); c.restore();
+    c.restore();
+    c.strokeStyle="rgba("+ink+",.12)"; c.lineWidth=1; roundRect(c,0.5,0.5,w-1,h-1,14); c.stroke(); }
+  cv.addEventListener("click",function(e){ e.stopPropagation(); var r=cv.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, best=null, bd=22;
+    hits.forEach(function(h){ var d=Math.hypot(h.x-x,h.y-y); if(d<bd){ bd=d; best=h.p; } }); if(!best) return;
+    if(lookList.indexOf(best)>=0||best===lookOver) lookTap(best); else openPlane(best); });
   // phone compass: iPhones report a compass heading directly; Android reports orientation against north
   function onOri(e){ var h=null;
     if(typeof e.webkitCompassHeading==="number") h=e.webkitCompassHeading;
     else if(e.absolute&&typeof e.alpha==="number") h=(360-e.alpha)%360;
     if(h==null) return; heading=heading==null?h:(heading+((h-heading+540)%360-180)*0.25+360)%360;
     if(follow) st.textContent="Turned with your phone, facing "+cardinal(heading)+"."; }
-  function stopCmp(){ follow=false; cmpB.setAttribute("aria-pressed",false); cmpB.textContent="Use Phone Compass";
+  function stopCmp(){ follow=false; cmpB.setAttribute("aria-pressed",false);
     removeEventListener("deviceorientationabsolute",onOri); removeEventListener("deviceorientation",onOri);
-    st.textContent="North is up. The middle is straight above you, the edge is the horizon."; }
-  function startCmp(){ follow=true; heading=null; cmpB.setAttribute("aria-pressed",true); cmpB.textContent="North Up";
+    st.textContent=""; }
+  function startCmp(){ follow=true; heading=null; cmpB.setAttribute("aria-pressed",true);
     st.textContent="Hold your phone flat, screen up, and turn to face a direction.";
     if("ondeviceorientationabsolute" in window) addEventListener("deviceorientationabsolute",onOri); else addEventListener("deviceorientation",onOri);
     setTimeout(function(){ if(follow&&heading==null){ stopCmp(); st.textContent="Couldn't read this phone's compass, so north stays up."; } },4000); }
@@ -4373,8 +4443,8 @@ var SKY=(function(){
     if(D&&typeof D.requestPermission==="function") D.requestPermission().then(function(r){ if(r==="granted") startCmp(); else st.textContent="Compass access wasn't allowed, so north stays up."; }).catch(function(){ st.textContent="Compass access wasn't allowed, so north stays up."; });
     else startCmp(); });
   return {
-    on:touch,
-    tick:function(now){ if(!touch||mode!=="look"||!lookPos||!mcard.classList.contains("on")){ if(follow&&mode!=="look") stopCmp(); return; } if(now-last<(follow?50:120)) return; last=now; draw(); }
+    on:true,
+    tick:function(now){ if(mode!=="look"||!lookPos||!mcard.classList.contains("on")){ if(follow&&mode!=="look") stopCmp(); return; } if(now-last<(follow?50:120)) return; last=now; draw(); }
   };
 })();
 
@@ -4770,6 +4840,7 @@ var tour=(function(){
     tourBand=-1; clearInterval(bandT); mapDirty=true;
     var V=v3(); if(V&&V.orbit) V.orbit(false);
     if(mode!=="sky") setMode("sky");
+    ovWatch=null;
     if(!keep.v3&&V&&V.on) V.exit();
     if(!keep.follow&&follow) stopFollow();
     if(!keep.card&&card.classList.contains("on")) closeCard();

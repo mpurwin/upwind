@@ -10,21 +10,29 @@
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"Calogen Exp";src:url("/fonts/calogen-exp-italic.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap}
 :root{--ink:#0d0d0c;--bone:#ece7de;--muted:#a39d92;--s1:#e8692c;--s2:#f2a33a;--s3:#f4e2c6}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
-body{background:var(--ink);color:var(--bone);font-family:"Hanken Grotesk",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 24px max(36px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
-main{text-align:center;max-width:420px}
+body{background:var(--ink);color:var(--bone);font-family:"Hanken Grotesk",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:max(36px,env(safe-area-inset-top)) 24px max(36px,env(safe-area-inset-bottom));overflow:hidden;-webkit-font-smoothing:antialiased}
+main{position:relative;z-index:1;text-align:center;max-width:420px}
+.scope{position:fixed;left:50%;top:50%;width:170vmax;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;opacity:.6;
+background:
+ linear-gradient(rgba(236,231,222,.06),rgba(236,231,222,.06)) center/1px 100% no-repeat,
+ linear-gradient(rgba(236,231,222,.06),rgba(236,231,222,.06)) center/100% 1px no-repeat,
+ repeating-radial-gradient(circle,transparent 0 99px,rgba(236,231,222,.07) 99px 100px)}
+.scope:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 300deg,rgba(232,105,44,0) 0deg,rgba(232,105,44,.04) 30deg,rgba(242,163,58,.22) 59.5deg,transparent 60deg);animation:sweep 9s linear infinite}
+@keyframes sweep{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.scope:before{animation:none}}
 .wm{font-family:"Calogen Exp","Hanken Grotesk",sans-serif;font-weight:700;font-style:italic;font-size:clamp(2.6rem,9vw,3.6rem);letter-spacing:.01em;line-height:1;color:var(--bone);text-decoration:none}
-h1{margin-top:44px;font-weight:600;font-size:1.4rem;line-height:1.3}
+h1{margin-top:44px;font-weight:800;color:var(--s2);font-size:1.4rem;line-height:1.3}
 p{margin-top:8px;color:var(--muted);font-size:1rem;line-height:1.5;text-wrap:balance}
 .btn{display:inline-block;margin-top:28px;padding:14px 26px;border-radius:999px;background:var(--bone);color:var(--ink);font-weight:600;font-size:1rem;text-decoration:none;transition:background .15s}
 .btn:hover{background:var(--s3)}
 .btn:focus-visible{outline:2px solid var(--s2);outline-offset:3px}
-.stripe{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column}
+.stripe{position:fixed;left:0;right:0;top:0;display:flex;flex-direction:column}
 .stripe i{display:block;height:4px}
 .stripe i:nth-child(1){background:var(--s1)}
 .stripe i:nth-child(2){background:var(--s2)}
@@ -32,6 +40,7 @@ p{margin-top:8px;color:var(--muted);font-size:1rem;line-height:1.5;text-wrap:bal
 </style>
 </head>
 <body>
+<div class="scope" aria-hidden="true"></div>
 <main>
   <a class="wm" href="/">upwind</a>
   <h1>Ope.</h1>

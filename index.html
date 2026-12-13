@@ -439,6 +439,8 @@ body.panel-open .topright{opacity:0;pointer-events:none}
 body.mode-plan .ticker,body.mode-look .ticker{opacity:0;pointer-events:none}
 body.mode-plan .hud .stats,body.mode-look .hud .stats,body.mode-plan .hud .sum,body.mode-look .hud .sum{opacity:0;pointer-events:none}
 body.mcard-hide .mcard{opacity:0;pointer-events:none}
+/* What's Overhead tucked away: tapping the map off the window hides it, the spot stays pinned; tap the pin to bring it back, the toolbar icon ends it */
+body.mcard-off .mcard{opacity:0!important;pointer-events:none!important}
 .mcard{position:fixed;right:32px;top:76px;width:380px;max-height:calc(100vh - 170px);overflow-y:auto;z-index:6;background:rgba(13,13,12,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(236,231,222,.14);border-radius:16px;padding:20px 20px 18px;opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .35s,transform .35s;overflow:hidden}
 .mcard.on{opacity:1;transform:none;pointer-events:auto}
 .mcard:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(var(--s1) 0 2px,var(--s2) 2px 4px,var(--s3) 4px 6px)}
@@ -1372,11 +1374,11 @@ body.ab-light.hud-min .hud .stat,body.ab-light.hud-min .hud .stat b,body.ab-ligh
 /* A tip shown while a window is open goes where the window isn't:
    computers: bottom left above the status line (windows open on the right); phones: the top, with the headline and Key stepping aside */
 @media (min-width:761px){
-  body.ab-sheet-open .toast,body:has(.mcard.on) .toast,body:has(.panel.on) .toast{top:auto!important;bottom:calc(var(--ui-bottom,114px) + 8px)!important;left:var(--ab-pad,16px)!important;right:auto!important;transform:none!important;max-width:calc(100vw - 360px - 4*var(--ab-pad,16px))!important;z-index:40!important}
+  body.ab-sheet-open .toast,body:not(.mcard-off):has(.mcard.on) .toast,body:has(.panel.on) .toast{top:auto!important;bottom:calc(var(--ui-bottom,114px) + 8px)!important;left:var(--ab-pad,16px)!important;right:auto!important;transform:none!important;max-width:calc(100vw - 360px - 4*var(--ab-pad,16px))!important;z-index:40!important}
 }
 @media (max-width:760px){
-  body.ab-sheet-open .toast,body:has(.mcard.on) .toast,body:has(.panel.on) .toast{top:calc(10px + env(safe-area-inset-top,0px))!important;bottom:auto!important;z-index:40!important}
-  body.ab-sheet-open:has(.toast.on) :is(.hud,#ab-keyb),body:has(.mcard.on):has(.toast.on) :is(.hud,#ab-keyb),body:has(.panel.on):has(.toast.on) :is(.hud,#ab-keyb){opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+  body.ab-sheet-open .toast,body:not(.mcard-off):has(.mcard.on) .toast,body:has(.panel.on) .toast{top:calc(10px + env(safe-area-inset-top,0px))!important;bottom:auto!important;z-index:40!important}
+  body.ab-sheet-open:has(.toast.on) :is(.hud,#ab-keyb),body:not(.mcard-off):has(.mcard.on):has(.toast.on) :is(.hud,#ab-keyb),body:has(.panel.on):has(.toast.on) :is(.hud,#ab-keyb){opacity:0!important;pointer-events:none!important;transition:opacity .2s}
 }
 
 /* Light mode: option groups (Base map, View, chart type, list sort) sit in one faint track, the same as dark mode */
@@ -1386,7 +1388,7 @@ body.ab-light .ab-seg button[aria-pressed="true"]{color:#f4f1eb!important}
 
 /* Phone: Worth Knowing steps aside while a window or card is open (the window covers that corner anyway) */
 @media (max-width:760px){
-  body.ab-sheet-open #ab-left .ticker,body:has(.panel.on) #ab-left .ticker,body:has(.mcard.on) #ab-left .ticker,body:has(#card.on) #ab-left .ticker{opacity:0!important;pointer-events:none!important;visibility:hidden!important;transition:none!important}
+  body.ab-sheet-open #ab-left .ticker,body:has(.panel.on) #ab-left .ticker,body:not(.mcard-off):has(.mcard.on) #ab-left .ticker,body:has(#card.on) #ab-left .ticker{opacity:0!important;pointer-events:none!important;visibility:hidden!important;transition:none!important}
 }
 
 /* Tour: the toolbar stop lights each button in turn (its name tag shows on computers; the caption names it on phones) */
@@ -1403,7 +1405,7 @@ body.ab-light #ab-dock .ab-b.ab-tlit{color:#8f4f0e!important}
 #ab-bottom > #ab-fine,#ab-left #ab-fine,#ab-center #ab-fine{flex-wrap:wrap!important;white-space:normal!important;max-width:calc(100vw - 2*var(--ab-pad,16px));gap:2px 14px;line-height:1.5}
 #ab-bottom > #ab-fine a,#ab-bottom > #ab-fine button{white-space:nowrap}
 /* ...and Worth Knowing steps aside for the few seconds the tip shows */
-body.ab-sheet-open:has(.toast.on) #ab-left .ticker,body:has(.mcard.on):has(.toast.on) #ab-left .ticker,body:has(.panel.on):has(.toast.on) #ab-left .ticker{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+body.ab-sheet-open:has(.toast.on) #ab-left .ticker,body:not(.mcard-off):has(.mcard.on):has(.toast.on) #ab-left .ticker,body:has(.panel.on):has(.toast.on) #ab-left .ticker{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
 
 </style>
 <style id="ab-light">
@@ -3339,6 +3341,7 @@ cTop.addEventListener("click",function(e){
   if(mode==="look"){ if(lookHeld){ lookHeld=false; return; }
     var hh=hit(e.clientX,e.clientY); if(hh&&hh.p){ openPlane(hh.p); return; }
     if(!lookPos){ var ll=proj.invert([(e.clientX-T.x)/T.k,(e.clientY-T.y)/T.k]); if(ll){ myPos={lat:ll[1],lon:ll[0],src:"tap"}; setLook(ll[1],ll[0]); } }
+    else { var lq=scr(lookPos.lon,lookPos.lat); document.body.classList.toggle("mcard-off",Math.hypot(e.clientX-lq[0],e.clientY-lq[1])>=24); }   // tap off: window tucks away, spot stays; tap the pin: it comes back
     return; }
   var h=hit(e.clientX,e.clientY); if(!h){ var tf=tfrAt(e.clientX,e.clientY); if(tf){ closeCard(); openTfr(tf); return; } closeCard(); closeTfr(); return; } if(h.home) flyToLL(home.lat,home.lon,Math.max(T.k,2.4)); else if(h.p) openPlane(h.p); else if(h.spot) openSpot(h.spot); else if(h.st) openStation(h.st); else openAirport(h.a); });
 // What's Overhead from any spot, straight from the map: press and hold (phones), or right-click or double-click
@@ -4164,7 +4167,7 @@ document.getElementById("snd").addEventListener("click",function(){ var v=!sound
 var mode="sky", mcard=document.getElementById("mcard"), cruise=110, trip=null, lookPos=null, lookT=0, myPos=null;
 function setMode(m,at){ if(m!=="look"){ var op=document.getElementById("ov-pop"); if(op) op.classList.remove("on"); } if(m==="look"){ used("overhead"); if(!at&&typeof tip==="function") tip("hold",TOUCHY?"Tip: press and hold any spot on the map to see what's about to fly over it.":"Tip: right-click any spot on the map to see what's about to fly over it."); }
   if(m==="plan"&&!home){ toast("Set your home airport first, then plan from there."); openHomeForm(); return; }
-  mode=m; document.body.classList.remove("mode-sky","mode-plan","mode-look"); document.body.classList.add("mode-"+m);
+  mode=m; document.body.classList.remove("mode-sky","mode-plan","mode-look","mcard-off"); document.body.classList.add("mode-"+m);
   var lb=document.getElementById("look-btn"); if(lb) lb.setAttribute("aria-pressed",m==="look");
   closeCard(); closePanel(); if(follow) stopFollow();
   trip=null; SPEED=BASE_SPEED;
@@ -4271,7 +4274,7 @@ function lookFromLine(){
   var n=nearestApts(lookPos.lat,lookPos.lon,1)[0], near=n&&n.nm<15?" near "+code(n.a):"";
   return lookPos.auto?"From your home airport, "+esc(code(home))+".":"Viewing from a spot"+near+".";
 }
-function setLook(lat,lon,auto){ lookPos={lat:lat,lon:lon,auto:!!auto}; lookSel=null; flyToLL(lat,lon,Math.min(12,Math.max(7,T.k)),null,true); renderLook(); }
+function setLook(lat,lon,auto){ document.body.classList.remove("mcard-off"); lookPos={lat:lat,lon:lon,auto:!!auto}; lookSel=null; flyToLL(lat,lon,Math.min(12,Math.max(7,T.k)),null,true); renderLook(); }
 function predict(p){
   var dx=(p.lon-lookPos.lon)*60*Math.cos(lookPos.lat*Math.PI/180), dy=(p.lat-lookPos.lat)*60, r=p.trk*Math.PI/180, vx=Math.sin(r)*p.gs/60, vy=Math.cos(r)*p.gs/60;
   var vv=vx*vx+vy*vy, tm=vv?-(dx*vx+dy*vy)/vv:0, cx=dx+vx*tm, cy=dy+vy*tm;
@@ -5582,6 +5585,8 @@ var V3=(function(){
   function tapAt(x,y){ var best=null,bd=22;
     ITEMS.forEach(function(it){ var d=Math.hypot(it.q[0]-x,it.q[1]-y); if(d<bd){ bd=d; best=it; } });
     if(best){ if(ride&&best.p!==ride) ride=null; pick3=best.p; loadPast(best.p); flyTo(look({tx:best.x,ty:best.y,tz:best.z,dist:Math.min(cam.dist,6)}),1300); dirty=true; return; }
+    if(mode==="look"&&lookPos){ var pq=nm(lookPos.lon,lookPos.lat), pc=Cs(pq[0],pq[1],0), onPin=false;   // same as the flat map: tap off tucks the window away, tap the pin brings it back
+      if(pc[2]>NEAR){ var ps=Sc(pc); onPin=Math.hypot(ps[0]-x,ps[1]-y)<24; } document.body.classList.toggle("mcard-off",!onPin); dirty=true; return; }
     if(mode==="look"){ var g0=ground(x,y); if(g0){ setLook(g0[1]/60+LAT0, g0[0]/KX+LON0); dirty=true; return; } }
     if(!ride){ pick3=null; card3.classList.remove("on"); }
     var gp=ground(x,y); if(gp){ var tfh=tfrAtLL(gp[0]/KX+LON0,gp[1]/60+LAT0); if(tfh){ openTfr(tfh); dirty=true; return; } }
@@ -6377,7 +6382,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
     WINS.push({el:el,sheet:true,btn:function(){ return dock.querySelector('[data-ab="'+k+'"],[data-mm="'+k+'"]'); }}); });
   if($("panel")) WINS.push({el:$("panel"),btn:function(){ return dock.querySelector('[data-ab="explore"]'); }});
   if($("mcard")) WINS.push({el:$("mcard"),btn:function(){ return lookOn()?$("ab-look"):null; }});   // only as What's Overhead
-  function isOpen(w){ return w.sheet?!w.el.hidden:w.el.classList.contains("on"); }
+  function isOpen(w){ return w.sheet?!w.el.hidden:w.el.classList.contains("on")&&!(w.el.id==="mcard"&&document.body.classList.contains("mcard-off")); }   // What's Overhead tucked away counts as closed
 
   /* ---------- layers: soft shadow, glass, hairline ---------- */
   /* frosted glass (reference, 2026-12-03): heavy blur, a light milky tint that lets the map's color through,
@@ -6576,6 +6581,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
     if(!(cur||closing)) return; glass.style.backgroundColor=""; TOP=rgba(getComputedStyle(glass).backgroundColor); BASE=TOP.slice(); colors(); draw(); })
     .observe(document.body,{attributes:true,attributeFilter:["class"]});
   var mo=new MutationObserver(check);
+  var wasOff=false; new MutationObserver(function(){ var o=document.body.classList.contains("mcard-off"); if(o!==wasOff){ wasOff=o; check(); } }).observe(document.body,{attributes:true,attributeFilter:["class"]});
   WINS.forEach(function(w){ mo.observe(w.el,{attributes:true,attributeFilter:["hidden","class"]}); });
   // keep the shape on the toolbar as its labels slide out, and on the window as its contents change
   function refit(){ var w=cur||closing; if(!w||!M) return; var keepFrom=from; from=raf?keepFrom:null; measure(w); if(!raf) draw(); }

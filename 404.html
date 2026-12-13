@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Page not found · upwind</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0d0c">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Calogen Exp";src:url("/fonts/calogen-exp-italic.woff2") format("woff2");font-weight:700;font-style:italic;font-display:swap}
+:root{--ink:#0d0d0c;--bone:#ece7de;--muted:#a39d92;--s1:#e8692c;--s2:#f2a33a;--s3:#f4e2c6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--bone);font-family:"Hanken Grotesk",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top)) 24px max(36px,env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
+main{text-align:center;max-width:420px}
+.wm{font-family:"Calogen Exp","Hanken Grotesk",sans-serif;font-weight:700;font-style:italic;font-size:clamp(2.6rem,9vw,3.6rem);letter-spacing:.01em;line-height:1;color:var(--bone);text-decoration:none}
+h1{margin-top:44px;font-weight:600;font-size:1.4rem;line-height:1.3}
+p{margin-top:8px;color:var(--muted);font-size:1rem;line-height:1.5;text-wrap:balance}
+.btn{display:inline-block;margin-top:28px;padding:14px 26px;border-radius:999px;background:var(--bone);color:var(--ink);font-weight:600;font-size:1rem;text-decoration:none;transition:background .15s}
+.btn:hover{background:var(--s3)}
+.btn:focus-visible{outline:2px solid var(--s2);outline-offset:3px}
+.stripe{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column}
+.stripe i{display:block;height:4px}
+.stripe i:nth-child(1){background:var(--s1)}
+.stripe i:nth-child(2){background:var(--s2)}
+.stripe i:nth-child(3){background:var(--s3)}
+</style>
+</head>
+<body>
+<main>
+  <a class="wm" href="/">upwind</a>
+  <h1>Ope.</h1>
+  <p>There's nothing here.</p>
+  <a class="btn" href="/">Back to the map</a>
+</main>
+<div class="stripe" aria-hidden="true"><i></i><i></i><i></i></div>
+</body>
+</html>

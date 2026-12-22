@@ -1588,7 +1588,7 @@ body:not(.mm-on) #ab-s-passport#ab-s-passport.ab-pp{background:rgba(16,16,14,.9)
 <style>body{--soft:color-mix(in srgb,var(--bone) 84%,transparent)}.ab-h h3,.mcard h3,.credits h3,#credits h3{font:700 1.15rem var(--sans)!important;letter-spacing:-.02em!important;line-height:1.2!important}.ab-k,.ab-kt,.ab-lhead,.panel .sub3,.mcard .k{font-family:var(--sans)!important;font-size:.72rem!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;color:var(--muted)!important}.mcard p,.panel .intro2,#ab-key span:not(.ab-kt),.credits li,#credits li{color:var(--soft)!important}.mcard .fine2,.ab-hint,.cnote{color:var(--muted)!important}.panel .up,.panel .dn,.panel em.up,.panel em.dn{color:var(--muted)!important}.panel .pbody h2{display:none!important}.panel .pbody .when{margin-top:0!important}.ab-more>summary{display:none!important}#ab-s-home label[for=home-in]{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.ab-grp:has(button[data-real=snd])>.ab-k{display:none!important}.tour2{display:none!important}#ab-look.lit,body.ab-light #ab-look.lit{color:inherit!important}#ab-look.lit svg{filter:none!important}#ab-look.on{color:var(--ink)!important}</style>
 <style>@media (max-width:440px){#ab-dock{gap:2px}#ab-dock .ab-b{padding:0 8px}#ab-dock .ab-home{padding:0 10px}#ab-dock .ab-home .lbl{display:none}}@media (max-width:350px){#ab-dock .ab-b{padding:0 6px}#ab-dock .ab-home{padding:0 8px}}</style>
 <style>
-/* ---- Dec 7 updates (also in the iPhone app) ---- */
+/* ---- Dec 7 updates ---- */
 /* Notices: a dark card; a tip gets a small amber "Tip" label, other notices an amber dot. Tap to dismiss.
    On phones they sit at the very top, above every window, so nothing hides them. */
 #toast{display:flex!important;align-items:flex-start;gap:11px;padding:12px 16px!important;border-radius:18px!important;text-align:left!important;
@@ -3716,7 +3716,7 @@ function awRender(){
   now.push('<span>Class '+esc(ac.c)+'</span>'); now.push('<span class="nn">'+n+' plane'+(n===1?'':'s')+' nearby</span>');
   awIn.innerHTML='<div class="kick">'+esc(code(a))+' · '+esc(a.t)+'</div><h1>'+esc(a.n)+'.</h1><p class="sub">'+esc(aptDesc(a))+'</p>'+(fh?'<p class="fh">'+esc(fh)+'</p>':'')+
     '<div class="now">'+now.join("")+'</div>'+(s?wxSentence?'<p class="ahead" style="color:#cfc9be">'+wxSentence(s)+'</p>':'':'')+outlookHTML(a).replace('class="line ahead"','class="ahead"')+
-    (window.upwindAptExtra?window.upwindAptExtra(a):'')+   // the app adds the airport's passport stamp here; the website has none yet
+    (window.upwindAptExtra?window.upwindAptExtra(a):'')+   // a spot for extra airport details
     '<div class="acts">'+(a===home?'<button class="ab" data-aw="homeedit">Change Home</button>':'<button class="ab" data-aw="sethome">Make This Home</button>')+'<button class="ab" data-aw="share">Share</button>'+
       (a.twr?'<a class="ab" href="https://www.liveatc.net/search/?icao='+esc(a.icao||("K"+a.id))+'" target="_blank" rel="noopener">Listen on LiveATC</a>':'')+(s?'<a class="ab" href="https://aviationweather.gov/data/metar/?ids='+esc(a.icao||("K"+a.id))+'&hours=0&taf=1" target="_blank" rel="noopener">Official Weather</a>':'')+'</div>'+
     '<div class="sec"><div class="k">This field, counted</div><h2>How Busy It Is.</h2><div class="busy-slot">'+(awStats===undefined?'<p class="wait">Counting…</p>':awBusy(awStats))+'</div></div>'+
@@ -6486,7 +6486,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
       var r=e.getBoundingClientRect(); if(r.height<2) return;
       if(r.right>x-10&&r.left<x+wd+10) top=Math.max(top,r.bottom+12); });
     var mh=Math.max(220,D.t-top);
-    // installed on a phone (home screen): windows stop about halfway up, like the iPhone app, so the map stays in view
+    // installed on a phone (home screen): windows stop about halfway up, so the map stays in view
     if(innerWidth<=760&&document.documentElement.classList.contains("pwa")) mh=Math.min(mh,Math.max(220,Math.round(innerHeight*.5)));
     setI(el,"max-height",mh+"px");
     if(!w.sheet) setI(el,"height","auto");

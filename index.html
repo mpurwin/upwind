@@ -4168,7 +4168,7 @@ document.getElementById("snd").addEventListener("click",function(){ var v=!sound
 
 /* ---------------- Modes: Sky, Plan a trip, Look up ---------------- */
 var mode="sky", mcard=document.getElementById("mcard"), cruise=110, trip=null, lookPos=null, lookT=0, myPos=null;
-function setMode(m,at){ if(m!=="look"){ var op=document.getElementById("ov-pop"); if(op) op.classList.remove("on"); } if(m==="look"){ used("overhead"); if(!at&&typeof tip==="function") tip("hold",TOUCHY?"Tip: press and hold any spot on the map to see what's about to fly over it.":"Tip: right-click any spot on the map to see what's about to fly over it."); }
+function setMode(m,at){ if(m!=="look"){ var op=document.getElementById("ov-pop"); if(op) op.classList.remove("on"); } if(m==="look"){ used("overhead"); }
   if(m==="plan"&&!home){ toast("Set your home airport first, then plan from there."); openHomeForm(); return; }
   mode=m; document.body.classList.remove("mode-sky","mode-plan","mode-look","mcard-off"); document.body.classList.add("mode-"+m);
   var lb=document.getElementById("look-btn"); if(lb) lb.setAttribute("aria-pressed",m==="look");
@@ -4924,13 +4924,6 @@ var tour=(function(){
       if(busy) return; if(planes.length||w>=12000) setTimeout(function(){ if(!document.querySelector(".card.on,.panel.on,#aptW.on,.pop.on")&&!(v3()&&v3().on)) start(); },1800); else { w+=500; setTimeout(chk,500); } })(); }
   return {start:start,end:end,seen:seen,auto:auto,get on(){ return on; }};
 })();
-/* First-time tips: a one-line note the first time Explore, Map Settings or the − button is used */
-var TIPS={}; try{ TIPS=JSON.parse(localStorage.getItem("upwind-tips")||"{}")||{}; }catch(e){}
-function tip(k,msg){ if(TIPS[k]||TOURING||LOBBY) return; TIPS[k]=1; try{ localStorage.setItem("upwind-tips",JSON.stringify(TIPS)); }catch(e){} setTimeout(function(){ toast(msg,5200); },450); }
-document.addEventListener("click",function(e){ var b=e.target&&e.target.closest&&e.target.closest("#open-panel,#scene-btn,#hud-toggle,#ab-dock [data-ab=explore],#ab-dock [data-ab=layers]"); if(!b) return;
-  if(b.id==="open-panel"||b.dataset.ab==="explore") tip("explore","Tip: tap any field or place in Explore to fly there.");
-  else if(b.id==="scene-btn"||b.dataset.ab==="layers") tip("settings","Tip: layers and display choices are saved on this device.");
-  else if(b.getAttribute("aria-expanded")==="true") tip("hud","Tip: the headline is tucked away. Tap + to bring it back."); },true);
 document.getElementById("tour-again").addEventListener("click",function(e){ e.stopPropagation(); pop.classList.remove("on"); document.body.classList.remove("menu-open"); tour.start(); });
 
 /* ---------------- Credits, feedback, analytics ---------------- */
@@ -6882,7 +6875,7 @@ body #ab-key#ab-key#ab-key{width:250px;padding:14px 18px 12px!important;border-r
 #toast#toast#toast{display:none!important}
 #wm-note{position:fixed;box-sizing:border-box;z-index:450;padding:12px 16px;border-radius:18px;background:#141412;border:1px solid rgba(236,231,222,.14);box-shadow:0 14px 40px rgba(0,0,0,.45);color:#ece7de;font-family:var(--sans);cursor:pointer;opacity:0;transform:translateY(14px);visibility:hidden;transition:opacity .22s ease,transform .36s cubic-bezier(.32,.72,0,1),visibility 0s .36s}
 #wm-note.on{opacity:1;transform:none;visibility:visible;transition:bottom .3s ease,opacity .22s ease,transform .36s cubic-bezier(.32,.72,0,1)}
-#wm-note b{display:block;font:800 10.5px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#a39d92}#wm-note.tip b{color:#f2a33a}#wm-note span{display:block;margin-top:3px;font:600 14px/1.4 var(--sans)}
+#wm-note b{display:block;font:800 10.5px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#a39d92}#wm-note span{display:block;margin-top:3px;font:600 14px/1.4 var(--sans)}
 @media(max-width:760px){body.wm-noted #ab-left .ticker{opacity:0!important;pointer-events:none!important}}
 @media(prefers-reduced-motion:reduce){#wm-note{transition:opacity .2s;transform:none}}
 
@@ -7084,10 +7077,10 @@ body #about#about#about::after{content:"";display:block!important;position:absol
     new MutationObserver(function(){ var on=box.classList.contains("on"); if(on===was) return; was=on;
       if(on){ tab(0); src.querySelectorAll("[aria-expanded=true]").forEach(function(b){ b.setAttribute("aria-expanded","false"); }); } }).observe(box,{attributes:true,attributeFilter:["class"]});
   })();
-/* Messages: one bar above the toolbar. A tip waits until the open window closes; anything else shows right away,
-   above that window when there's room */
+/* Messages: one bar above the toolbar. They show right away, above an open window
+   when there's room */
 (function(){
-  var D=document.getElementById("ab-dock"), n=document.createElement("div"), tm=0, wait=null, iv=0; if(!D) return;
+  var D=document.getElementById("ab-dock"), n=document.createElement("div"), tm=0, iv=0; if(!D) return;
   n.id="wm-note"; n.setAttribute("role","status"); document.body.appendChild(n);
   function boxes(){ return [].filter.call(document.querySelectorAll(".ab-sheet:not([hidden]),#mcard.on,#aptW,#panel.on,#credits.on,#abw.on,#card.on,.card.on,#rpBar:not([hidden])"),function(e){ var c=getComputedStyle(e), r=e.getBoundingClientRect(); return c.display!=="none"&&c.visibility!=="hidden"&&+c.opacity>.05&&r.height>40&&r.width>60&&r.top<innerHeight-60&&r.left<innerWidth-20; }); }
   function place(){ var d=D.getBoundingClientRect(), up=innerHeight-d.top+8; n.style.left=d.left+"px"; n.style.width=d.width+"px"; var h=n.offsetHeight, t=null;
@@ -7096,12 +7089,11 @@ body #about#about#about::after{content:"";display:block!important;position:absol
     if(side) n.style.left=(d.left-d.width-12)+"px";
     n.style.bottom=(side?innerHeight-d.bottom:t!==null&&t-h-8>12?innerHeight-t+8:up)+"px"; }
   function hide(){ clearTimeout(tm); n.classList.remove("on"); document.body.classList.remove("wm-noted"); }
-  function show(k,m,ms,tip){ n.className=tip?"tip":""; n.innerHTML="<b></b><span></span>"; n.firstChild.textContent=k; n.lastChild.textContent=m; place(); void n.offsetWidth; n.classList.add("on"); document.body.classList.add("wm-noted"); clearTimeout(tm); tm=setTimeout(hide,Math.max(ms||0,4500)); watch(); }
-  function look(){ if(wait&&!boxes().length&&!n.classList.contains("on")){ var w=wait; wait=null; show("Tip",w[0],w[1],true); } if(n.classList.contains("on")) place(); else if(!wait){ clearInterval(iv); iv=0; } }
+  function show(k,m,ms){ n.innerHTML="<b></b><span></span>"; n.firstChild.textContent=k; n.lastChild.textContent=m; place(); void n.offsetWidth; n.classList.add("on"); document.body.classList.add("wm-noted"); clearTimeout(tm); tm=setTimeout(hide,Math.max(ms||0,4500)); watch(); }
+  function look(){ if(n.classList.contains("on")) place(); else { clearInterval(iv); iv=0; } }
   function watch(){ if(!iv) iv=setInterval(look,400); }
   n.addEventListener("click",hide);
-  window.wmSay=function(msg,ms){ var tip=/^Tip:\s*/.test(msg), m, k; msg=msg.replace(/^Tip:\s*/,""); msg=msg.charAt(0).toUpperCase()+msg.slice(1);
-    if(tip){ wait=[msg,ms]; watch(); return; }
+  window.wmSay=function(msg,ms){ var m, k; msg=msg.charAt(0).toUpperCase()+msg.slice(1);
     if((m=/^Link copied\.\s*(.+)/.exec(msg))) return show("Link Copied",m[1],ms);
     k=/home airport/i.test(msg)?"Home Airport":/chart|navigation/i.test(msg)?"FAA Chart":/traffic/i.test(msg)?"Live Traffic":/plane/i.test(msg)?"Plane":"upwind"; show(k,msg,ms); };
 })();

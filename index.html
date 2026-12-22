@@ -543,9 +543,10 @@ body.hud-min .vig{background:linear-gradient(to right,rgba(13,13,12,.7) 0,transp
 @keyframes holdGrow{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 @keyframes holdDone{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.6)}}
 @media (prefers-reduced-motion:reduce){.hold-ring.grow,.hold-ring.done{animation:none;opacity:0}}
-/* OpenStreetMap credit while close-up streets show: a tiny corner note, out of the bottom bar's flow */
-#osm-note{position:fixed;right:10px;bottom:calc(3px + env(safe-area-inset-bottom,0px));z-index:5;font-size:9px!important;opacity:.5;margin:0!important}
-#osm-note[hidden]{display:none}
+/* OpenStreetMap credit while close-up streets show: at the end of the status line; on phones it hangs under the line,
+   so the toolbar never moves as you zoom */
+#ab-fine #osm-note{display:block}#ab-fine #osm-note[hidden]{display:none}
+@media (max-width:760px){#ab-bottom > #ab-fine{position:relative;overflow:visible}#ab-fine #osm-note{position:absolute;left:50%;top:100%;transform:translateX(-50%);line-height:1.3}}
 /* Tour: a caption bar over the live map (bottom left on computers, top on phones) with a progress strip */
 .tour2{position:fixed;left:32px;bottom:calc(104px + env(safe-area-inset-bottom,0px));width:min(440px,calc(100vw - 64px));z-index:62;background:rgba(22,21,19,.74);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);border:1px solid rgba(236,231,222,.14);border-radius:16px;padding:12px 12px 13px 16px;color:var(--bone);box-shadow:0 14px 44px rgba(0,0,0,.45);opacity:0;transform:translateY(14px);pointer-events:none;transition:opacity .4s,transform .4s cubic-bezier(.3,.6,.3,1)}
 .tour2.on{opacity:1;transform:none;pointer-events:auto}
@@ -607,6 +608,9 @@ body.touring .ticker,body.touring .a2hs,body.touring .v3-key{opacity:0!important
 .credits .cnote{font-size:.78rem;color:var(--muted);margin-top:10px;line-height:1.45}
 .menu-links{display:flex;gap:6px;flex-wrap:wrap}
 @media (max-width:760px){.credits{left:16px;right:16px;width:auto;bottom:70px}}
+/* the list scrolls on short screens instead of running off the top */
+.credits#credits{max-height:calc(100vh - 94px);max-height:calc(100svh - 94px);overflow-x:hidden;overflow-y:auto}
+@media (max-width:760px){.credits#credits{max-height:calc(100vh - 134px);max-height:calc(100svh - 134px)}}
 
 /* Brand stripe */
 .topstripe{position:fixed;left:0;right:0;top:0;z-index:8;display:flex;flex-direction:column;pointer-events:none}
@@ -1426,25 +1430,6 @@ body.ab-light #aboutL{background:rgba(244,241,235,.78)!important}
 body.ab-light #aboutL a{text-decoration-color:rgba(13,13,12,.35)!important}
 body.ab-light #aboutL .ahead{background:linear-gradient(rgba(244,241,235,.92) 0,rgba(244,241,235,.8) 45%,rgba(244,241,235,0) 100%)!important}
 body.ab-light #aboutL .pill:hover{color:#8f4f0e!important}
-body.ab-light #aptW{background:rgba(244,241,235,.8)!important;border:1px solid rgba(13,13,12,.18)!important;box-shadow:0 20px 60px rgba(13,13,12,0.158)!important}
-body.ab-light #aptW .aw-x{border:1px solid rgba(13,13,12,.2)!important;background:rgba(244,241,235,.7)!important}
-body.ab-light #aptW .aw-x:hover{border-color:rgba(13,13,12,.45)!important}
-body.ab-light #aptW .kick{color:#8f4f0e!important}
-body.ab-light #aptW .sub{color:#3b3934!important}
-body.ab-light #aptW .fh{color:#8f4f0e!important}
-body.ab-light #aptW .now{color:#3b3934!important}
-body.ab-light #aptW .ahead{color:#3b3934!important}
-body.ab-light #aptW .ahead b{color:#8f4f0e!important}
-body.ab-light #aptW .ab{border:1px solid rgba(13,13,12,.25)!important}
-body.ab-light #aptW .sec{border-top:1px solid rgba(13,13,12,.1)!important}
-body.ab-light #aptW .fq{background:rgba(13,13,12,.05)!important;border:1px solid rgba(13,13,12,.1)!important}
-body.ab-light #aptW td{border-bottom:1px solid rgba(13,13,12,.08)!important;color:#3b3934!important}
-body.ab-light #aptW .note{color:#3b3934!important}
-body.ab-light #aptW .xw{color:#3b3934!important}
-body.ab-light #aptW .list li{border-bottom:1px solid rgba(13,13,12,.08)!important}
-body.ab-light #aptW .list .r{color:#3b3934!important}
-body.ab-light #aptW .trips .r{color:#8f4f0e!important}
-body.ab-light #aptW .list li[data-pi]:hover b,body.ab-light #aptW .list li[data-apt]:hover b{color:#8f4f0e!important}
 body.ab-light #rpBar{background:rgba(244,241,235,.5)!important;border:1px solid rgba(13,13,12,.12)!important}
 body.ab-light #rpBar input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--s1),var(--s2) var(--p),rgba(13,13,12,.16) var(--p))!important}
 body.ab-light #rpBar input[type=range]::-moz-range-track{background:rgba(13,13,12,.16)!important}
@@ -1569,7 +1554,6 @@ body.ab-light .ab-sheet{box-shadow:0 20px 60px rgba(13,13,12,0.175)!important}
 body.ab-light .ab-save button{color:#8f4f0e!important}
 body.ab-light .ab-rows button:hover b{color:#8f4f0e!important}
 body.ab-light #ab-key{color:#3b3934!important;box-shadow:0 16px 40px rgba(13,13,12,0.158)!important}
-@media (max-width:760px){body.ab-light #aptW{border-bottom:1px solid rgba(13,13,12,.14)!important}}
 body.ab-light .cmp-h em.up{color:#2d7041!important}
 body.ab-light .cmp-h em.dn{color:#ad3324!important}
 body.ab-light .cmp-row i.prev{background:rgba(13,13,12,.22)!important}
@@ -1775,7 +1759,6 @@ body.ab-light .mcard .sky-slot{border-top-color:rgba(13,13,12,.1)}
     <span><i style="background:var(--s2)"></i>5,000 to 18,000</span>
     <span><i style="background:var(--s3)"></i>Above 18,000</span>
     <span class="fine">Connecting · Not for flight planning</span>
-    <a class="fine credits-btn" id="osm-note" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>
     <button class="fine credits-btn" id="credits-btn">Data &amp; Credits</button>
     <a class="fine credits-btn" id="about-link" href="about.html">About</a>
   </div>
@@ -1916,6 +1899,8 @@ body.ab-light .mcard .sky-slot{border-top-color:rgba(13,13,12,.1)}
     <li><b>Traffic</b> from <a href="https://adsb.lol" target="_blank" rel="noopener">adsb.lol</a> and <a href="https://flyitalyadsb.com" target="_blank" rel="noopener">FlyItalyADSB</a>, community networks of volunteer receivers, with airplanes.live as a backup. adsb.lol data under the <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">Open Database License</a>; flight data: FlyItalyADSB (flyitalyadsb.com), <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>.</li>
     <li><b>Weather</b> from the <a href="https://aviationweather.gov" target="_blank" rel="noopener">NOAA Aviation Weather Center</a>.</li>
     <li><b>Clouds and radar</b> from NOAA satellite and NEXRAD imagery, served by the <a href="https://mesonet.agron.iastate.edu" target="_blank" rel="noopener">Iowa Environmental Mesonet</a>. Terrain from NOAA.</li>
+    <li><b>Satellite map</b> from the <a href="https://www.usgs.gov/programs/national-geospatial-program/national-map" target="_blank" rel="noopener">USGS National Map</a> and NASA's <a href="https://earthobservatory.nasa.gov/features/BlueMarble" target="_blank" rel="noopener">Blue Marble</a>.</li>
+    <li><b>Close-up streets, towns and runways</b> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors, via <a href="https://protomaps.com" target="_blank" rel="noopener">Protomaps</a>.</li>
     <li><b>Airline routes</b> from <a href="https://www.adsbdb.com" target="_blank" rel="noopener">adsbdb</a>, community route data that can be out of date. Small-plane departures are worked out from what upwind saw near each field.</li>
     <li><b>Airports, airspace and the sectional chart</b> from the <a href="https://www.faa.gov/air_traffic/flight_info/aeronav" target="_blank" rel="noopener">FAA</a>. Runway positions in the 3D view from <a href="https://ourairports.com" target="_blank" rel="noopener">OurAirports</a> (public domain). Temporary flight restrictions from the <a href="https://tfr.faa.gov" target="_blank" rel="noopener">FAA</a>.</li>
     <li><b>Fonts</b> Calogen and Hanken Grotesk. QR codes by Kazuhiko Arase's qrcode-generator (MIT).</li>
@@ -1972,7 +1957,7 @@ body.ab-light .mcard .sky-slot{border-top-color:rgba(13,13,12,.1)}
       <span class="ab-sep"></span>
       <button class="ab-b ab-home" data-ab="home" title="Your home airport"><span class="ab-dot" id="ab-hdot"></span><b id="ab-hid">Home</b><span class="lbl"><small id="ab-hwx">Set airport</small></span></button>
     </div>
-    <div id="ab-fine"><span id="ab-status">For awareness only, not for flight planning</span><button type="button" id="ab-credits">Data &amp; Credits</button><a href="about.html">About</a></div>
+    <div id="ab-fine"><span id="ab-status">For awareness only, not for flight planning</span><button type="button" id="ab-credits">Data &amp; Credits</button><a href="about.html">About</a><a id="osm-note" hidden href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div>
   </div>
   <div></div>
 </div>
@@ -3918,7 +3903,9 @@ function statVal(k,inMI){
 }
 function stats(){
   var inMI=planes.filter(function(p){return p.fade>0.2&&nearMI(p);});
-  document.getElementById("h-stats").innerHTML=statPick.map(function(k){ var v=statVal(k,inMI); return '<div class="stat"><b>'+v[0]+'</b><span>'+esc(v[1])+'</span></div>'; }).join("");
+  // no plane counts until live traffic has arrived: a "0" while loading reads as an empty sky
+  var pick=LIVE?statPick:statPick.filter(function(k){ return k==="vfr"&&STN.length; });
+  document.getElementById("h-stats").innerHTML=pick.map(function(k){ var v=statVal(k,inMI); return '<div class="stat"><b>'+v[0]+'</b><span>'+esc(v[1])+'</span></div>'; }).join("");
 }
 function renderStatPick(){
   var box=document.getElementById("stat-pick"); if(!box) return;
@@ -3956,9 +3943,9 @@ function moments(){
   var oa=home||null, ol=oa?outlook(oa):null; if(ol&&/drop|improve/.test(ol.txt)) M.push([{apt:oa},(oa.t||oa.n)+": "+ol.txt.charAt(0).toLowerCase()+ol.txt.slice(1)]);
   var TD=STATS&&STATS.today;
   if(TD){
-    if(TD.memory) M.push([null,"Yesterday was the busiest "+TD.memory.weekday+(TD.memory.since?" since "+niceDay(TD.memory.since):" upwind has counted")+", with "+TD.memory.planes+" small planes up."]);
+    if(TD.memory) M.push([null,"Yesterday was the busiest "+TD.memory.weekday+(TD.memory.since?" since "+niceDay(TD.memory.since):" upwind has counted")+", with "+(+TD.memory.planes).toLocaleString("en-US")+" small planes up."]);
     (TD.streaks||[]).slice(0,1).forEach(function(st){ var a=A[st[0]]; if(a) M.push([{apt:a},(a.t||a.n)+" has been VFR "+st[1]+" days running."]); }); }
-  if(P.length&&statPick.indexOf("ga")<0&&statPick.indexOf("total")<0) M.push([null,P.length+" small plane"+(P.length>1?"s are":" is")+" up over Michigan right now."]);
+  if(P.length&&statPick.indexOf("ga")<0&&statPick.indexOf("total")<0) M.push([null,P.length.toLocaleString("en-US")+" small plane"+(P.length>1?"s are":" is")+" up over Michigan right now."]);
   return M;
 }
 function an(n){ if(/^(An?|The) /.test(n)) return n; return (/^[AEIOU]/i.test(n)&&!/^U[^n]/.test(n)?"An ":"A ")+n; }
@@ -6590,5 +6577,139 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
 })();
 
 </script>
+<!-- airport card: start -->
+<style>
+#aptW.ac{--ac-l:rgba(236,231,222,.1);--ac-l2:rgba(236,231,222,.07);--ac-m:#a39d92;--ac-d:#7f7970;--ac-b:#ece7de}
+#aptW.ac .aw-in{position:relative;padding:4px 22px 26px!important}
+#aptW.ac .aw-in>*{position:relative}
+#aptW.ac .aw-in::before{content:'';position:absolute;left:0;right:0;top:0;height:330px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'140'%20height%3D'16'%3E%3Cpath%20d%3D'M0%208%20C%2023%202%2C%2047%202%2C%2070%208%20S%20117%2014%2C%20140%208'%20fill%3D'none'%20stroke%3D'%23ece7de'%20stroke-opacity%3D'.04'%20stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E") repeat;-webkit-mask:linear-gradient(180deg,#000 55%,transparent);mask:linear-gradient(180deg,#000 55%,transparent)}
+#aptW.ac .ac-grab{display:grid;place-items:center;height:18px}#aptW.ac .ac-grab i{width:36px;height:5px;border-radius:3px;background:var(--ac-l);filter:brightness(2.2)}
+#aptW.ac .kick{font-size:11px!important;font-weight:700!important;letter-spacing:.12em;text-transform:uppercase;color:var(--ac-m)!important;margin-top:8px;padding-right:0!important}
+#aptW.ac h1{font-size:31px!important;font-weight:900;letter-spacing:-.045em!important;line-height:1.02!important;margin:8px 0 16px!important}
+#aptW.ac .ac-f{display:grid;grid-template-columns:.8fr 1.3fr .9fr;border-top:1px solid var(--ac-l);border-bottom:1px solid var(--ac-l)}
+#aptW.ac .ac-f.n2{grid-template-columns:.8fr 1.3fr}#aptW.ac .ac-f.n1{grid-template-columns:1fr}
+#aptW.ac .ac-f>div{padding:10px 0 11px;min-width:0}#aptW.ac .ac-f>div+div{padding-left:12px;border-left:1px solid var(--ac-l)}
+#aptW.ac .ac-f span{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ac-d)}
+#aptW.ac .ac-f b{display:block;font-size:19px;font-weight:800;letter-spacing:-.02em;margin-top:3px;color:var(--ac-b);line-height:1.2}
+#aptW.ac .ac-f .none b{font-size:15px;font-weight:600}
+#aptW.ac .ac-f small{font-size:12px;font-weight:600;color:var(--ac-m);margin-left:3px}
+#aptW.ac .ahead{font-size:12.5px!important;color:var(--ac-m)!important;margin-top:9px!important}#aptW.ac .ahead b{color:var(--ac-b)!important;font-weight:700!important}#aptW.ac .ahead .src{font-size:12.5px!important;color:var(--ac-m)!important}
+#aptW.ac .acts{display:flex!important;gap:5px;margin-top:14px!important}
+#aptW.ac .acts .ab{flex:1 1 0;min-width:0;height:36px;padding:0 2px;border-radius:11px;justify-content:center;white-space:nowrap;font:600 12px var(--sans)!important;color:var(--ac-b)!important;background:rgba(236,231,222,.06)!important;border:1px solid rgba(236,231,222,.14)!important}
+#aptW.ac .acts .ab.ac-home{flex-grow:1.25}
+#aptW.ac .sec{margin-top:28px!important;padding-top:0!important;border-top:0!important}
+#aptW.ac h2{display:flex;align-items:center;gap:10px;font:800 11px var(--sans)!important;letter-spacing:.14em!important;text-transform:uppercase;color:var(--ac-b);margin:0 0 12px!important}
+#aptW.ac h2::after{content:'';flex:1;height:1px;background:var(--ac-l)}
+#aptW.ac .stats{display:grid!important;gap:0!important}#aptW.ac .stats>div+div{padding-left:12px;border-left:1px solid var(--ac-l)}
+#aptW.ac .stats b{font-size:26px!important;font-weight:800!important;letter-spacing:-.03em}
+#aptW.ac .stats span{font-size:11.5px!important;margin-top:5px!important;line-height:1.3;color:var(--ac-m)!important}
+#aptW.ac .stats em{font-style:normal;font-weight:700;color:var(--ac-b)!important}
+#aptW.ac .hk{display:none}
+#aptW.ac .hrow{grid-template-columns:56px 1fr!important;font-size:11px!important;color:var(--ac-d)!important;margin-top:4px!important}#aptW.ac .busy-slot .stats+.hk+.hrow{margin-top:16px!important}
+#aptW.ac .hours i{height:11px!important;border-radius:2px!important}
+#aptW.ac .hax{font-size:10px!important;margin:5px 0 0 64px!important;color:var(--ac-d)!important}
+#aptW.ac .ac-kv{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+#aptW.ac .ac-kv div{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--ac-l2);font-size:13.5px}
+#aptW.ac .ac-kv span{color:var(--ac-m)}#aptW.ac .ac-kv b{font-weight:700;text-align:right}
+#aptW.ac .ac-rw{display:grid;grid-template-columns:56px 1fr auto;gap:8px;padding:8px 0;border-bottom:1px solid var(--ac-l2);font-size:13.5px}
+#aptW.ac .ac-rw span{color:var(--ac-m)}#aptW.ac .ac-rw em{font-style:normal;font-weight:600}
+#aptW.ac .xw{font-size:12.5px!important;color:var(--ac-m)!important}
+#aptW.ac .regs div{grid-template-columns:1fr 84px 30px!important;gap:10px!important;padding:4px 0!important;font-size:13.5px!important}
+#aptW.ac .regs i{height:4px!important;background:var(--ac-m)!important;opacity:.55}#aptW.ac .regs div:first-child i{background:var(--s2)!important;opacity:1}
+#aptW.ac .regs em{font-size:12.5px}
+#aptW.ac .list li{padding:8px 0!important;border-bottom:1px solid var(--ac-l2)!important}
+#aptW.ac .list b{font-size:14px}#aptW.ac .list small{font-size:12px!important;color:var(--ac-m)!important}
+#aptW.ac .list .r{font-size:13px!important}
+#aptW.ac .fine{font-size:11px!important;color:var(--ac-d)!important;margin-top:18px!important}
+/* always dark, in light mode too */
+#aptW.ac{--bone:#ece7de;--ink:#0d0d0c;--muted:#a39d92;--dim:#7f7970;--line:rgba(236,231,222,.12);color:#ece7de;color-scheme:dark}
+body:not(.mm-on) #aptW#aptW#aptW.ac{background:rgba(16,16,14,.86)!important;border:1px solid rgba(236,231,222,.12)!important;-webkit-backdrop-filter:blur(14px) saturate(1.2)!important;backdrop-filter:blur(14px) saturate(1.2)!important;box-shadow:0 20px 60px rgba(0,0,0,.5)!important;border-radius:24px!important}
+body.ab-light:not(.mm-on) #aptW#aptW#aptW.ac{background:rgba(16,16,14,.93)!important}
+body.mm-on:has(#aptW.mm-win.on) #mm-glass{background-color:rgba(16,16,14,.86)!important;background-image:none!important}
+#aptW.ac .aw-in{background:none!important}
+#aptW.ac .aw-x{right:12px;top:12px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(16,16,14,.8);color:var(--ac-m);z-index:3}#aptW.ac .aw-x:hover{color:var(--ac-b)}
+#aptW.ac .acts .ab:hover{background:rgba(236,231,222,.13)!important}#aptW.ac .ab:focus-visible,#aptW.ac .aw-x:focus-visible{outline:2px solid #f2a33a;outline-offset:2px}
+#aptW.ac .trips .r{color:var(--ac-b)!important;font-weight:700}#aptW.ac .people-slot h2+.trips{margin-top:0}#aptW.ac .people-slot h2.ac-go{margin-top:28px!important}
+@media (min-width:761px){#aptW.ac{width:440px!important;left:auto!important}#aptW.ac .ac-grab{visibility:hidden;height:10px}#aptW.ac .kick{padding-right:44px!important}}
+/* phones: tap the map or pull the card down; the close button stays for screen readers */
+@media (max-width:760px){#aptW.ac .aw-x{width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0}}
+</style>
+<script>
+/* Airport card (Dec 22, 2026): rearranges the card after the map writes it. Labeled conditions, one row of four buttons,
+   small spaced headings, one line per runway. */
+(function(){
+    var W=document.getElementById("aptW"), I=document.getElementById("aw-in"); if(!W||!I) return;
+    W.classList.add("ac");
+    function esc(s){ return String(s).replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+    function txt(e){ return e?e.textContent.trim():""; }
+    function T(){
+      if(!I.firstElementChild||I.querySelector(".ac-grab")) return;
+      var g=document.createElement("div"); g.className="ac-grab"; g.innerHTML="<i></i>"; I.insertBefore(g,I.firstChild);
+      // what the map put in the "now" line: category, wind, temperature, class
+      var now=I.querySelector(".now"), cat="", catC="", wind="", tmp="", cls="", nowx="";
+      if(now) [].forEach.call(now.children,function(s){ var t=txt(s), d=s.querySelector(".d");
+        if(d){ cat=t; catC=d.style.background; } else if(/^Wind /.test(t)) wind=t.slice(5); else if(/°F/.test(t)) tmp=t; else if(/^Class /.test(t)) cls=t.slice(6); else if(/^No weather/.test(t)) nowx=t; });
+      var k=I.querySelector(".kick"); if(k) k.textContent=txt(k).split(" · ")[0]+(cls?" · Class "+cls:"");
+      if(now){ var f=document.createElement("div"), n=0, h="";
+        if(cat){ h+='<div><span>Conditions</span><b style="color:'+esc(catC)+'">'+esc(cat)+'</b></div>'; n++;
+          if(wind){ h+='<div><span>Wind</span><b>'+esc(wind).replace(" at "," <small>at</small> ")+'</b></div>'; n++; }
+          if(tmp){ var tm=tmp.match(/^(.*?°F)\s*\((.*)\)/); h+='<div><span>Temp</span><b>'+(tm?esc(tm[1])+'<small>'+esc(tm[2])+'</small>':esc(tmp))+'</b></div>'; n++; } }
+        else { h='<div class="none"><span>Conditions</span><b>'+esc(nowx||"No weather report on the field")+'</b></div>'; n=1; }
+        f.className="ac-f"+(n<3?" n"+n:""); f.innerHTML=h; now.parentNode.replaceChild(f,now); }
+      ["p.sub","p.fh",".ahead[style]",".flow-slot"].forEach(function(s){ var e=I.querySelector(s); if(e) e.remove(); });
+      [].forEach.call(I.querySelectorAll(".people-slot .k"),function(e){ if(/Where they go/.test(txt(e))){ var h=document.createElement("h2"); h.className="ac-go"; h.textContent="Where They Go"; e.parentNode.replaceChild(h,e); } });
+      // one row of four: Weather · LiveATC · Make Home · Share
+      var acts=I.querySelector(".acts"); if(acts){ var L={};
+        [].slice.call(acts.children).forEach(function(b){ var t=txt(b), a=b.dataset.aw;
+          if(a==="share"){ b.textContent="Share"; L.share=b; }
+          else if(/LiveATC/.test(t)){ b.textContent="LiveATC"; L.atc=b; }
+          else if(/Official Weather/.test(t)){ b.textContent="Weather"; L.wx=b; }
+          else if(a==="sethome"){ b.textContent="Make Home"; L.home=b; } else if(a==="homeedit"){ b.textContent="Change Home"; L.home=b; } });
+        if(L.home) L.home.classList.add("ac-home");
+        [L.wx,L.atc,L.home,L.share].forEach(function(b){ if(b) acts.appendChild(b); }); }
+      [].forEach.call(I.querySelectorAll("h2"),function(h){ h.textContent=txt(h).replace(/\.$/,""); });
+      // How Busy: three numbers, the busiest hour folded into the busiest day
+      var st=I.querySelector(".busy-slot .stats"); if(st){ var day=null, hr=null;
+        [].slice.call(st.children).forEach(function(d){ var s=d.querySelector("span"), lab=txt(s);
+          if(lab==="Busiest day") day=d; else if(lab==="Busiest hour") hr=d;
+          else if(/^Landings, last 30 days/.test(lab)) s.textContent="Landings in 30 days";
+          else { var em=s.querySelector("em"); if(em){ var m=txt(em).match(/^(up|down) (\d+%)/);
+            s.innerHTML=esc(s.firstChild.textContent.replace(/\s*·\s*$/,""))+'<br><em>'+(m?(m[1]==="up"?"↑ ":"↓ ")+m[2]:esc(txt(em)))+'</em>'; } } });
+        if(day){ var db=day.querySelector("b"); db.textContent=txt(db).slice(0,3); day.querySelector("span").innerHTML="Busiest day"+(hr?'<br>around <em>'+esc(txt(hr.querySelector("b")))+'</em>':''); if(hr) hr.remove(); }
+        else if(hr) hr.querySelector("span").textContent="Busiest time";
+        st.style.gridTemplateColumns="repeat("+st.children.length+",1fr)"; }
+      // On the Field: radio, elevation and fuel as pairs, then one line per runway with its crosswind
+      var sp=I.querySelector(".spot"); if(sp){ var kv=[], rw=[], xw={};
+        [].forEach.call(I.querySelectorAll(".xw .wc"),function(w){ var b=w.querySelector("b"); xw[txt(b)]=txt(w).slice(txt(b).length).trim(); });
+        [].forEach.call(sp.querySelectorAll(".fq"),function(q){ kv.push([txt(q.querySelector("span")),txt(q.querySelector("b"))]); });
+        [].forEach.call(sp.querySelectorAll("tr"),function(r){ var a=txt(r.cells[0]), b=txt(r.cells[1]);
+          if(/^Runway /.test(a)){ var nm=a.slice(7); rw.push([nm,b.replace(" · "," "),xw[nm]||""]); } else kv.push([a,b]); });
+        sp.insertAdjacentHTML("afterend",'<div class="ac-kv">'+kv.map(function(x){ return '<div><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'; }).join("")+'</div>'+
+          rw.map(function(r){ return '<div class="ac-rw"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span><em>'+esc(r[2])+'</em></div>'; }).join(""));
+        sp.remove(); var x=I.querySelector(".xw"); if(x&&x.querySelector(".wc")) x.remove(); }
+      var fine=I.querySelector(".fine"); if(fine) fine.textContent="Counts are minimums from volunteer ADS-B receivers. "+(I.querySelector(".ac-rw em:not(:empty)")?"Crosswinds are approximate, from the latest report. ":"")+"For awareness only, not for flight planning. Always check official sources.";
+    }
+    new MutationObserver(T).observe(I,{childList:true}); T();
+
+    function close(){ var x=document.getElementById("aw-x"); if(x) x.click(); }
+    // tap the map: closes, unless that tap opened another airport or a plane
+    document.addEventListener("click",function(e){ if(innerWidth>760||!W.classList.contains("on")) return; var t=e.target;   // on a computer the map stays usable beside the card
+      if(!t.closest||t.closest("#aptW,#ab-dock,.card,.panel,.ab-sheet,.pop,button,a,input,label,select")) return;
+      var h=txt(I.querySelector("h1")), c=!!document.querySelector(".card.on");
+      setTimeout(function(){ if(W.classList.contains("on")&&txt(I.querySelector("h1"))===h&&(c||!document.querySelector(".card.on"))) close(); },80); },true);
+    // pull down from the top of the card to close it
+    var y0=null, dy=0, drag=false;
+    W.addEventListener("touchstart",function(e){ y0=e.touches.length===1?e.touches[0].clientY:null; dy=0; drag=false; },{passive:true});
+    W.addEventListener("touchmove",function(e){ if(y0==null) return; var d=e.touches[0].clientY-y0;
+      if(!drag){ if(W.scrollTop<=0&&d>8){ drag=true; y0+=8; d-=8; W.style.transition="none"; } else { if(d<-8||W.scrollTop>0) y0=null; return; } }
+      dy=Math.max(0,d); e.preventDefault(); W.style.transform="translateY("+dy+"px)"; },{passive:false});
+    function end(){ if(!drag){ y0=null; return; } drag=false; y0=null; W.style.transition="transform .26s cubic-bezier(.2,.8,.2,1),opacity .26s";
+      if(dy>90){ W.style.transform="translateY("+Math.round(innerHeight*.6)+"px)"; W.style.opacity="0";
+        setTimeout(function(){ close(); W.style.transition="none"; W.style.transform=""; W.style.opacity=""; setTimeout(function(){ W.style.transition=""; },50); },260); }
+      else { W.style.transform=""; setTimeout(function(){ W.style.transition=""; },280); } }
+    W.addEventListener("touchend",end); W.addEventListener("touchcancel",end);
+})();
+</script>
+<!-- airport card: end -->
 </body>
 </html>

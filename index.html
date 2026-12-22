@@ -2026,7 +2026,7 @@ body.ab-light .mcard .sky-slot{border-top-color:rgba(13,13,12,.1)}
   <div class="ab-h"><h3>Explore</h3><button class="ab-close" aria-label="Close">×</button></div>
   <div class="ab-rows">
     <button data-abtab="week"><b>This Week</b><span>Flights, landings and the busiest day</span><i>→</i></button>
-    <button data-abtab="places"><b>Places to Go</b><span>Food on the field and places worth a night</span><i>→</i></button>
+    <button data-abtab="places"><b>Places to Go</b><span>Michigan sights that are best from the air</span><i>→</i></button>
     <button data-abtab="heat"><b>Where We Fly</b><span>Where Michigan's small planes went this month</span><i>→</i></button>
     <button data-click="replay-btn"><b>Replay Today</b><span>Watch the day's flying in 60 seconds</span><i>→</i></button>
   </div>
@@ -6729,11 +6729,11 @@ body.mm-on:has(#aptW.mm-win.on) #mm-glass{background-color:rgba(16,16,14,.86)!im
 <!-- web menus: start -->
 <style>
 /* the glass, dark in light mode too (the toolbar is part of the window while it's open) */
-body:has(#ab-s-search:not([hidden]),#ab-s-list:not([hidden]),#ab-s-explore:not([hidden])) #mm-glass{background-color:rgba(16,16,14,.86);background-image:none!important}
-body.ab-light:has(#ab-s-search:not([hidden]),#ab-s-list:not([hidden]),#ab-s-explore:not([hidden])) #mm-glass{background-color:rgba(16,16,14,.93)}
+body:has(#ab-s-search:not([hidden]),#ab-s-list:not([hidden]),#ab-s-explore:not([hidden]),#panel.on) #mm-glass{background-color:rgba(16,16,14,.86);background-image:none!important}
+body.ab-light:has(#ab-s-search:not([hidden]),#ab-s-list:not([hidden]),#ab-s-explore:not([hidden]),#panel.on) #mm-glass{background-color:rgba(16,16,14,.93)}
 body:not(.mm-on) :is(#ab-s-search,#ab-s-list,#ab-s-explore).ab-sheet{background:rgba(16,16,14,.92)!important}
-:is(#ab-s-search,#ab-s-list,#ab-s-explore),body.ab-light.mm-on:has(:is(#ab-s-search,#ab-s-list,#ab-s-explore):not([hidden],[style*="pointer-events"])) #ab-dock{--bone:#ece7de;--ink:#171614;--muted:#a39d92;--dim:#8a857c;--line:rgba(236,231,222,.12);--line2:rgba(236,231,222,.3);color:#ece7de;color-scheme:dark}
-body.ab-light:has(#ab-s-search:not([hidden]),#ab-s-list:not([hidden]),#ab-s-explore:not([hidden])) #ab-bottom::before{opacity:0!important}
+:is(#ab-s-search,#ab-s-list,#ab-s-explore),body.ab-light.mm-on:has(:is(#ab-s-search,#ab-s-list,#ab-s-explore):not([hidden],[style*="pointer-events"]),#panel.on) #ab-dock{--bone:#ece7de;--ink:#171614;--muted:#a39d92;--dim:#8a857c;--line:rgba(236,231,222,.12);--line2:rgba(236,231,222,.3);color:#ece7de;color-scheme:dark}
+body.ab-light:has(#ab-s-search:not([hidden]),#ab-s-list:not([hidden]),#ab-s-explore:not([hidden]),#panel.on) #ab-bottom::before{opacity:0!important}
 :is(#ab-s-search,#ab-s-list,#ab-s-explore){--wl:rgba(236,231,222,.1);--wl2:rgba(236,231,222,.07)}
 :is(#ab-s-search,#ab-s-list,#ab-s-explore)::after{content:"";position:absolute;left:0;right:0;top:0;height:220px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='16'%3E%3Cpath d='M0 8 C 23 2, 47 2, 70 8 S 117 14, 140 8' fill='none' stroke='%23ece7de' stroke-opacity='.05'/%3E%3C/svg%3E") repeat;-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
 /* the heading: a small spaced label, a thin line, the x */
@@ -6765,6 +6765,39 @@ body.ab-light:has(#ab-s-search:not([hidden]),#ab-s-list:not([hidden]),#ab-s-expl
 body #ab-s-list .ab-lrow.priv .who b{color:#cfc9be!important}#ab-s-list #ab-lnote{font-size:12px}
 /* Explore */
 #ab-s-explore .ab-rows{margin-top:-6px}#ab-s-explore .ab-rows button{padding:14px 0;border-bottom-color:var(--wl2)}#ab-s-explore .ab-rows b{font-size:15px;font-weight:700}#ab-s-explore .ab-rows span{font-size:12.5px}body #ab-s-explore .ab-rows button:hover b{color:#f2a33a!important}
+
+/* ---- the pages inside Explore, and Replay Today ---- */
+#panel#panel,#rpBar#rpBar{--bone:#ece7de;--ink:#171614;--muted:#a39d92;--dim:#8a857c;--line:rgba(236,231,222,.12);--wl:rgba(236,231,222,.1);--wl2:rgba(236,231,222,.07);color:#ece7de;color-scheme:dark}
+body:not(.mm-on) #panel#panel.on{background:rgba(16,16,14,.92)!important}
+#panel#panel::after,#rpBar#rpBar::before{content:"";position:absolute;left:0;right:0;top:0;height:220px;max-height:100%;border-radius:inherit;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='16'%3E%3Cpath d='M0 8 C 23 2, 47 2, 70 8 S 117 14, 140 8' fill='none' stroke='%23ece7de' stroke-opacity='.05'/%3E%3C/svg%3E") repeat;-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
+#panel#panel>:is(.tabs,.x){display:none!important}
+.wm-h{display:flex;align-items:center;gap:14px;flex:none}.wm-h::after{content:"";flex:1;height:1px;background:rgba(236,231,222,.1);order:1}#panel>.wm-h{padding:18px 18px 6px}
+.wm-h button{border:0;background:none;padding:0;cursor:pointer;color:#ece7de}.wm-back{display:flex;align-items:center;gap:6px;height:30px;font:800 11px var(--sans);letter-spacing:.14em;text-transform:uppercase}.wm-back:hover{color:#f2a33a!important}.wm-back svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.wm-h .wm-x{order:2;width:36px;height:36px;margin:-3px -9px -3px -4px;border-radius:50%;font-size:1.35rem;line-height:1;color:#a39d92}.wm-h .wm-x:hover{color:#ece7de}
+#panel#panel :is(button,h3):focus-visible,#rpBar#rpBar button:focus-visible{outline:2px solid #f2a33a;outline-offset:2px}
+#panel#panel .pbody{padding:0 18px 18px}
+#panel#panel .pbody>h2{display:block!important;font:900 27px/1 var(--sans)!important;letter-spacing:-.045em!important;margin:12px 0 7px!important;color:#ece7de!important}
+#panel#panel .when{font-size:12.5px!important;color:#a39d92!important;margin:0 0 14px!important}#panel#panel .intro2{font-size:12.5px!important;color:#a39d92!important;line-height:1.5!important;margin:0 0 6px!important}
+#panel#panel .rstats{grid-template-columns:1.1fr 1.25fr 1fr!important;gap:0;margin:0;padding:0;border-top:1px solid var(--wl)!important;border-bottom:1px solid var(--wl)!important}
+#panel#panel .rstats>div{padding:11px 0 12px;min-width:0}#panel#panel .rstats>div+div{padding-left:11px;border-left:1px solid var(--wl)}#panel#panel .rstats>div:nth-child(n+4){display:none}
+#panel#panel .rstats b{font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.05}#panel#panel .rstats span{display:block;white-space:nowrap;font-size:11.5px;color:#a39d92;margin-top:5px;line-height:1.35}#panel#panel .rstats em{font-size:inherit;font-weight:700;color:#ece7de!important;margin:0}
+#panel#panel .sub3{display:flex;align-items:center;gap:10px;font:800 11px var(--sans)!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#ece7de!important;margin:20px 0 2px}#panel#panel .rank-h::after{content:"";flex:1;height:1px;background:var(--wl)}#panel#panel .sub3 small{order:2;font:600 11px var(--sans);letter-spacing:0;text-transform:none;color:#a39d92}
+#panel#panel .rank{border:0!important;margin:0}#panel#panel .rank li{grid-template-columns:18px 1fr auto;padding:9px 0;border-bottom:1px solid var(--wl2)!important;align-items:center}
+#panel#panel .rank .n{font-size:12px;color:#8a857c}#panel#panel .rank .nm{font-size:14.5px;font-weight:700}#panel#panel .rank li:hover .nm{color:#f2a33a!important}#panel#panel .rank .sub{font-size:12px;color:#a39d92}#panel#panel .rank .bar{margin-top:6px}
+#panel#panel .rank .ct{text-align:right}#panel#panel .rank .ct b{display:block;font-size:16px;font-weight:800}#panel#panel .rank .ct span{font-size:11.5px;color:#a39d92!important}
+#panel#panel .rank.wm-pl li{grid-template-columns:1fr auto;padding:10px 0}#panel#panel .wm-pl .n,#panel#panel .wm-pl:not(.home) .fby{display:none}#panel#panel .wm-pl .fby{font-size:12px;color:#a39d92!important;margin-top:1px}#panel#panel .wm-pl .z b{color:#8a857c;font-weight:600}
+#panel#panel .limits{border-top:0!important;margin-top:14px;padding-top:0}#panel#panel .limits p{font-size:12px;color:#a39d92;line-height:1.5}#panel#panel .limits .sub3{gap:4px}
+#panel#panel .heat-range{display:flex;gap:5px;margin:0;padding:0;background:none!important;border:0!important}#panel#panel .heat-range .chip,#rpBar#rpBar .chip{border-radius:11px;white-space:nowrap;font:600 12px var(--sans);color:#ece7de!important;background:rgba(236,231,222,.06)!important;border:1px solid rgba(236,231,222,.14)!important}#panel#panel .heat-range .chip{flex:1 1 0;height:34px;padding:0 6px}
+#panel#panel .heat-range .chip::after,#rpBar#rpBar .chip::after{display:none!important}
+#panel#panel .heat-range .chip,#rpBar#rpBar .chip{box-shadow:none!important;background-image:none!important}
+#panel#panel .heat-range .chip:hover,#rpBar#rpBar .chip:hover{border-color:rgba(236,231,222,.3)!important}#panel#panel .heat-range .chip[aria-pressed=true]{background:#ece7de!important;color:#171614!important}#panel#panel .heat-key{margin:14px 0 12px;font-size:11px;color:#a39d92}
+/* Replay Today: a box on top of the toolbar, which stays */
+body.replay #ab-bottom{opacity:1!important;pointer-events:auto!important}
+#rpBar#rpBar{left:auto;right:var(--wm-r,32px);width:var(--wm-w,354px);transform:none;bottom:var(--ui-bottom);flex-wrap:wrap;gap:10px;padding:14px 16px;border-radius:18px;background:rgba(16,16,14,.86)!important;border:1px solid rgba(236,231,222,.12)!important}body.ab-light #rpBar#rpBar{background:rgba(16,16,14,.93)!important}
+#rpBar#rpBar .wm-h{flex:1 0 100%;padding:0 2px}#rpBar#rpBar .rp-play{width:40px;height:40px;padding:0}#rpBar#rpBar :is(.rp-sbtn,.rp-x){height:40px;padding:0 11px}
+#rpBar#rpBar .rp-mid{padding-top:0}#rpBar#rpBar .rp-tip{position:static;transform:none;font-size:12.5px;margin-bottom:4px;color:#a39d92}
+#rpBar#rpBar .rp-menu{background:#1c1b19!important;border:1px solid rgba(236,231,222,.14)!important}#rpBar#rpBar .rp-menu button:hover:not([aria-checked=true]){background:rgba(236,231,222,.06)!important}
+#rpBar#rpBar input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--s1),var(--s2) var(--p),rgba(236,231,222,.2) var(--p))!important}#rpBar#rpBar input[type=range]::-moz-range-track{background:rgba(236,231,222,.2)!important}
 </style>
 <script>
 (function(){
@@ -6792,6 +6825,41 @@ body #ab-s-list .ab-lrow.priv .who b{color:#cfc9be!important}#ab-s-list #ab-lnot
     function go(){ btn(K[i]).click(); mark(); $("ab-lrows").scrollTop=0; }
     e.addEventListener("click",go); e.addEventListener("keydown",function(v){ if(v.key==="Enter"||v.key===" "){ v.preventDefault(); go(); } }); });
   mark();
+})();
+/* The pages inside Explore, and Replay Today */
+(function(){
+  var $=function(i){ return document.getElementById(i); }, P=$("panel"), B=$("pbody"), R=$("rpBar"), D=$("ab-dock"), ex=D&&D.querySelector('[data-ab="explore"]'), RX=$("rp-x"), PX=$("panel-x"); if(!P||!B||!R||!ex||!RX||!PX) return;
+  function toMenu(){ if($("ab-s-explore").hidden) ex.click(); }
+  function head(back,shut){ var h=document.createElement("div"); h.className="wm-h"; h.innerHTML='<button type="button" class="wm-back" aria-label="Back to Explore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Explore</button><button type="button" class="wm-x" aria-label="Close">\u00d7</button>';
+    h.firstChild.addEventListener("click",function(e){ e.stopPropagation(); back(); }); h.lastChild.addEventListener("click",function(e){ e.stopPropagation(); shut(); }); return h; }
+  P.insertBefore(head(function(){ PX.click(); toMenu(); },function(){ PX.click(); }),B);
+  R.insertBefore(head(function(){ RX.click(); toMenu(); },function(){ RX.click(); }),R.firstChild);
+  function set(e,t){ if(e&&e.textContent!==t) e.textContent=t; }
+  var was="";   // each page starts at its top
+  new MutationObserver(function(){ if(!P.classList.contains("on")) was=""; }).observe(P,{attributes:true,attributeFilter:["class"]});
+  function tidy(){
+    var h2=B.querySelector(":scope>h2"), w=B.querySelector(".when"); if(h2) set(h2,h2.textContent.replace(/\.$/,"")); if(w) set(w,w.textContent.replace(/, from live traffic$/," \u00b7 From Live Traffic"));
+    var nm=h2?h2.textContent:""; if(nm!==was){ was=nm; B.scrollTop=0; }
+    [].forEach.call(B.querySelectorAll(".rstats>div>span"),function(s){ if(s.dataset.w) return; s.dataset.w=1; var t=s.textContent, m;
+      if(/^general aviation flights/.test(t)){ m=t.match(/(\u25b2|\u25bc)\s*(\d+)/); s.innerHTML="Small Plane<br>Flights"+(m?" <em>"+(m[1]==="\u25b2"?"\u2191 ":"\u2193 ")+(+m[2]).toLocaleString()+"</em>":""); }
+      else if(/^landings at/.test(t)) s.innerHTML="Landings at<br>Michigan Airports";
+      else if(/^busiest day/.test(t)){ m=t.match(/([\d,]+) flights/); s.innerHTML="Busiest Day"+(m?"<br><em>"+m[1]+"</em> Flights":""); s.previousElementSibling.textContent=s.previousElementSibling.textContent.slice(0,3); }
+      else if(/^most flights/.test(t)) s.innerHTML="Most Flights<br>in the Air"; });
+    [].forEach.call(B.querySelectorAll(".rank .ct span"),function(s){ set(s,s.textContent.replace("\u25b2","\u2191").replace("\u25bc","\u2193").replace(/^same$/,"Same").replace(/^landings$/,"Landings")); });
+    var r=B.querySelector(".rank"), p=r&&r.previousElementSibling; if(p&&p.classList.contains("sub3")) p.classList.add("rank-h");
+    // Places to Go: the sight, what it is and its closest airport; flights past it on the right. With a home airport the
+    // distance is on the right, nearest first, and the flights sit under the name
+    if(r&&r.querySelector("[data-spot]")&&!r.classList.contains("wm-pl")){ r.classList.add("wm-pl"); var home=w&&/^Nearest to/.test(w.textContent), f0=r.querySelector(".fby"), sp=f0?f0.textContent:"", m=sp.match(/in the last (\d+) days$/), note=!f0?"":m?"Flights Past, Last "+m[1]+" Days":/today$/.test(sp)?"Flights Past Today":"Flights Past";
+      if(home){ r.classList.add("home"); note=w.textContent.replace(/ first$/," First"); } if(w) w.remove();
+      var h=document.createElement("h3"); h.className="sub3 rank-h"; h.textContent="Sights"; if(note){ var n=document.createElement("small"); n.textContent=note; h.appendChild(n); } r.parentNode.insertBefore(h,r);
+      if(!home) [].forEach.call(r.querySelectorAll("li"),function(l){ var f=l.querySelector(".fby"), c=l.querySelector(".ct"); if(!f||!c) return; var k=parseInt(f.textContent.replace(/,/g,""),10)||0; c.innerHTML="<b>"+k.toLocaleString()+"</b>"; c.classList.toggle("z",!k); l.title=f.textContent; }); }
+  }
+  new MutationObserver(tidy).observe(B,{childList:true,subtree:true,characterData:true}); tidy();
+  var N=$("rp-n"); if(N) new MutationObserver(function(){ set(N,N.textContent.replace("planes up","Planes Up").replace("plane up","Plane Up")); }).observe(N,{childList:true,characterData:true,subtree:true});
+  // the replay box lines up with the toolbar; any toolbar button ends the replay first
+  function line(){ var r=D.getBoundingClientRect(), s=document.documentElement.style; if(r.width){ s.setProperty("--wm-r",(document.documentElement.clientWidth-r.right)+"px"); s.setProperty("--wm-w",r.width+"px"); } }
+  line(); addEventListener("resize",line); new MutationObserver(line).observe(R,{attributes:true,attributeFilter:["hidden"]}); if(window.ResizeObserver) new ResizeObserver(line).observe(D);
+  D.addEventListener("click",function(){ if(document.body.classList.contains("replay")) RX.click(); },true);
 })();
 </script>
 <!-- web menus: end -->

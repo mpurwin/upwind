@@ -1630,32 +1630,7 @@ body.mode-look.ab-light #ab-dock .ab-ind.act{background:rgba(163,90,16,.14)!impo
    sky view with its buttons. Everything scrolls in an inner box: on iPhone a blurred box doesn't scroll by touch itself. */
 .mcard:has(.ov-sc){overflow:hidden!important;padding:0!important;display:flex!important;flex-direction:column}
 .mcard .ov-sc{flex:1 1 auto;min-height:0;max-height:min(680px,calc(100svh - var(--ui-bottom,110px) - 64px));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:20px 20px 18px}
-.mcard .ov-head{display:flex;flex-direction:column;gap:3px;margin-bottom:14px}
-.mcard .ov-head h3{margin:0}
-.mcard .ov-from{font-size:.8rem;line-height:1.35;color:var(--muted)}
-.mcard .ov-card{display:flex;align-items:center;gap:16px;padding:14px 16px;border-radius:16px;cursor:pointer;background:rgba(242,163,58,.1);border:1px solid rgba(242,163,58,.3);transition:transform .15s}
-.mcard .ov-card:active{transform:scale(.985)}
-.mcard .ov-min{display:flex;flex-direction:column;align-items:center;min-width:50px}
-.mcard .ov-min b{font:700 2.2rem/1 var(--sans);letter-spacing:-.04em;color:var(--s2);font-variant-numeric:tabular-nums}
-.mcard .ov-min span{margin-top:3px;font-size:.74rem;font-weight:600;color:var(--s2)}
-.mcard .ov-txt{display:flex;flex-direction:column;gap:2px;min-width:0}
-.mcard .ov-tag{font-size:.74rem;font-weight:600;color:var(--s2)}
-.mcard .ov-txt b{font:600 1.06rem/1.25 var(--sans);color:var(--bone)}
-.mcard .ov-txt span:not(.ov-tag){font-size:.84rem;line-height:1.35;color:var(--soft,var(--muted))}
-.mcard .ov-now{background:rgba(232,105,44,.17);border-color:rgba(232,105,44,.5)}
-.mcard .ov-now .ov-tag{color:#ff9a62}
-.mcard .ov-dot{flex:none;width:14px;height:14px;margin:0 4px 0 2px;border-radius:50%;background:var(--s1);box-shadow:0 0 0 0 rgba(232,105,44,.6);animation:ovpulse 1.8s ease-out infinite}
-@keyframes ovpulse{0%{box-shadow:0 0 0 0 rgba(232,105,44,.55)}100%{box-shadow:0 0 0 14px rgba(232,105,44,0)}}
-@media (prefers-reduced-motion:reduce){.mcard .ov-dot{animation:none}}
-.mcard .ov-quiet{cursor:default;background:rgba(236,231,222,.05);border-color:rgba(236,231,222,.12)}
-.mcard .ov-quiet .ov-tag{color:var(--muted)}
-.mcard .ov-quiet .ov-txt b{font-size:.98rem}
-.mcard .ov-sub{margin:16px 0 0;font-size:.74rem;font-weight:600;color:var(--muted)}
-.mcard .ov-list ul{margin-top:4px}
-.mcard .ov-list li:first-child{border-top:0}
 .mcard .sky-slot{margin:0 0 10px}
-.mcard .ov-head{gap:1px!important}
-/* the little map leads, full width, with the phone buttons side by side under it */
 .mcard .sky{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0}
 .mcard .sky canvas{width:100%;border-radius:14px}
 .mcard .sky-cap{align-items:stretch;max-width:none;gap:6px;font-size:.76rem}
@@ -1680,27 +1655,6 @@ body.mode-look:not(.ab-sheet-open):not(.panel-open):has(#mcard.on) #ov-pop{displ
 #ab-left .ticker{transition:opacity .25s}
 body:has(#ov-pop.on) #ab-left .ticker{opacity:0;pointer-events:none}   /* Worth Knowing steps aside while a plane passes */
 @media (prefers-reduced-motion:reduce){#ov-pop{transition:opacity .2s;transform:none}#ov-pop .ar svg{animation:none}}
-.mcard .ov-head{margin-bottom:10px}
-/* the next plane stays big; the rest are slim rows. The picked one is highlighted, here and on the map */
-.mcard .ov-card.sel{box-shadow:0 0 0 1.5px var(--s2)}
-.mcard .ov-sub{margin-top:14px}
-.mcard .ov-list ul{margin-top:6px;display:flex;flex-direction:column;gap:2px}
-.mcard .ov-list li{grid-template-columns:44px 1fr auto;align-items:center;gap:8px;padding:7px 8px;border-top:0;border-radius:10px;font-size:.86rem}
-.mcard .ov-list li .t{font-size:.82rem}
-.mcard .ov-list li b{display:block;line-height:1.25}
-.mcard .ov-list li .ov-d{display:block;font-size:.76rem;line-height:1.3}
-.mcard .ov-list li .ov-go{display:none;font-size:.74rem;font-weight:600;color:var(--s2)}
-.mcard .ov-list li.sel{background:rgba(242,163,58,.1)}
-.mcard .ov-list li.sel b{color:var(--s2)}
-.mcard .ov-list li.sel .ov-go{display:block}
-body.ab-light .mcard .ov-list li.sel{background:rgba(163,90,16,.08)}
-body.ab-light .mcard .ov-list li.sel :is(b,.ov-go){color:#8f4f0e}
-.mcard .ov-foot .acts{margin-top:14px}
-.mcard .ov-foot .fine2{margin-top:14px;line-height:1.45}
-body.ab-light .mcard .ov-card{background:rgba(163,90,16,.08);border-color:rgba(163,90,16,.28)}
-body.ab-light .mcard :is(.ov-min b,.ov-min span,.ov-tag){color:#8f4f0e}
-body.ab-light .mcard .ov-txt b{color:var(--ink)}
-body.ab-light .mcard .ov-quiet{background:rgba(13,13,12,.04);border-color:rgba(13,13,12,.1)}
 body.ab-light .mcard .sky-slot{border-top-color:rgba(13,13,12,.1)}
 /* no Beta tags */
 .btag{display:none!important}
@@ -3252,6 +3206,11 @@ function drawClouds(dt,low){
 }
 var last=performance.now(), clock=0, lightTimer=0;
 var lobbyLast=0;
+// What's Overhead, once a second: the open card, or watching for a plane to pass once it's closed. Runs in 3D too
+function lookTick(dt){
+  if(mode==="look"&&lookPos){ lookT+=dt; if(lookT>1){ lookT=0; renderLook(); } }
+  else if(ovWatch&&mode!=="look"){ lookT+=dt; if(lookT>1){ lookT=0; ovCheck(); } }
+}
 function frame(now){
   if(!follow&&now-zoomAt>600){ if(now-lobbyLast<((LOBBY&&document.body.classList.contains("lb-dimmed"))||aboutOpen?(aboutOpen?220:100):31)){ requestAnimationFrame(frame); return; } }
   lobbyLast=now;
@@ -3259,7 +3218,7 @@ function frame(now){
   lightTimer+=dt; if(lightTimer>30&&mood==="live"){ lightTimer=0; var k0=light.day.toFixed(2); updLight(); if(light.day.toFixed(2)!==k0) mapDirty=true; }
   movePlanes(dt);
   // 3D Sky: planes and data keep updating, the flat map pauses
-  if(V3&&V3.on){ try{ V3.frame(now); }catch(e){ if(!V3.err){ V3.err=1; console.error(e); } } if(!V3.blending){ requestAnimationFrame(frame); return; } }
+  if(V3&&V3.on){ if(!V3.blending) lookTick(dt); try{ V3.frame(now); }catch(e){ if(!V3.err){ V3.err=1; console.error(e); } } if(!V3.blending){ requestAnimationFrame(frame); return; } }
   if(follow) followStep(dt);
   if(tileFadeUntil>performance.now()) mapDirty=true;
   if(mapDirty) drawMap();
@@ -3276,8 +3235,7 @@ function frame(now){
   drawPlan(clock);
   drawLook(clock);
   SKY.tick(now);
-  if(mode==="look"&&lookPos){ lookT+=dt; if(lookT>1){ lookT=0; renderLook(); } }
-  else if(ovWatch&&mode!=="look"){ lookT+=dt; if(lookT>1){ lookT=0; ovCheck(); } }
+  lookTick(dt);
   if(LOBBY&&!chart&&lob.apt){ var la=lob.apt; ga=ga.filter(function(p){ return p===follow||p.mi||d3.geoDistance([la.lon,la.lat],[p.lon,p.lat])*3440.065<60; }); }
   if(RP.on){ stepReplay(dt); drawPlanes(RP.planes,clock); ga=[]; jets=[]; }
   else { drawPlanes(ga,clock);
@@ -4198,6 +4156,7 @@ function renderPlan(){
   mcard.classList.add("on");
 }
 mcard.addEventListener("click",function(e){
+  if(e.target.closest("[data-ovx]")){ lookBtn.click(); return; }
   var b=e.target.closest("[data-spd]"); if(b){ cruise=+b.dataset.spd; if(trip) renderTrip(); else renderPlan(); return; }
   var c=e.target.closest("[data-act]"); if(c){ if(c.dataset.act==="cleartrip"){ trip=null; renderPlan(); } if(c.dataset.act==="openapt"&&trip&&trip.apt){ openAirport(trip.apt); } if(c.dataset.act==="look-here"){ if(myPos) setLook(myPos.lat,myPos.lon); else if(home){ setLook(home.lat,home.lon,true); } else if(lookPos) flyToLL(lookPos.lat,lookPos.lon,7,null,true); } }
   var li=e.target.closest("[data-pi]"); if(li){ lookTap(lookList[+li.dataset.pi]); return; } if(e.target.closest("[data-pov]")&&lookOver) lookTap(lookOver); if(e.target.closest("[data-pnear]")&&lookNear) lookTap(lookNear);
@@ -4301,12 +4260,101 @@ function ovCheck(){ lookPos=ovWatch; var hit=null;
   lookPos=null; if(hit&&hit!==ovPopLast){ ovPopLast=hit; ovPop(hit); } }
 function ovPop(p){ var el=document.getElementById("ov-pop"); if(!el){ el=document.createElement("div"); el.id="ov-pop"; el.setAttribute("role","status"); document.body.appendChild(el);
     el.addEventListener("click",function(){ var p=el.__p, w=ovWatch; el.classList.remove("on");
-      if(mode!=="look"&&w){ setMode("look",true); setLook(w.lat,w.lon,w.auto); }   // card closed: open What's Overhead fully on that spot
+      if(mode!=="look"&&w){ setMode("look",{lat:w.lat,lon:w.lon,home:w.auto}); }   // card closed: open What's Overhead fully on that spot
       if(p&&lookPos){ lookSel=p; renderLook(); } }); }
   el.__p=p; el.innerHTML='<span class="ar" aria-hidden="true"><svg viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14V3M2 7l4-4 4 4"/></svg></span><span class="tg">'+(p._pr&&p._pr.now<1.5?'Overhead Now':'Passing Now')+'</span><span class="n">'+esc(p.name)+'</span><span class="m">'+fmtAlt(p.alt)+'</span>';
   var dock=document.getElementById("ab-dock"), r=dock&&dock.getBoundingClientRect();   // as wide as the toolbar, just above it
   if(r&&r.width){ el.style.left=r.left+"px"; el.style.width=r.width+"px"; el.style.bottom=(innerHeight-r.top+8)+"px"; } else { el.style.left="12px"; el.style.width=(innerWidth-24)+"px"; el.style.bottom="96px"; }
   requestAnimationFrame(function(){ el.classList.add("on"); }); clearTimeout(ovPopT); ovPopT=setTimeout(function(){ el.classList.remove("on"); },8000); }
+/* What's Overhead, the finder: start */
+/* A plane shape in a ring that points at the plane. On phones it can turn with the compass: amber and a small buzz
+   when you face the plane, "Look Straight Up" when it's nearly above you. The compass only makes sense from where you
+   really are, so from a home airport or a picked spot, and on computers, north stays up and it says the direction. */
+var OVF=(function(){
+  var D2R=Math.PI/180, WORDS=["North","Northeast","East","Southeast","South","Southwest","West","Northwest"];
+  var cmp="off", head=null, offset=null, cmpT=0, tried=false, disp=null, dispFor=null, al=false, armed=true, over=false, upFor=null, raf=0, F=null, frameOf=null;
+  function norm(x){ return ((x+540)%360+360)%360-180; }
+  function buzz(p){ if(navigator.vibrate) try{ navigator.vibrate(p); }catch(e){} }
+  function real(){ return !!(lookPos&&myPos&&Math.abs(myPos.lat-lookPos.lat)<1e-6&&Math.abs(myPos.lon-lookPos.lon)<1e-6); }
+  // is the window really on screen (not tucked away by a tap on the map, not under another menu)?
+  function shown(){ var b=document.body.classList; return mode==="look"&&mcard.classList.contains("on")&&!b.contains("mcard-off")&&!b.contains("ab-sheet-open")&&!b.contains("panel-open"); }
+  // ---- compass. Phone compasses read magnetic north; the map uses true north, so shift by the local difference
+  function onOri(e){ var m=e.webkitCompassHeading, a=e.alpha, b=e.beta, g=e.gamma, h=null, abs=e.absolute===true||e.type==="deviceorientationabsolute";
+    if(typeof m==="number"&&m<0) return;
+    if(typeof m!=="number"&&!abs) return;
+    if(a==null||b==null||g==null) h=m;
+    else { a*=D2R; b*=D2R; g*=D2R; var ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b),cg=Math.cos(g),sg=Math.sin(g);
+      // flat: where the top edge points. Held up: where the back of the phone points (so lifting it at the plane works)
+      var flat=cb*cg>0.8, az=flat?Math.atan2(-sa*cb,ca*cb)/D2R:Math.atan2(-(ca*sg+sa*sb*cg),-(sa*sg-ca*sb*cg))/D2R;
+      if(typeof m==="number"){ var o=norm(m-az); offset=offset==null?o:offset+norm(o-offset)*0.1; h=az+offset; } else h=az; }
+    if(h==null||isNaN(h)) return;
+    h=(h-4.5-((lookPos?lookPos.lon:-84.5)+86)*1.2+720)%360;
+    head=head==null?h:(head+norm(h-head)*0.35+360)%360; if(cmp!=="on"){ cmp="on"; clearTimeout(cmpT); if(shown()) renderLook(); } }
+  var EV="ondeviceorientationabsolute" in window?"deviceorientationabsolute":"deviceorientation";
+  function listen(){ if(cmp!=="wait") return; head=null; offset=null; addEventListener(EV,onOri);
+    clearTimeout(cmpT); cmpT=setTimeout(function(){ if(head==null){ stop(); cmp="no"; if(shown()) renderLook(); } },3000); }
+  function stop(){ removeEventListener(EV,onOri); clearTimeout(cmpT); cmp="off"; head=null; }
+  // iPhones ask first, so only the Use Compass button asks; once allowed, opening the window is enough. Computers have none
+  var allowed=false;
+  function start(){ var D=window.DeviceOrientationEvent; if(!D||!TOUCHY||cmp==="wait"||cmp==="on") return; cmp="wait";
+    if(typeof D.requestPermission==="function") D.requestPermission().then(function(r){ if(r==="granted"){ allowed=true; listen(); } else { cmp="no"; if(shown()) renderLook(); } }).catch(function(){ cmp="no"; if(shown()) renderLook(); });
+    else listen(); }
+  document.addEventListener("click",function(e){ var t=e.target.closest&&e.target.closest("#ab-look,#ov-pop,.ov-go"); if(!t) return;
+    if(t.classList.contains("ov-go")) tried=true;
+    // the pop-up is done as soon as the window opens; if the window was tucked away or under a menu, bring it back
+    if(t.id==="ov-pop"){ t.classList.remove("on"); document.body.classList.remove("mcard-off"); }
+    if(allowed||t.classList.contains("ov-go")) start(); },true);
+  // ---- drawing
+  var HELI='<path d="M100 58C112 58 117 71 117 86C117 101 110 110 104 115L103 146H97L96 115C90 110 83 101 83 86C83 71 88 58 100 58Z" stroke-width="1"/><path d="M89 143H111" stroke-width="5"/><path d="M80 72V106M120 72V106" stroke-width="3.4"/><g class="ov-rotor"><path d="M54 88H146M100 42V134" stroke-width="3.4" stroke-opacity=".55"/></g>';
+  function craft(key){ if(key==="heli") return HELI;
+    var sh=SHAPES[key]||SHAPES.single, o=sh.o, k=52, X=function(v){ return (100+v*k).toFixed(1); };
+    return '<path d="M'+o.map(function(q){ return X(q[0])+" "+X(q[1]); }).join("L")+"L"+o.slice(1,-1).reverse().map(function(q){ return X(-q[0])+" "+X(q[1]); }).join("L")+'Z"/>'+
+      (sh.e||[]).map(function(e){ return [1,-1].map(function(m){ return '<rect x="'+(100+m*e[0]*k-e[3]*k/2).toFixed(1)+'" y="'+X(e[1])+'" width="'+(e[3]*k).toFixed(1)+'" height="'+((e[2]-e[1])*k).toFixed(1)+'" rx="2" stroke-width="1"/>'; }).join(""); }).join(""); }
+  function word(r){ var a=Math.abs(r), s=r>0?"Right":"Left"; return a<12?"Straight Ahead":a<45?"Slightly "+s:a<135?"To Your "+s:"Behind You"; }
+  function put(el,h){ if(el&&el.__h!==h){ el.__h=h; el.innerHTML=h; } }
+  function att(el,k,v){ if(el["__"+k]!==v){ el["__"+k]=v; el.setAttribute(k,v); } }
+  function where(p){ var dx=(p.lon-lookPos.lon)*60*Math.cos(lookPos.lat*D2R), dy=(p.lat-lookPos.lat)*60, d=Math.hypot(dx,dy), n=nearestApts(lookPos.lat,lookPos.lon,1)[0], g0=n&&n.nm<15?n.a.el||0:700,
+      alt=typeof V3!=="undefined"&&V3&&V3.trueAlt?V3.trueAlt(p):p.alt;
+    return {b:(Math.atan2(dx,dy)/D2R+360)%360, d:d, el:Math.atan2(alt-g0,Math.max(1,d*6076))/D2R}; }
+  function frame(){ raf=0; if(!shown()||!lookPos||!F||!F.isConnected){ if(cmp!=="off"&&mode!=="look") stop(); return; }
+    raf=requestAnimationFrame(frame);
+    var p=lookPick(); if(!p||F.hidden) return; var w=where(p), you=real(), on=you&&cmp==="on"&&head!=null;
+    over=w.el>(over&&upFor===p?52:58);
+    var r=on?norm(w.b-head):norm(w.b), aim=over?norm(p.trk-(on?head:0)):r;
+    if(disp==null||dispFor!==p){ disp=aim; dispFor=p; al=false; armed=true; } else disp=norm(disp+norm(aim-disp)*0.3);
+    al=on&&!over&&Math.abs(r)<(al?15:12);
+    if(al&&armed){ armed=false; buzz([20,10]); ripple(); } else if(on&&Math.abs(r)>18) armed=true;
+    if(over&&upFor!==p){ upFor=p; if(you){ buzz([20,10]); setTimeout(function(){ buzz([20,10]); },170); ripple(); } } else if(!over&&upFor===p&&w.el<45) upFor=null;
+    var key=p._shp||(p._shp=shapeOf(p)); put(F.querySelector(".ov-craft"),craft(key));
+    F.classList.toggle("hot",al||over); F.classList.toggle("up",over); F.classList.toggle("north",!on&&!over);
+    var rot="rotate("+disp.toFixed(1)+" 100 100)"; att(F.querySelector(".ov-craft"),"transform",rot); att(F.querySelector(".ov-dotr"),"transform",rot);
+    put(F.querySelector(".ov-dir b"),over?(you?"Look Straight Up":"Right Overhead"):on?word(r):WORDS[Math.round(w.b/45)%8]);
+    put(F.querySelector(".ov-dir small"),(w.d<10?w.d.toFixed(1):Math.round(w.d))+" nm · "+fmtAlt(p.alt)); }
+  function ripple(){ if(!F) return; var o=F.querySelector(".ov-rip"); o.classList.remove("go"); void o.getBoundingClientRect(); o.classList.add("go"); }
+  function mount(){ F=mcard.querySelector(".ov-find"); if(!raf) raf=requestAnimationFrame(frame); if(real()&&cmp==="off"&&typeof (window.DeviceOrientationEvent||{}).requestPermission!=="function") start(); }
+  // the pop-up: never while the window itself is up; one light tap of vibration when it does show
+  var pop0=ovPop; ovPop=function(p){ if(shown()) return; pop0(p); setTimeout(function(){ var el=document.getElementById("ov-pop"); if(el&&el.classList.contains("on")&&getComputedStyle(el).display!=="none"&&!document.body.classList.contains("pm-on")) buzz(15); },60); };
+  // every plane that passes gets the bar once, one after another, even while another circles closer; no more than 3 in
+  // five minutes, so a busy airport doesn't keep it up all the time. A plane that leaves for 10 minutes counts as new.
+  var seen={}, times=[], nid=0;
+  function idOf(p){ return (p.src&&p.src.h)||p._ovid||(p._ovid="p"+(++nid)); }
+  function pops(list){ var now=Date.now(), k; for(k in seen) if(now-seen[k]>600000) delete seen[k];
+    times=times.filter(function(t){ return now-t<300000; });
+    var on=shown(), el=document.getElementById("ov-pop"), busy=(el&&el.classList.contains("on"))||(window.upwindNoteOn&&upwindNoteOn()), next=null;   // one thing above the toolbar at a time
+    list.sort(function(a,b){ return a._pr.now-b._pr.now; }).forEach(function(p){ var id=idOf(p); if(seen[id]||on) seen[id]=now; else if(!next) next=p; });
+    if(on||busy||!next||times.length>=3) return;
+    seen[idOf(next)]=now; times.push(now); ovPopLast=next; ovPop(next); }
+  ovCheck=function(){ var hits=[]; lookPos=ovWatch;
+    planes.forEach(function(p){ if(p.fade<0.5) return; var pr=predict(p); p._pr=pr; if(pr.now<1.5||(pr.dmin<3&&pr.t>-0.05&&pr.t<0.3)) hits.push(p); });
+    lookPos=null; pops(hits); };
+  return {pops:pops,shown:shown,real:real,mount:mount,put:put,ask:function(){ return TOUCHY&&real()&&(cmp==="off"||cmp==="no"); },failed:function(){ return tried&&cmp==="no"; }};
+})();
+var OVROLL='<span class="ov-ar" aria-hidden="true"><svg viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14V3M2 7l4-4 4 4"/></svg></span>';
+var OVTOP='<div class="wm-h ov-h"><h3>What\'s Overhead</h3><button type="button" class="wm-x" data-ovx aria-label="Close">×</button></div>';
+renderLookAsk=function(){
+  mcard.innerHTML=OVTOP+'<div class="ov-sc"><p class="ov-ask">Allow location, or tap your spot on the map, and we\'ll tell you what\'s about to fly overhead.</p><p class="ov-note">Running in real time here, not sped up.</p></div>';
+  mcard.classList.add("on");
+};
 function renderLook(){
   if(!lookPos) return;
   var cand=[], nearest=null;
@@ -4315,37 +4363,36 @@ function renderLook(){
     if(pr.t>0&&pr.t<12&&pr.dmin<3) cand.push(p); });
   cand.sort(function(a,b){return a._pr.t-b._pr.t;}); lookList=cand.slice(0,4); lookNear=nearest;
   lookOver=planes.filter(function(p){ return p._pr&&p._pr.now<1.5&&p.fade>0.5; }).sort(function(a,b){ return a._pr.now-b._pr.now; })[0]||null;
-  // as a plane passes (right over you, or its closest point within 3 nm), a note pops up out of the toolbar, once per plane
-  var passing=lookOver||cand.filter(function(p){ return p._pr.t<0.3; })[0]||null;
-  if(passing&&passing!==ovPopLast){ ovPopLast=passing; ovPop(passing); }
   mcard.classList.add("on");
-  var self=lookIsYou(), you=self?"You":"Here", ttl=self?"Above You":(lookPos.auto&&home?"Above "+code(home):"Above This Spot");
-  function mins(t){ return t<1?"&lt;1":String(Math.round(t)); }
-  function how(p){ return kindWord(p)+" · "+fmtAlt(p.alt)+" · from the "+p._pr.from; }
-  function put(el,h){ if(el&&el.__h!==h){ el.__h=h; el.innerHTML=h; } }
+  // a plane passing: the window already says it, so the pop-up is only for when the window is tucked away
+  var pop=document.getElementById("ov-pop"); if(OVF.shown()&&pop) pop.classList.remove("on");
+  OVF.pops(planes.filter(function(p){ return p._pr&&p.fade>0.5&&(p._pr.now<1.5||(p._pr.dmin<3&&p._pr.t>-0.05&&p._pr.t<0.3)); }));
+  var self=lookIsYou(), you=self?"You":"Here", put=OVF.put;
+  function mins(t){ return t<1?"&lt;1 min":Math.round(t)+" min"; }
   // the frame is built once; each second only the parts that changed are redrawn (rebuilding all of it flickered)
-  if(!mcard.querySelector(".ov-head")){
-    // everything sits in an inner box that scrolls: on iPhone a blurred box doesn't scroll by touch itself
-    mcard.innerHTML='<div class="ov-sc"><div class="ov-head"><h3>What\'s Overhead</h3><span class="ov-from"></span></div>'+
-      '<div class="sky-slot"></div><div class="ov-hero"></div><div class="ov-list"></div><div class="ov-foot"></div></div>'; }
-  put(mcard.querySelector(".ov-from"),esc(lookFromLine().replace(/\.$/,"")));
-  var hero, rest=lookList, pick=lookPick(), sel=function(p){ return p===pick?" sel":""; };
-  if(lookOver){
-    hero='<div class="ov-card ov-now'+sel(lookOver)+'" data-pov="1" role="button" tabindex="0"><span class="ov-dot" aria-hidden="true"></span><div class="ov-txt"><span class="ov-tag">Overhead Now</span><b>'+esc(lookOver.name)+'</b><span>'+kindWord(lookOver)+' · '+fmtAlt(lookOver.alt)+' · '+(lookOver._pr.now<0.6?'look straight up':'look '+cardinal((Math.atan2((lookOver.lon-lookPos.lon)*Math.cos(lookPos.lat*Math.PI/180),lookOver.lat-lookPos.lat)*180/Math.PI+360)%360))+'</span></div></div>';
-    rest=lookList.filter(function(p){ return p!==lookOver; });
-  } else if(lookList.length){ var p=lookList[0];
-    hero='<div class="ov-card ov-next'+sel(p)+'" data-pi="0" role="button" tabindex="0"><div class="ov-min"><b>'+mins(p._pr.t)+'</b><span>min</span></div><div class="ov-txt"><span class="ov-tag">Next Over '+you+'</span><b>'+esc(p.name)+'</b><span>'+how(p)+'</span></div></div>';
-    rest=lookList.slice(1);
-  } else {
-    if(nearest){ var nb=cardinal((Math.atan2((nearest.lon-lookPos.lon)*Math.cos(lookPos.lat*Math.PI/180),nearest.lat-lookPos.lat)*180/Math.PI+360)%360);
-      hero='<div class="ov-card ov-quiet'+sel(nearest)+'" data-pnear="1" role="button" tabindex="0"><div class="ov-txt"><span class="ov-tag">Closest to '+you+' Now</span><b>'+esc(nearest.name)+'</b><span>'+kindWord(nearest)+' · '+fmtAlt(nearest.alt)+' · '+nearest._pr.now.toFixed(0)+' nm '+nb+'. Nothing headed over '+(self?'you':'here')+' in the next 12 minutes.</span></div></div>'; }
-    else hero='<div class="ov-card ov-quiet"><div class="ov-txt"><span class="ov-tag">Quiet Overhead</span><b>No planes near '+(self?'you':'here')+' right now.</b></div></div>';
-  }
-  put(mcard.querySelector(".ov-hero"),hero);
-  put(mcard.querySelector(".ov-list"),rest.length?'<div class="ov-sub">Then</div><ul>'+rest.map(function(p){ return '<li data-pi="'+lookList.indexOf(p)+'" class="'+sel(p).trim()+'"><span class="t">'+mins(p._pr.t)+' min</span><div><b>'+esc(p.name)+'</b><span class="ov-d">'+how(p)+'</span></div><span class="ov-go">Details \u203a</span></li>'; }).join("")+'</ul>':'');
-  put(mcard.querySelector(".ov-foot"),(self?'':'<div class="acts"><button class="btn ghost" data-act="look-here">Back to My Location</button></div>')+
-    '<p class="fine2">Tap a plane to find it on the map. Real time, from each plane\'s current track. '+(TOUCHY?'Press and hold':'Right-click')+' any spot on the big map to look from there.</p>');
+  if(!mcard.querySelector(".ov-find")){
+    mcard.innerHTML=OVTOP+'<div class="ov-sc"><div class="ov-lab"></div><div class="ov-name"></div>'+
+      '<div class="ov-find"><svg class="ov-fd" viewBox="0 0 200 200" aria-hidden="true"><circle class="ov-rip" cx="100" cy="100" r="92"/><circle class="ov-ring" cx="100" cy="100" r="92"/><text class="ov-n" x="100" y="27" text-anchor="middle">N</text><g class="ov-dotr"><circle cx="100" cy="8" r="5"/></g><g class="ov-craft"></g></svg><div class="ov-dir"><b aria-live="polite"></b><small></small></div></div>'+
+      '<div class="ov-cmp"></div><div class="ov-list"></div><div class="ov-foot"></div></div>'; }
+  var p=lookPick(), quiet=!lookOver&&!lookList.length, find=mcard.querySelector(".ov-find"), lab, tag;
+  find.hidden=!p;
+  if(!p){ lab='Quiet Overhead'; }
+  else if(p._pr.now<1.5) lab=OVROLL+'Overhead Now';
+  else if(lookList.indexOf(p)>=0) lab=OVROLL+'Over '+you+' in '+mins(p._pr.t);
+  else lab='Closest to '+you;
+  tag=!p?"":p===lookOver?'data-pov="1"':lookList.indexOf(p)>=0?'data-pi="'+lookList.indexOf(p)+'"':'data-pnear="1"';
+  put(mcard.querySelector(".ov-lab"),lab); mcard.querySelector(".ov-lab").classList.toggle("q",quiet);
+  put(mcard.querySelector(".ov-name"),p?'<button type="button" '+tag+(p.name.length>21?' class="long"':'')+'>'+esc(p.name)+'</button>':'<span>No planes near '+(self?'you':'here')+' right now.</span>');
+  put(mcard.querySelector(".ov-cmp"),p&&OVF.ask()?(OVF.failed()?'<p class="ov-note c">Couldn\'t read this phone\'s compass, so north stays up.</p>':'<button type="button" class="ov-go">Use Compass</button>'):'');
+  var rows=lookList.filter(function(x){ return x!==p; }).map(function(x){ return [x,'data-pi="'+lookList.indexOf(x)+'"',x===lookOver?"Now":mins(x._pr.t)]; });
+  if(lookOver&&lookOver!==p&&lookList.indexOf(lookOver)<0) rows.unshift([lookOver,'data-pov="1"',"Now"]);
+  put(mcard.querySelector(".ov-list"),rows.length?'<div class="t7h">Up Next</div>'+rows.map(function(x){ return '<button type="button" class="ov-row" '+x[1]+'><b>'+esc(x[0].name)+'</b><span>'+x[2]+'</span></button>'; }).join(""):
+    quiet?'<p class="ov-note c">Nothing headed over '+(self?'you':'here')+' in the next 12 minutes.</p>':'');
+  put(mcard.querySelector(".ov-foot"),(self?'':'<button type="button" class="ov-back" data-act="look-here">Back to My Location</button>')+
+    '<p class="ov-note">'+(OVF.real()?'':esc(lookFromLine())+' ')+(TOUCHY?'Press and hold':'Right-click')+' any spot on the map to look from there.</p>');
+  OVF.mount();
 }
+/* What's Overhead, the finder: end */
 function drawLook(t){
   if(mode!=="look"||!lookPos) return;
   var q=scr(lookPos.lon,lookPos.lat), b=proj([lookPos.lon,lookPos.lat]), b2=proj([lookPos.lon,lookPos.lat+2/60]), r2=Math.hypot(b2[0]-b[0],b2[1]-b[1])*T.k;
@@ -6743,6 +6790,67 @@ body.mm-on:has(#aptW.mm-win.on) #mm-glass{background-color:rgba(16,16,14,.86)!im
 })();
 </script>
 <!-- airport card: end -->
+<!-- overhead: start -->
+<style>
+/* What's Overhead: same dark window as the other menus, in light mode too */
+#mcard:has(.ov-sc),body.ab-light.mm-on:has(#mcard:is(.on,.mm-win) .ov-sc) #ab-dock{--bone:#ece7de;--ink:#171614;--muted:#a39d92;--dim:#8a857c;--line:rgba(236,231,222,.12);--line2:rgba(236,231,222,.3);--s2:#f2a33a;color:#ece7de;color-scheme:dark}
+#mcard:has(.ov-sc){--t7b:#ece7de;--t7m:#a39d92;--t7d:#8a857c;--t7l:rgba(236,231,222,.12);--t7l2:rgba(236,231,222,.09)}
+body:has(#mcard:is(.on,.mm-win) .ov-sc) #mm-glass{background-color:rgba(16,16,14,.86);background-image:none!important}
+body.ab-light:has(#mcard:is(.on,.mm-win) .ov-sc) #mm-glass{background-color:rgba(16,16,14,.93)}
+body.ab-light:has(#mcard:is(.on,.mm-win) .ov-sc) #ab-bottom::before{opacity:0!important}
+body.ab-light.mode-look:has(#mcard:is(.on,.mm-win) .ov-sc) #ab-dock #ab-look{color:#f2a33a!important}
+body:not(.mm-on) #mcard:has(.ov-sc){background:rgba(16,16,14,.92)!important}
+#mcard:has(.ov-sc)::after{content:"";position:absolute;left:0;right:0;top:0;height:220px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='16'%3E%3Cpath d='M0 8 C 23 2, 47 2, 70 8 S 117 14, 140 8' fill='none' stroke='%23ece7de' stroke-opacity='.05'/%3E%3C/svg%3E") repeat;-webkit-mask:linear-gradient(#000 40%,transparent);mask:linear-gradient(#000 40%,transparent)}
+#mcard .ov-h{padding:16px 20px 0}#mcard .ov-h h3{font:800 11px var(--sans)!important;letter-spacing:.14em!important;text-transform:uppercase;color:#ece7de!important;margin:0!important;white-space:nowrap}
+#mcard .ov-sc{padding:0 20px 20px!important;scrollbar-width:none}#mcard .ov-sc::-webkit-scrollbar{display:none}
+#mcard .t7h{display:flex;align-items:center;gap:10px;font:800 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--t7b);margin:18px 0 4px}
+#mcard .ov-sc .ov-note{color:var(--t7m)!important}#mcard .ov-sc .ov-ask{color:var(--t7b)!important}#mcard :is(.ov-go,.ov-back,.ov-name button){cursor:pointer}#mcard .ov-row:hover b,#mcard .ov-name button:hover{color:#fff}
+@media (max-width:760px){#mcard .ov-fd{width:150px!important;height:150px!important;margin-top:14px!important}}
+@media (prefers-reduced-motion:reduce){#mcard :is(.ov-ar svg,.ov-rotor,.ov-rip.go){animation:none!important}}
+#mcard .ov-lab{display:flex;align-items:center;gap:8px;min-height:16px;margin-top:14px;font:800 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--s2)}
+#mcard .ov-lab.q{color:var(--t7m)}
+#mcard .ov-ar{position:relative;flex:none;width:12px;height:16px;overflow:hidden;color:var(--s1)}
+#mcard .ov-ar svg{position:absolute;left:0;top:0;width:12px;height:16px;animation:ovroll 1.6s ease-in-out infinite}
+#mcard .ov-name{margin-top:9px}
+#mcard .ov-name :is(button,span){display:block;max-width:100%;padding:0;border:0;background:none;text-align:left;font:800 27px/1.12 var(--sans);letter-spacing:-.035em;color:var(--t7b)}
+#mcard .ov-name button.long{font-size:22px}
+#mcard .ov-name span{font-size:19px;line-height:1.25;letter-spacing:-.02em}
+#mcard .ov-find[hidden]{display:none}
+#mcard .ov-fd{display:block;width:172px;height:172px;margin:18px auto 0;overflow:visible}
+#mcard .ov-ring{fill:transparent;stroke:var(--t7b);stroke-opacity:.16;stroke-width:1.5;transition:stroke .25s,stroke-opacity .25s,fill .25s}
+#mcard .ov-craft{fill:var(--t7b);stroke:var(--t7b);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round;transition:fill .25s,stroke .25s}
+#mcard .ov-dotr{fill:var(--s2)}
+#mcard .ov-n{font:800 11px var(--sans);fill:var(--t7d);opacity:0}
+#mcard .north .ov-n{opacity:1}
+#mcard .hot .ov-craft{fill:var(--s2);stroke:var(--s2)}
+#mcard .hot .ov-ring{stroke:var(--s2);stroke-opacity:.55}
+#mcard .up .ov-ring{stroke-opacity:1;stroke-width:2.5;fill:rgba(242,163,58,.1)}
+#mcard .up .ov-dotr{display:none}
+#mcard .ov-rotor{transform-box:view-box;transform-origin:100px 88px;animation:ovspin .5s linear infinite}
+@keyframes ovspin{to{transform:rotate(360deg)}
+}
+#mcard .ov-rip{fill:none;stroke:var(--s2);stroke-width:2;opacity:0;transform-box:view-box;transform-origin:100px 100px}
+#mcard .ov-rip.go{animation:ovrip .85s ease-out both}
+@keyframes ovrip{0%{opacity:.8;transform:none}
+100%{opacity:0;transform:scale(1.35)}
+}
+#mcard .ov-dir{margin-top:10px;text-align:center}
+#mcard .ov-dir b{display:block;font:800 25px/1.1 var(--sans);letter-spacing:-.03em;color:var(--t7b);transition:color .25s}
+#mcard .hot .ov-dir b{color:var(--s2)}
+#mcard .ov-dir small{display:block;margin-top:4px;font:500 13px var(--sans);color:var(--t7m);font-variant-numeric:tabular-nums}
+#mcard :is(.ov-go,.ov-back){display:block;height:36px;margin:14px auto 0;padding:0 18px;border-radius:11px;font:600 13px var(--sans);color:var(--t7b);background:rgba(236,231,222,.08);border:1px solid rgba(236,231,222,.16)}
+#mcard .ov-back{width:100%;height:40px;margin-top:16px}
+#mcard .t7h{margin-top:22px!important}
+#mcard .t7h::after{content:'';flex:1;height:1px;background:var(--t7l)}
+#mcard .ov-find[hidden]~.ov-list .ov-note.c{text-align:left}
+#mcard .ov-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--t7l2);background:none;text-align:left;color:var(--t7b);cursor:pointer}
+#mcard .ov-row b{font:700 14.5px var(--sans);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mcard .ov-row span{font:700 13px var(--sans);color:var(--s2);font-variant-numeric:tabular-nums}
+#mcard .ov-note{margin:14px 0 0;font:500 12.5px/1.45 var(--sans);color:var(--t7m)}
+#mcard .ov-note.c{text-align:center}
+#mcard .ov-ask{margin:14px 0 0;font:600 15px/1.45 var(--sans);color:var(--t7b)}
+</style>
+<!-- overhead: end -->
 <!-- web menus: start -->
 <style>
 /* the glass, dark in light mode too (the toolbar is part of the window while it's open) */

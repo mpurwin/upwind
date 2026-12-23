@@ -4779,7 +4779,7 @@ function applyWeather(list){
   METAR=M; buildStations(); markMI();
   STN.forEach(function(s){ var p=prevCat[s.id]; if(p&&p!==s.cat&&s.mi&&A[s.id]) CHANGES.unshift({id:s.id,from:p,to:s.cat,at:Date.now()}); });
   CHANGES=CHANGES.filter(function(c){ return Date.now()-c.at<45*60000; }).slice(0,6); buildWindField(); buildClouds(); buildPrecip(); clearWind();
-  liveWxAt=new Date(); headline(); renderHome(); mapDirty=true; liveNote();
+  liveWxAt=new Date(); if(window.abWx) window.abWx(); headline(); renderHome(); mapDirty=true; liveNote();
 }
 function liveNote(){
   var f=document.querySelector(".legend .fine"); if(!f) return;
@@ -5234,7 +5234,7 @@ var V3=(function(){
   function path(ring,z,close){ var n=ring.length; if(n<2) return false; var cs=new Array(n), i, A, B, ai, bi, p;
     for(i=0;i<n;i++) cs[i]=Cs(ring[i][0],ring[i][1],z);
     if(close){ var out=[]; for(i=0;i<n;i++){ A=cs[i]; B=cs[(i+1)%n]; ai=A[2]>=NEAR; bi=B[2]>=NEAR; if(ai) out.push(A); if(ai!==bi) out.push(cut(A,B)); }
-      if(out.length<3) return false; p=Sc(out[0]); g.moveTo(p[0],p[1]); for(i=1;i<out.length;i++){ p=Sc(out[i]); g.lineTo(p[0],p[1]); } g.closePath(); return true; }
+      if(out.length<3) return false; p=Sc(out[0]); g.moveTo(p[0],p[1]); for(i=1;i<out.length;i++){ p=Sc(out[i]); g.lineTo(p[0],p[1]); } p=Sc(out[0]); g.lineTo(p[0],p[1]); return true; }   // not closePath: it slows down as shapes pile up in one path
     var any=false; for(i=0;i<n-1;i++){ A=cs[i]; B=cs[i+1]; ai=A[2]>=NEAR; bi=B[2]>=NEAR; if(!ai&&!bi) continue;
       var a2=ai?A:cut(B,A), b2=bi?B:cut(A,B), q0=Sc(a2), q1=Sc(b2); g.moveTo(q0[0],q0[1]); g.lineTo(q1[0],q1[1]); any=true; }
     return any; }
@@ -5289,12 +5289,12 @@ var V3=(function(){
     var M=MOS[key]={c:c,b:[lon(x0),lat(y1+1),lon(x1+1),lat(y0)],got:0};
     cx.fillStyle="#e6e2d6"; cx.fillRect(0,0,c.width,c.height);
     for(var x=x0;x<=x1;x++) for(var y=y0;y<=y1;y++) (function(x,y){ var im=new Image(); im.crossOrigin="anonymous";
-      im.onload=function(){ cx.drawImage(im,(x-x0)*256,(y-y0)*256); M.got++; dirty=true; }; im.src=key+z+"/"+y+"/"+x; })(x,y);
+      im.onload=function(){ cx.drawImage(im,(x-x0)*256,(y-y0)*256); M.got++; tilesIn++; dirty=true; }; im.src=key+z+"/"+y+"/"+x; })(x,y);
     return M; }
   // Near the camera, the chart's own sharp tiles (the ones 2D uses, levels 9 to 11) are draped over the statewide mosaic
   var NT={};
   function nearTile(z,x,y){ var k=TILE+z+"/"+y+"/"+x, t=NT[k]; if(t) return t; t=NT[k]={im:new Image(),ok:false};
-    t.im.crossOrigin="anonymous"; t.im.onload=function(){ t.ok=true; dirty=true; }; t.im.onerror=function(){ t.bad=true; }; t.im.src=TILE+z+"/"+y+"/"+x; return t; }
+    t.im.crossOrigin="anonymous"; t.im.onload=function(){ t.ok=true; tilesIn++; dirty=true; }; t.im.onerror=function(){ t.bad=true; }; t.im.src=TILE+z+"/"+y+"/"+x; return t; }
   function drapeNear(){
     var zt=cam.dist<16?11:cam.dist<45?10:cam.dist<110?9:0; zt=Math.min(zt,CHMAX); if(zt<9) return;
     var lon0=cam.tx/KX+LON0, lat0=cam.ty/60+LAT0, n=1<<zt, span=Math.min(2.4,cam.dist/60*1.6+0.25);
@@ -5452,15 +5452,31 @@ var V3=(function(){
       var gr=g.createRadialGradient(sx,sy,0,sx,sy,r); gr.addColorStop(0,"rgba(242,163,58,"+(0.42*glow).toFixed(3)+")"); gr.addColorStop(0.35,"rgba(232,105,44,"+(0.14*glow).toFixed(3)+")"); gr.addColorStop(1,"rgba(232,105,44,0)");
       g.fillStyle=gr; g.fillRect(0,0,vw,hy);
       if(light.alt>-0.8&&light.alt<20&&Math.abs(rel)<70&&sy>4){ g.fillStyle="rgba(250,214,160,"+(0.55+0.3*light.gold).toFixed(2)+")"; g.beginPath(); g.arc(sx,sy,Math.max(3,R.f*0.0046),0,7); g.fill(); } } }
-  function draw(){ setup(); var G=geo();
-    g.setTransform(dpr,0,0,dpr,0,0);
+  // A ring's middle and reach, once, so shapes fully off the screen can be skipped
+  function offscreen(r){ var b=r._b; if(!b){ var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; r.forEach(function(p){ if(p[0]<x0) x0=p[0]; if(p[0]>x1) x1=p[0]; if(p[1]<y0) y0=p[1]; if(p[1]>y1) y1=p[1]; });
+      b=r._b=[(x0+x1)/2,(y0+y1)/2,Math.hypot(x1-x0,y1-y0)/2]; }
+    var c=Cs(b[0],b[1],0), q=b[2]; if(c[2]+q<NEAR) return true;
+    var hx=(vw/2+4)/R.f, up=(R.cy+4)/R.f, dn=(vh-R.cy+4)/R.f;   // distance from the middle to each side of the view
+    return Math.abs(c[0])-hx*c[2]>q*Math.hypot(1,hx) || c[1]-up*c[2]>q*Math.hypot(1,up) || -c[1]-dn*c[2]>q*Math.hypot(1,dn); }
+  // The ground (sky, land, lakes, terrain, borders) is the slow part and only changes with the view, the light or the map
+  // type. It's painted fresh while the view moves; once the view holds still, a copy is kept and reused under the planes.
+  var GC=document.createElement("canvas"), gcx=GC.getContext("2d"), GK="", GKept=false, tilesIn=0;
+  function groundKey(){ return [cam.tx,cam.ty,cam.tz,cam.dist,cam.bear,cam.pitch,vw,vh,dpr,light.day,light.night,light.gold,light.az,light.alt,UPMODE,!!chart,chart?TILE:"",!!satBase,!!SATB.fillOk,SATB.dk,!!RELIEF.ok,tilesIn,
+    todCol("base"),todCol("land"),todCol("lake"),todCol("top"),todCol("hor")].join("|"); }
+  function drawGround(){ var k=groundKey(), same=k===GK;
+    if(same&&GKept){ g.save(); g.setTransform(1,0,0,1,0,0); g.drawImage(GC,0,0); g.restore(); return; }
+    paintGround(); GK=k; GKept=false;
+    if(same){ if(GC.width!==cv.width||GC.height!==cv.height){ GC.width=cv.width; GC.height=cv.height; } gcx.drawImage(cv,0,0); GKept=true; } }
+  function paintGround(){ var G=geo();
     var hy=R.cp>0.01?R.cy-R.f*R.sp/R.cp:-1e4;
     g.fillStyle=todCol("base"); g.fillRect(0,0,vw,vh);
     if(hy>0) drawSky(hy);
     g.beginPath(); G.mi.forEach(function(r){ path(r,0,true); }); g.fillStyle=todCol("land"); g.fill();
-    g.beginPath(); G.lakes.forEach(function(r){ path(r,0,true); }); g.fillStyle=todCol("lake"); g.fill("evenodd"); g.lineWidth=0.8; g.strokeStyle="rgba(120,150,185,.18)"; g.stroke();
+    g.beginPath(); G.lakes.forEach(function(r){ if(!offscreen(r)) path(r,0,true); }); g.fillStyle=todCol("lake"); g.fill("evenodd"); g.lineWidth=0.8; g.strokeStyle="rgba(120,150,185,.18)"; g.stroke();
     drawBase3(); if(!chart) drawRelief();
-    g.beginPath(); G.bord.forEach(function(r){ path(r,0,false); }); g.strokeStyle="rgba(236,231,222,.16)"; g.lineWidth=1; g.stroke();
+    g.beginPath(); G.bord.forEach(function(r){ path(r,0,false); }); g.strokeStyle="rgba(236,231,222,.16)"; g.lineWidth=1; g.stroke(); }
+  function draw(){ setup(); var G=geo(), hy=R.cp>0.01?R.cy-R.f*R.sp/R.cp:-1e4;
+    g.setTransform(dpr,0,0,dpr,0,0); drawGround();
     var font=getComputedStyle(document.body).fontFamily;
     // Runways, only when the camera is close enough to see them, true to width when near
     runways().forEach(function(r){ var z=r.el*FT*EX, A=Cs(r.x1,r.y1,z), B=Cs(r.x2,r.y2,z); if(A[2]<NEAR||B[2]<NEAR||Math.min(A[2],B[2])>cam.dist*1.6) return;
@@ -6126,11 +6142,13 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
     hits=out; selI=0;
     res.innerHTML=(!Q?'<span class="ab-k" style="padding:8px 8px 0">'+(home?"Your field and popular fields":"Popular fields")+'</span>':"")+(out.length?out.map(function(h,i){
       var cls=i===0?' class="sel"':"";
-      if(h.k==="apt"){ var wl=wxLine(h.a.id); return '<button'+cls+' data-i="'+i+'"><span class="id">'+esc2(h.a.icao||h.a.id)+'</span><span class="nm">'+esc2(h.a.n)+' <small>'+esc2(h.a.t||"")+'</small></span><span class="ct">'+(window.upwindAptMark&&window.upwindAptMark(h.a)?'<b class="pp-st">Stamped</b>':'')+(wl?'<i style="background:'+(CATC2[wl.cat]||"var(--muted)")+'"></i>'+esc2(wl.text):"No weather report")+'</span></button>'; }
+      if(h.k==="apt"){ var wl=wxLine(h.a.id); return '<button'+cls+' data-i="'+i+'"><span class="id">'+esc2(h.a.icao||h.a.id)+'</span><span class="nm">'+esc2(h.a.n)+' <small>'+esc2(h.a.t||"")+'</small></span><span class="ct">'+(window.upwindAptMark&&window.upwindAptMark(h.a)?'<b class="pp-st">Stamped</b>':'')+(wl?'<i style="background:'+(CATC2[wl.cat]||"var(--muted)")+'"></i>'+esc2(wl.text):STN.length?"No weather report":"")+'</span></button>'; }
       if(h.k==="town") return '<button'+cls+' data-i="'+i+'"><span class="id">Town</span><span class="nm">'+esc2(h.t.n)+' <small>'+h.t.c+' field'+(h.t.c>1?"s":"")+'</small></span><span class="ct">Fly there</span></button>';
       return '<button'+cls+' data-i="'+i+'"><span class="id">'+esc2(h.p.reg||h.p.cs)+'</span><span class="nm">'+esc2(h.p.name||"Aircraft")+' <small>'+(h.p.alt!=null?Math.round(h.p.alt/100)*100+" ft":"")+'</small></span><span class="ct">In the air</span></button>';
     }).join(""):'<p class="ab-hint" style="padding:8px">Nothing in Michigan matches that yet.</p>');
+    noWx=!STN.length;
   }
+  var noWx=false; window.abWx=function(){ if(noWx&&!$("ab-s-search").hidden) search($("ab-q").value); };   // the list opened before the weather was in: fill it now
   function go(h){
     if(!h) return; closeSheets();
     if(h.k==="apt"){ openAirport(h.a); if(!in3d()) flyToLL(h.a.lat,h.a.lon,Math.max(T.k,9)); }
@@ -6465,6 +6483,10 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
   function lerp(a,b,t){ return a+(b-a)*t; }
   function lr(A,B,t){ return {l:lerp(A.l,B.l,t),r:lerp(A.r,B.r,t),t:lerp(A.t,B.t,t),b:lerp(A.b,B.b,t),rad:lerp(A.rad,B.rad,t)}; }
   function rectOf(el){ var r=el.getBoundingClientRect(); return {l:r.left,r:r.right,t:r.top,b:r.bottom}; }
+  // where a window ends up, not where it is while it's still growing in (cards start at 97%)
+  function settledRect(el){ var s=el.style, t=["transform",s.getPropertyValue("transform"),s.getPropertyPriority("transform")], n=["transition",s.getPropertyValue("transition"),s.getPropertyPriority("transition")];
+    s.setProperty("transition","none","important"); s.setProperty("transform","none","important"); var r=rectOf(el);
+    [t,n].forEach(function(v){ if(v[1]) s.setProperty(v[0],v[1],v[2]); else s.removeProperty(v[0]); }); return r; }
   function dockRect(){ var r=rectOf(dock); r.rad=(r.b-r.t)/2; return r; }
   function setI(el,k,v){ el.style.setProperty(k,v,"important"); }
   // put the window on the toolbar, over its button; match the toolbar's width when they're close
@@ -6492,7 +6514,7 @@ else document.addEventListener("visibilitychange",function once(){ if(document.v
     if(!w.sheet) setI(el,"height","auto");
   }
   function measure(w){
-    var D=dockRect(), R=rectOf(w.el), b=w._b.getBoundingClientRect();
+    var D=dockRect(), R=settledRect(w.el), b=w._b.getBoundingClientRect();
     M={D:D,R:R,B:{l:b.left,r:b.right},S:{l:R.l,r:R.r,t:R.t,b:D.t,rad:RAD}};
     // the layers cover only where the shape can be during this move
     var F=from||seed();

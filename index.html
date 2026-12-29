@@ -7149,9 +7149,9 @@ body #about#about#about::after{content:"";display:block!important;position:absol
     box.innerHTML='<div class="wrhnow"></div><div class="wrhf"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" placeholder="Airport code, name or town" aria-label="Find an airport"></div><div class="wrhres"></div><div class="wrhfoot"></div>';
     var inp=box.querySelector("input"), now=box.querySelector(".wrhnow"), res=box.querySelector(".wrhres"), foot=box.querySelector(".wrhfoot");
     function draw(){ var cur=H.get(), q=inp.value.trim().toUpperCase(), a=cur&&byId(cur);
-      now.innerHTML=a?'<div class="wrhh">NOW</div>'+row(a,""):"";
+      now.innerHTML=a?'<div class="wrhh">Now</div>'+row(a,""):"";
       if(q){ var m=find(q); res.innerHTML=m.length?m.map(function(x){ return row(x,q); }).join(""):'<div class="wrhnone">No Michigan airport matches that. Try a code like KARB.</div>'; }
-      else if(!a){ var sg=H.sug(), s=sg&&byId(sg); res.innerHTML=s?'<div class="wrhh">NEAREST TO YOU</div>'+row(s,""):""; }
+      else if(!a){ var sg=H.sug(), s=sg&&byId(sg); res.innerHTML=s?'<div class="wrhh">Nearest to You</div>'+row(s,""):""; }
       else res.innerHTML="";
       foot.innerHTML=a?'<button type="button" class="wrhc">Clear Home</button>':(q?"":'<p class="wrhn">Your home sits in the toolbar with its conditions.</p>'); }
     function close(){ var c=sh.querySelector(".ab-close"); if(c) c.click(); }
@@ -7170,21 +7170,21 @@ body #about#about#about::after{content:"";display:block!important;position:absol
     function L(u,t){ return '<a href="'+u+'" target="_blank" rel="noopener">'+t+'</a>'; }
     var FAA="https://www.faa.gov/air_traffic/flight_info/aeronav";
     // what, who, then either where it goes (a link) or more to say (opens)
-    var G=[["LIVE",[
+    var G=[["Live",[
       ["Traffic","adsb.lol, FlyItalyADSB","",L("https://adsb.lol","adsb.lol")+", "+L("https://flyitalyadsb.com","FlyItalyADSB")+". Community networks of volunteer receivers, with "+L("https://airplanes.live","airplanes.live")+" as a backup. adsb.lol data under the "+L("https://opendatacommons.org/licenses/odbl/1-0/","Open Database License")+". Flight data: FlyItalyADSB (flyitalyadsb.com), "+L("https://creativecommons.org/licenses/by-sa/4.0/","CC BY-SA 4.0")+"."],
       ["Weather","NOAA Aviation Weather Center","https://aviationweather.gov"],
       ["Clouds, Radar","NOAA, Iowa Environmental Mesonet","","NOAA satellite and NEXRAD imagery, served by the "+L("https://mesonet.agron.iastate.edu","Iowa Environmental Mesonet")+"."],
       ["Flight Restrictions","FAA","https://tfr.faa.gov"]]],
-    ["MAP",[
+    ["Map",[
       ["Airports, Airspace, Charts","FAA",FAA],
       ["Streets, Towns, Runways","\u00a9 OpenStreetMap contributors","","Close-up map \u00a9 "+L("https://www.openstreetmap.org/copyright","OpenStreetMap")+" contributors, via "+L("https://protomaps.com","Protomaps")+"."],
       ["Satellite","USGS, NASA","","The "+L("https://www.usgs.gov/programs/national-geospatial-program/national-map","USGS National Map")+" and NASA\u2019s "+L("https://earthobservatory.nasa.gov/features/BlueMarble","Blue Marble")+"."],
       ["Terrain","NOAA"],
       ["3D Runways","OurAirports, public domain","https://ourairports.com"]]],
-    ["FLIGHTS",[
+    ["Flights",[
       ["Airline Routes","adsbdb","",L("https://www.adsbdb.com","adsbdb")+". Community route data that can be out of date."],
       ["Small Planes","upwind","","Departures are worked out from what upwind saw near each field."]]],
-    ["MADE WITH",[
+    ["Made With",[
       ["Fonts","Calogen, Hanken Grotesk"],
       ["QR Codes","qrcode-generator by Kazuhiko Arase (MIT)"]]]];
     var DN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>', GO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8"/></svg>';
@@ -7320,5 +7320,26 @@ body:has(#ppw.on) :is(.hud,.ticker){visibility:hidden!important;pointer-events:n
 })();
 </script>
 <!-- /passport teaser -->
+<style>
+/* the look of every window: plain titles and section names, no waves or header lines, round buttons.
+   :not(#w#w#w) only makes these rules win over the older ones above */
+html:not(.in-app):not(#w#w#w) :is(#ab-s-search,#ab-s-list,#ab-s-explore,#ab-s-layers,#ab-s-home,#ab-s-passport,#mcard,#panel,#abw,#about)::after,html:not(.in-app):not(#w#w#w) :is(#rpBar,#ppw,#credits)::before,html:not(.in-app):not(#w#w#w) #credits::after,html:not(.in-app):not(#w#w#w) #aptW.ac .aw-in::before{content:none!important}
+html:not(.in-app):not(#w#w#w) :is(.ab-h,.wm-h,.wr-ch,.abw-h,.ppw-h)::after{height:0!important;background:none!important}
+/* titles */
+html:not(.in-app):not(#w#w#w) :is(.ab-h h3,.ov-h h3,.abw-h h2,.ppw-h h2,.wr-tabs button){font:800 22px/1.15 var(--sans)!important;letter-spacing:-.045em!important;text-transform:none!important}
+html:not(.in-app):not(#w#w#w) .wr-ch .wr-tabs{gap:16px!important;align-items:baseline}
+html:not(.in-app):not(#w#w#w) .wm-back{font:700 14px var(--sans)!important;letter-spacing:-.01em!important;text-transform:none!important}
+/* section names */
+html:not(.in-app):not(#w#w#w) :is(#ab-res .ab-k,#ab-s-layers .ab-k,.ab-kt,#mcard .t7h,#panel .sub3,.wrhh,.wrc-h,#aptW.ac h2){font:800 15px/1.3 var(--sans)!important;letter-spacing:-.025em!important;text-transform:none!important}
+html:not(.in-app):not(#w#w#w) :is(#ab-res .ab-k,#ab-s-layers .ab-k,.ab-kt,#mcard .t7h,#panel .sub3,.wrhh,.wrc-h,#aptW.ac h2)::after{display:none!important}
+/* small labels */
+html:not(.in-app):not(#w#w#w) .ab-lhead{font:600 12px var(--sans)!important;letter-spacing:0!important;text-transform:none!important}
+html:not(.in-app):not(#w#w#w) #aptW.ac .kick{font-size:13.5px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+html:not(.in-app):not(#w#w#w) #aptW.ac .ac-f span{font-size:12px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+html:not(.in-app):not(#w#w#w) .ov-lab{font:700 14px/1.2 var(--sans)!important;letter-spacing:-.01em!important;text-transform:none!important}
+html:not(.in-app):not(#w#w#w) .pp-soon{font:600 13.5px var(--sans)!important;letter-spacing:0!important;text-transform:none!important}
+/* round buttons */
+html:not(.in-app):not(#w#w#w) :is(.ab-lfilt button,.heat-range .chip,.ab-seg button,.ab-row2 button,#ab-mtheme button,.wrmv button,#stat-pick button,.wrhc,.ov-go,.ov-back,#aptW.ac .acts .ab,.pp-go,.pp-see,#rpBar :is(.rp-play,.rp-sbtn,.rp-x)){border-radius:999px!important}
+</style>
 </body>
 </html>

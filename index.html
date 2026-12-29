@@ -4348,6 +4348,7 @@ var OVF=(function(){
   return {pops:pops,shown:shown,real:real,mount:mount,put:put,ask:function(){ return TOUCHY&&real()&&(cmp==="off"||cmp==="no"); },failed:function(){ return tried&&cmp==="no"; }};
 })();
 var OVROLL='<span class="ov-ar" aria-hidden="true"><svg viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14V3M2 7l4-4 4 4"/></svg></span>';
+var OVUP=OVROLL.replace('ov-ar','ov-ar still');   // the arrow only rolls while a plane is right overhead
 var OVTOP='<div class="wm-h ov-h"><h3>What\'s Overhead</h3><button type="button" class="wm-x" data-ovx aria-label="Close">×</button></div>';
 renderLookAsk=function(){
   mcard.innerHTML=OVTOP+'<div class="ov-sc"><p class="ov-ask">Allow location, or tap your spot on the map, and we\'ll tell you what\'s about to fly overhead.</p></div>';
@@ -4379,7 +4380,7 @@ function renderLook(){
   find.hidden=!p;
   if(!p){ lab='Quiet Overhead'; }
   else if(p._pr.now<1.5) lab=OVROLL+'Overhead Now';
-  else if(lookList.indexOf(p)>=0) lab=OVROLL+'Over '+you+' in '+mins(p._pr.t);
+  else if(lookList.indexOf(p)>=0) lab=OVUP+'Over '+you+' in '+mins(p._pr.t);
   else if(p===lookPast) lab='Just Passed';
   else lab='Closest to '+you;
   tag=!p?"":p===lookOver?'data-pov="1"':lookList.indexOf(p)>=0?'data-pi="'+lookList.indexOf(p)+'"':p===lookPast?'data-ppast="1"':'data-pnear="1"';
@@ -6809,6 +6810,7 @@ body:not(.mm-on) #mcard:has(.ov-sc){background:rgba(16,16,14,.92)!important}
 #mcard .ov-lab.q{color:var(--t7m)}
 #mcard .ov-ar{position:relative;flex:none;width:12px;height:16px;overflow:hidden;color:var(--s1)}
 #mcard .ov-ar svg{position:absolute;left:0;top:0;width:12px;height:16px;animation:ovroll 1.6s ease-in-out infinite}
+#mcard .ov-ar.still svg{animation:none}
 #mcard .ov-name{margin-top:9px}
 #mcard .ov-name :is(button,span){display:block;max-width:100%;padding:0;border:0;background:none;text-align:left;font:800 27px/1.12 var(--sans);letter-spacing:-.035em;color:var(--t7b)}
 #mcard .ov-name button.long{font-size:22px}

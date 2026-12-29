@@ -2374,9 +2374,14 @@ function satKey(im){
   // USGS imagery runs yellow at state zooms; nudged toward the greener Blue Marble so the two match
   x.filter="hue-rotate(16deg) saturate(.82) contrast(1.06)"; x.drawImage(im,0,0,256,256); x.filter="none"; var d; try{ d=x.getImageData(0,0,256,256); }catch(e){ return {cv:c,empty:false}; }
   var p=d.data, cut=0;
+  // the same three steps by hand where there is no canvas filter
+  if(NOFILTER){ var ca=Math.cos(16*Math.PI/180), sa=Math.sin(16*Math.PI/180), q=.82, cl=function(v){ return v<0?0:v>255?255:v; };
+    for(var j=0;j<p.length;j+=4){ var r0=p[j],g0=p[j+1],b0=p[j+2];
+      var r1=cl((.213+ca*.787-sa*.213)*r0+(.715-ca*.715-sa*.715)*g0+(.072-ca*.072+sa*.928)*b0), g1=cl((.213-ca*.213+sa*.143)*r0+(.715+ca*.285+sa*.14)*g0+(.072-ca*.072-sa*.283)*b0), b1=cl((.213-ca*.213-sa*.787)*r0+(.715-ca*.715+sa*.715)*g0+(.072+ca*.928+sa*.072)*b0);
+      var lu=(1-q)*(.213*r1+.715*g1+.072*b1); p[j]=cl((r1*q+lu-127.5)*1.06+127.5); p[j+1]=cl((g1*q+lu-127.5)*1.06+127.5); p[j+2]=cl((b1*q+lu-127.5)*1.06+127.5); } }
   for(var i=0;i<p.length;i+=4){ var m=Math.min(p[i],p[i+1],p[i+2]); if(m>238){ var a=Math.max(0,Math.min(255,(250-m)*21)); p[i+3]=a; if(a<8) cut++; } }
   if(cut===65536) return {cv:null,empty:true};
-  if(cut) x.putImageData(d,0,0);
+  if(cut||NOFILTER) x.putImageData(d,0,0);
   return {cv:c,empty:false};
 }
 function satTile(z,x,y,load){
@@ -2498,15 +2503,22 @@ function cloudsFrom(src,vis){
     p[o]=p[o+1]=p[o+2]=255; p[o+3]=p[o+3]?Math.round(t*fe*255):0; }
   var c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").putImageData(d,0,0); return c;
 }
+// The radar's own color scale (Iowa Environmental Mesonet, N0Q), one color per half step of strength from 0 to 75.5 dBZ
+var RDZ="9098b48c95b38892b2808cb07c89af7886ae7483ac7080ab6c7daa6779a96376a85f73a75b70a6576da44f67a24b64a14761a0435e9f415b9e4361a24568a6486faa4a76ae4d7db24f84b6518bbb5699c3599fc75ba6cb5eadcf60b4d462bbd865c2dc67c9e06ad0e46fd6e868d6d759d6b352d6a24bd69043d67e3cd66d35d65b11d51811d11710cd1710c81610c4160fbc150fb7140eb3140eaf130eab130da6120da2120d9e110c99110c95100c91100b880f0b840e0a800e0a7c0d0a770d09730c096f0c096b0b08660b08620a095e09327308467d085b88076f9207849d0698a806adb205c1bd05d6c704ead204ffe200ffd800ffd300ffce00ffc900ffc400ffc000ffbb00ffb600ffb100ffac00ffa700ffa200ff9900ff9400ff8f00ff8a00ff8500ff8000ff0000f80000f10000ea0000e30000d50000cd0000c60000bf0000b80000b10000aa0000a300009b00009400008d00007f0000780000710000fffffffff5ffffeaffffdfffffd4ffffc9ffffbeffffb3ffff9dffff92ffff75fffc6bfdf960faf656f7f34bf4f040f1ed36efea2bece720e9e10be3b200ffac00fca400f79b00f49300ef8800ea8300e87900e27200dd6900db05ecf005ebf005eaf005dde0", RMAP=null;
+function dbzOf(r,g,b){ if(!RMAP){ RMAP={}; for(var i=0;i<RDZ.length/6;i++) RMAP[parseInt(RDZ.substr(i*6,6),16)]=i/2; } var v=RMAP[r<<16|g<<8|b]; return v===undefined?-1:v; }
+// Strength to color, in the usual radar order but in the map's tones: sage for light and steady, copper to brick for heavy
+var RRAMP=[[12,62,78,62],[22,50,68,52],[33,40,56,42],[39,132,104,48],[46,168,100,44],[53,164,70,36],[60,122,44,32]], RMIN=12;
 function radarFrom(src){
-  var w=src.width,h=src.height, d=src.getContext("2d").getImageData(0,0,w,h), p=d.data, n=w*h;
-  for(var i=0;i<n;i++){ var o=i*4; if(p[o+3]<20){ p[o+3]=0; continue; }
-    var r=p[o]/255,g=p[o+1]/255,b=p[o+2]/255, mx=Math.max(r,g,b), mn=Math.min(r,g,b), hh=0;
-    if(mx===mn) hh=120; else if(mx===r) hh=60*(((g-b)/(mx-mn))%6); else if(mx===g) hh=60*((b-r)/(mx-mn)+2); else hh=60*((r-g)/(mx-mn)+4);
-    if(hh<0) hh+=360; if(hh>=112&&hh<=265||mx<0.25){ p[o+3]=0; continue; } if(hh>265) hh-=360;
-    var t=Math.max(0.1,Math.min(1,(130-hh)/190));
-    // light: cool pale blue; heavy: warm amber, kept quiet
-    p[o]=Math.round(150+t*92); p[o+1]=Math.round(178-t*15); p[o+2]=Math.round(205-t*147); p[o+3]=Math.round((0.18+0.5*t)*255); }
+  var w=src.width,h=src.height, d=src.getContext("2d").getImageData(0,0,w,h), p=d.data, n=w*h, z=new Float32Array(n), q=RRAMP, i, o;
+  for(i=0;i<n;i++){ o=i*4; z[i]=p[o+3]<20?-1:dbzOf(p[o],p[o+1],p[o+2]); }
+  for(i=0;i<n;i++){ o=i*4; var v=z[i], k=0, x=i%w;
+    // the weakest returns are noise around each station, and so are lone specks: both are left out
+    if(v>=RMIN&&x>1&&x<w-2&&i>=2*w&&i<n-2*w) for(var dy=-2;dy<=2;dy++) for(var dx=-2;dx<=2;dx++) if(z[i+dy*w+dx]>=RMIN) k++;
+    if(k<10){ p[o+3]=0; continue; }
+    var e=0; while(e<q.length-2&&v>q[e+1][0]) e++;
+    var f=Math.max(0,Math.min(1,(v-q[e][0])/(q[e+1][0]-q[e][0]))), t=Math.min(1,(v-RMIN)/43);
+    for(var c3=0;c3<3;c3++) p[o+c3]=Math.round(q[e][c3+1]+(q[e+1][c3+1]-q[e][c3+1])*f);
+    p[o+3]=Math.round((0.62+0.2*t)*255); }
   var c=document.createElement("canvas"); c.width=w; c.height=h; c.getContext("2d").putImageData(d,0,0); return c;
 }
 function pollSat(){
@@ -2522,10 +2534,25 @@ function tileLat(y){ var n=Math.PI-2*Math.PI*y/Math.pow(2,SAT.z); return 180/Mat
 // Blurred and tinted copies of the satellite and radar images are made once per image, not on every redraw:
 // a canvas filter on these big images each frame is what made camera moves stutter. Blur is set in map units,
 // so it scales with zoom the way the live filter did.
+var NOFILTER=!("filter" in CanvasRenderingContext2D.prototype);
+// Safari has no canvas filter, so blur and tint are done by hand there: three box passes at half size, the same soft edge
+function softCopy(img,px,tint){
+  px/=2; var w=img.width>>1,h=img.height>>1, cv=document.createElement("canvas"); cv.width=w; cv.height=h; var x=cv.getContext("2d",{willReadFrequently:true}); x.drawImage(img,0,0,w,h);
+  var d=x.getImageData(0,0,w,h), p=d.data, n=w*h, R=Math.max(1,Math.round((Math.sqrt(4*px*px+1)-1)/2)), D=2*R+1, i, c, a=new Float32Array(n), t=new Float32Array(n), A=null;
+  var p0=new Uint8Array(n); for(i=0;i<n;i++) p0[i]=p[i*4+3];
+  function pass(s,o,len,cnt,st,ln){ for(var j=0;j<cnt;j++){ var b=j*ln, sum=0, q; for(q=0;q<=R&&q<len;q++) sum+=s[b+q*st]; for(q=0;q<len;q++){ o[b+q*st]=sum/D; if(q+R+1<len) sum+=s[b+(q+R+1)*st]; if(q-R>=0) sum-=s[b+(q-R)*st]; } } }
+  function blur(){ for(var k=0;k<3;k++){ pass(a,t,w,h,1,w); pass(t,a,h,w,w,1); } }
+  for(i=0;i<n;i++) a[i]=p[i*4+3]; blur(); A=a;
+  if(tint){ for(i=0;i<n;i++){ p[i*4]=tint[0]; p[i*4+1]=tint[1]; p[i*4+2]=tint[2]; } }
+  else for(c=0;c<3;c++){ a=new Float32Array(n); for(i=0;i<n;i++) a[i]=p[i*4+c]*p0[i]/255; blur(); for(i=0;i<n;i++) p[i*4+c]=A[i]>0.2?Math.min(255,a[i]*255/A[i]):0; }
+  for(i=0;i<n;i++) p[i*4+3]=A[i]+0.5; x.putImageData(d,0,0); return cv;
+}
 var BAKE=typeof WeakMap!=="undefined"?new WeakMap():null;
 function baked(img,key,basePx,extra){
   if(!img) return null; var m=BAKE&&BAKE.get(img); if(!m){ m={}; if(BAKE) BAKE.set(img,m); } if(m[key]) return m[key];
   var a=proj([tileLon(SAT.x0),tileLat(SAT.y0)]), b=proj([tileLon(SAT.x1+1),tileLat(SAT.y1+1)]), sc=img.width/Math.max(1,b[0]-a[0]);
+  // white clouds: a plain color stands in for the tint (black shadow, dimmed warm white at night)
+  if(NOFILTER) return (m[key]=softCopy(img,basePx*sc,key==="r"?null:key==="sh"?[0,0,0]:key.slice(0,2)==="cn"?[209,205,197]:[255,255,255]));
   var pad=Math.ceil(basePx*sc*3), cv=document.createElement("canvas"); cv.width=img.width; cv.height=img.height;
   var x=cv.getContext("2d"); x.filter=(extra||"")+" blur("+(basePx*sc).toFixed(2)+"px)"; x.drawImage(img,0,0); x.filter="none";
   return (m[key]=cv);
@@ -2533,7 +2560,8 @@ function baked(img,key,basePx,extra){
 function drawRadarSat(over){ over=over||1;
   if(!SAT.cur&&!SAT.radar) return;
   var a=proj([tileLon(SAT.x0),tileLat(SAT.y0)]), b=proj([tileLon(SAT.x1+1),tileLat(SAT.y1+1)]), w=b[0]-a[0], h=b[1]-a[1];
-  if(SAT.radar&&layers.precip){ gMap.globalAlpha=0.85*over; gMap.drawImage(baked(SAT.radar,"r",1.6),a[0],a[1],w,h); gMap.globalAlpha=1; }
+  if(SAT.radar&&layers.precip){ var pale=chart||(UPMODE==="light"&&!satOn()); // the same colors go on thinner over paper, or they look like a stain
+    gMap.globalAlpha=pale?0.4:0.85*over; gMap.drawImage(baked(SAT.radar,"r",1.6),a[0],a[1],w,h); gMap.globalAlpha=1; }
   if(!layers.clouds||!SAT.cur) return;
   if(SAT.fadeT<1){ SAT.fadeT=Math.min(1,SAT.fadeT+0.02); mapDirty=true; }
   var day=light.day, op=(0.26+0.34*day)*(LOBBY?0.9:1)*(over<1?0.55:1)*(SAT.ir?0.68:1); // infrared shows thin high cloud as bright as thick, so it is drawn lighter
@@ -4014,7 +4042,8 @@ function drawHeat(){
   if(!panel.classList.contains("on")||tab!=="heat") return; var h=HEAT.data[HEAT.days]; if(!h) return;
   var I=heatImage(h), a=proj([I.b[0],I.b[3]]), b=proj([I.b[2],I.b[1]]);
   gMap.save(); gMap.globalCompositeOperation="screen"; gMap.filter="blur("+Math.max(1.5,3/T.k).toFixed(1)+"px)"; gMap.globalAlpha=0.9;
-  gMap.drawImage(I.c,a[0],a[1],b[0]-a[0],b[1]-a[1]); gMap.restore();
+  if(NOFILTER&&!I.soft) I.soft=softCopy(I.c,3);
+  gMap.drawImage(I.soft||I.c,a[0],a[1],b[0]-a[0],b[1]-a[1]); gMap.restore();
 }
 function renderHeat(){
   var d=HEAT.days;
